@@ -2,6 +2,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import './ui/theme/pageReset.css';
 
 const ROOT_ELEMENT_ID = 'root';
 

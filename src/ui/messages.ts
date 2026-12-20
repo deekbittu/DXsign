@@ -5,5 +5,10 @@ export const messages = {
   app: {
     name: 'DXsign',
     tagline: 'Offline-first design tool',
+    logoLabel: 'DXsign logo',
+  },
+  theme: {
+    switchToLight: 'Switch to light theme',
+    switchToDark: 'Switch to dark theme',
   },
 } as const;

@@ -1,0 +1,31 @@
+/* DXsign look on top of React Spectrum: IBM Plex fonts instead of Spectrum's default
+   font, and the DXsign teal accent instead of Spectrum's blue. Informative messages keep
+   Spectrum's blue so they stay distinct from the accent. The doubled class raises
+   specificity above Spectrum's own theme classes on the same element. */
+
+.dxsign-theme.dxsign-theme {
+  --spectrum-global-font-family-base: 'IBM Plex Sans', system-ui, sans-serif;
+  --spectrum-global-font-family-serif: 'IBM Plex Sans', system-ui, sans-serif;
+  --spectrum-global-font-family-code: 'IBM Plex Mono', ui-monospace, monospace;
+  --spectrum-alias-focus-color: var(--spectrum-global-color-seafoam-400);
+  --spectrum-accent-color-100: var(--spectrum-seafoam-100);
+  --spectrum-accent-color-200: var(--spectrum-seafoam-200);
+  --spectrum-accent-color-300: var(--spectrum-seafoam-300);
+  --spectrum-accent-color-400: var(--spectrum-seafoam-400);
+  --spectrum-accent-color-500: var(--spectrum-seafoam-500);
+  --spectrum-accent-color-600: var(--spectrum-seafoam-600);
+  --spectrum-accent-color-700: var(--spectrum-seafoam-700);
+  --spectrum-accent-color-800: var(--spectrum-seafoam-800);
+  --spectrum-accent-color-900: var(--spectrum-seafoam-900);
+  --spectrum-accent-color-1000: var(--spectrum-seafoam-1000);
+  --spectrum-accent-color-1100: var(--spectrum-seafoam-1100);
+  --spectrum-accent-color-1200: var(--spectrum-seafoam-1200);
+  --spectrum-accent-color-1300: var(--spectrum-seafoam-1300);
+  --spectrum-accent-color-1400: var(--spectrum-seafoam-1400);
+  --spectrum-global-color-blue-400: var(--spectrum-global-color-seafoam-400);
+  --spectrum-global-color-blue-500: var(--spectrum-global-color-seafoam-500);
+  --spectrum-global-color-blue-600: var(--spectrum-global-color-seafoam-600);
+  --spectrum-global-color-blue-700: var(--spectrum-global-color-seafoam-700);
+
+  font-family: var(--spectrum-global-font-family-base);
+}

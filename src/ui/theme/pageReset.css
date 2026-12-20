@@ -1,0 +1,7 @@
+/* Lets the app fill the browser window edge to edge. */
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}

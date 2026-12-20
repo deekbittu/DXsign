@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Phase 0, step 2: theme, fonts, accent and logo
+
+- React Spectrum with a DXsign theme: dark by default, light optional, medium scale.
+- IBM Plex Sans and Plex Mono bundled in the app (no network needed) and used everywhere
+  in place of Spectrum's default font.
+- DXsign teal accent (#0E9F9A) on buttons, focus rings and selection; informative messages
+  stay blue.
+- DXsign logo as an app component and tab icon; theme switch button.
+
 ### Phase 0, step 1: project setup
 
 - Vite, React 18 and strict TypeScript project.
