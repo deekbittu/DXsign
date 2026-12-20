@@ -4,7 +4,7 @@ import type { WindowWithFilePickers } from './fileSystemAccessTypes';
 import { createFileSystemAccess, isHandleFileLocation } from './fileSystemAccess';
 
 const pickerOptions = {
-  description: 'DXsign design',
+  description: 'DXH Studio design',
   extensions: ['.dxh'],
   mimeType: 'application/json',
 };

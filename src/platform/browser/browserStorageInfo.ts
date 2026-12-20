@@ -1,4 +1,4 @@
-// Reports how much browser storage DXsign uses and asks the browser to keep it.
+// Reports how much browser storage DXH Studio uses and asks the browser to keep it.
 import type { StorageInfo } from '../platformAdapter';
 import { toPlatformError } from '../platformError';
 

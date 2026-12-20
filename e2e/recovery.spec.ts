@@ -20,7 +20,7 @@ test('unsaved work is offered back after the tab closes, and can be restored', a
   const dialog = page.getByRole('alertdialog');
   await expect(dialog.getByText('Restore your unsaved work?')).toBeVisible();
   await expect(
-    dialog.getByText(/DXsign closed unexpectedly\. Your work from .+ was saved\./),
+    dialog.getByText(/DXH Studio closed unexpectedly\. Your work from .+ was saved\./),
   ).toBeVisible();
   await expect(dialog.getByText('Unsaved work: “Rescued poster”.')).toBeVisible();
   await dialog.getByRole('button', { name: 'Restore my work' }).click();

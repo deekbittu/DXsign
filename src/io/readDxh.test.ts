@@ -79,13 +79,13 @@ describe('readDxh', () => {
     );
   });
 
-  it('recognises files from a newer DXsign', () => {
+  it('recognises files from a newer DXH Studio', () => {
     const text = replaceLine(validText(), '"formatVersion": 1', '"formatVersion": 7');
     const problem = problemOf(readDxh(text));
     expect(problem).toEqual({ key: 'fileNewer', where: 'It uses format version 7.', line: null });
   });
 
-  it('recognises files that are not DXsign files', () => {
+  it('recognises files that are not DXH Studio files', () => {
     expect(problemOf(readDxh('[1, 2, 3]')).key).toBe('fileNotDxh');
     expect(problemOf(readDxh('{"hello": "world"}')).key).toBe('fileNotDxh');
   });

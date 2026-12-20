@@ -20,10 +20,10 @@ describe('App', () => {
     useViewStore.setState({ view: 'editor' });
   });
 
-  it('shows the top bar, panels, canvas and status bar in the DXsign theme', () => {
+  it('shows the top bar, panels, canvas and status bar in the DXH Studio theme', async () => {
     const { container } = render(<App />);
     expect(container.querySelector(`.${DXSIGN_THEME_CLASS}`)).not.toBeNull();
-    expect(screen.getByRole('img', { name: messages.app.logoLabel })).toBeInTheDocument();
+    expect(await screen.findByRole('img', { name: messages.app.logoLabel })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: messages.shell.documentNameLabel })).toHaveValue(
       'Poster',
     );
@@ -32,17 +32,17 @@ describe('App', () => {
     expect(screen.getByText(messages.status.zoom(100))).toBeInTheDocument();
   });
 
-  it('explains the empty layers and properties panels', () => {
+  it('explains the empty layers and properties panels', async () => {
     render(<App />);
-    expect(screen.getByText(messages.emptyStates.layers.title)).toBeInTheDocument();
+    expect(await screen.findByText(messages.emptyStates.layers.title)).toBeInTheDocument();
     expect(screen.getByText(messages.emptyStates.layers.hint)).toBeInTheDocument();
     expect(screen.getByText(messages.emptyStates.properties.title)).toBeInTheDocument();
     expect(screen.getByText(messages.emptyStates.properties.hint)).toBeInTheDocument();
   });
 
-  it('switches from dark to light theme', () => {
+  it('switches from dark to light theme', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: messages.theme.switchToLight }));
+    fireEvent.click(await screen.findByRole('button', { name: messages.theme.switchToLight }));
     expect(useThemeStore.getState().colorScheme).toBe('light');
     expect(screen.getByRole('button', { name: messages.theme.switchToDark })).toBeInTheDocument();
   });

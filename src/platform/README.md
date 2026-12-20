@@ -1,6 +1,6 @@
 # platform
 
-The platform adapter: the only code in DXsign that talks to files, browser storage and
+The platform adapter: the only code in DXH Studio that talks to files, browser storage and
 assets directly. Everything else asks `getPlatform()` for a `PlatformAdapter`
 (`platformAdapter.ts`) and never calls browser file or storage APIs itself. A desktop
 build (Tauri 2) can later supply its own adapter without changing any feature code.
@@ -16,7 +16,7 @@ build (Tauri 2) can later supply its own adapter without changing any feature co
     one is active so it can explain the difference.
 - `assets`: large binary assets in the Origin Private File System
   (`browser/opfsAssetStore.ts`). Asset IDs are checked so they cannot name other folders.
-- `storage`: how much space is used and a request that the browser keeps DXsign's data.
+- `storage`: how much space is used and a request that the browser keeps DXH Studio's data.
 
 ## Errors
 

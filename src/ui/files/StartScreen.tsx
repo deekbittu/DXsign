@@ -1,4 +1,4 @@
-// The screen DXsign opens with: create a design, open a file, or pick a recent file.
+// The screen DXH Studio opens with: create a design, open a file, or pick a recent file.
 import { Button, ButtonGroup, Flex, Heading, View } from '@adobe/react-spectrum';
 import { DxsignLogo } from '../brand/DxsignLogo';
 import { EmptyState } from '../empty/EmptyState';

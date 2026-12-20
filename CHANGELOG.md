@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Phase 0, step 11: offline app and new name
+
+- The app is now called **DXH Studio**. The `.dxh` file format keeps its name.
+- Works fully offline after the first visit, including the canvas engine. It can be
+  installed from Chrome or Edge as a desktop app.
+- When a new version is ready, DXH Studio asks before reloading and autosaves first.
+- Clear message when offline support can't be turned on (DXH-APP-004).
+- The main window, settings and file reading load in smaller pieces so the app starts faster.
+
 ### Phase 0, step 10: settings
 
 - Settings dialog with Appearance (theme, remembered between visits), Storage (usage,
@@ -13,7 +22,7 @@
 
 - Autosave every 30 seconds, when the tab loses focus or is hidden, and before risky file
   actions. The status bar shows the last autosave time.
-- After a crash or a closed tab, DXsign offers to restore the work (Restore my work /
+- After a crash or a closed tab, DXH Studio offers to restore the work (Restore my work /
   Start fresh).
 - Clear messages when autosave can't save (DXH-STORE-001 storage full, DXH-STORE-002) or
   saved work can't be restored (DXH-STORE-003).
@@ -43,7 +52,7 @@
 - Published JSON Schema (`schema/dxh.schema.json`) and FORMAT.md describing every field.
 - Opening checks the JSON, upgrades older versions, validates against the schema and
   checks layer links. Problems name the line and say what to fix (DXH-FILE-002 to 005);
-  a bad file never crashes DXsign.
+  a bad file never crashes DXH Studio.
 - Files are written as pretty-printed JSON.
 
 ### Phase 0, step 5: document model and commands
@@ -51,14 +60,14 @@
 - The document is plain data with stable IDs; layers are kept in one flat map so real-time
   sync can be added later.
 - Every change is a command with do and undo; undo history keeps 500 steps.
-- Unsaved changes are tracked so DXsign knows when to remind you to save.
+- Unsaved changes are tracked so DXH Studio knows when to remind you to save.
 
 ### Phase 0, step 4: error log and messages
 
 - Every problem is recorded with a code, time, plain message and technical details, in a
   saved error log (newest 500 kept) and a list for the current session.
 - Problems nothing else handled are caught and shown as a toast (DXH-APP-001).
-- A crashed view shows a calm message with **Reload DXsign** instead of a blank screen
+- A crashed view shows a calm message with **Reload DXH Studio** instead of a blank screen
   (DXH-APP-002).
 - If the error log itself cannot be saved, that is reported too (DXH-LOG-001).
 - Shared problem message with "Show details"; HELP.md lists every error code.
@@ -69,17 +78,17 @@
   feature.
 - Chrome and Edge open and save files in place; Safari and Firefox use upload and download.
 - Large assets stored in the browser's private file system.
-- Storage usage reporting and a request that the browser keeps DXsign's data.
+- Storage usage reporting and a request that the browser keeps DXH Studio's data.
 - All platform failures reported as one error type with a plain-language kind.
 
 ### Phase 0, step 2: theme, fonts, accent and logo
 
-- React Spectrum with a DXsign theme: dark by default, light optional, medium scale.
+- React Spectrum with a DXH Studio theme: dark by default, light optional, medium scale.
 - IBM Plex Sans and Plex Mono bundled in the app (no network needed) and used everywhere
   in place of Spectrum's default font.
-- DXsign teal accent (#0E9F9A) on buttons, focus rings and selection; informative messages
+- DXH Studio teal accent (#0E9F9A) on buttons, focus rings and selection; informative messages
   stay blue.
-- DXsign logo as an app component and tab icon; theme switch button.
+- DXH Studio logo as an app component and tab icon; theme switch button.
 
 ### Phase 0, step 1: project setup
 
@@ -88,4 +97,4 @@
   no TODO comments), Prettier formatting.
 - Vitest unit tests and Playwright end-to-end tests.
 - GitHub Actions CI: lint, formatting, type-check, unit tests, build, end-to-end tests.
-- DXsign logo used as the browser tab icon.
+- DXH Studio logo used as the browser tab icon.

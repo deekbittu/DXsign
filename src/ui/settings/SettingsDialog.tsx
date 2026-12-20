@@ -6,18 +6,17 @@ import {
   DialogTrigger,
   Divider,
   Heading,
-  Item,
-  TabList,
-  TabPanels,
-  Tabs,
 } from '@adobe/react-spectrum';
 import Settings from '@spectrum-icons/workflow/Settings';
 import { messages } from '../messages';
-import { AppearanceSettings } from './AppearanceSettings';
-import { ErrorLogSettings } from './ErrorLogSettings';
-import { StorageSettings } from './StorageSettings';
+import { lazy, Suspense } from 'react';
 
 const text = messages.settings;
+
+// Settings load only when opened, keeping the start screen fast.
+const SettingsTabs = lazy(() =>
+  import('./SettingsTabs').then((module) => ({ default: module.SettingsTabs })),
+);
 
 export function SettingsButton() {
   return (
@@ -29,24 +28,9 @@ export function SettingsButton() {
         <Heading>{text.title}</Heading>
         <Divider />
         <Content>
-          <Tabs aria-label={text.title}>
-            <TabList>
-              <Item key="appearance">{text.tabs.appearance}</Item>
-              <Item key="storage">{text.tabs.storage}</Item>
-              <Item key="errorLog">{text.tabs.errorLog}</Item>
-            </TabList>
-            <TabPanels marginTop="size-200">
-              <Item key="appearance">
-                <AppearanceSettings />
-              </Item>
-              <Item key="storage">
-                <StorageSettings />
-              </Item>
-              <Item key="errorLog">
-                <ErrorLogSettings />
-              </Item>
-            </TabPanels>
-          </Tabs>
+          <Suspense fallback={null}>
+            <SettingsTabs />
+          </Suspense>
         </Content>
       </Dialog>
     </DialogTrigger>

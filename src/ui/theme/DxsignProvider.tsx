@@ -1,4 +1,4 @@
-// Wraps the app in React Spectrum with the DXsign theme, the chosen color scheme
+// Wraps the app in React Spectrum with the DXH Studio theme, the chosen color scheme
 // and the compact "medium" scale used on desktop.
 import type { ReactNode } from 'react';
 import { Provider } from '@adobe/react-spectrum';

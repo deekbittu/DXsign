@@ -1,4 +1,4 @@
-// The platform adapter interface: the only way the rest of DXsign touches files,
+// The platform adapter interface: the only way the rest of DXH Studio touches files,
 // browser storage and assets. The browser implements it now; a Tauri desktop
 // implementation can be added later without changing any feature code.
 
@@ -17,7 +17,7 @@ export interface OpenedTextFile {
 }
 
 export interface FilePickerOptions {
-  /** Shown in the system dialog, for example "DXsign design". */
+  /** Shown in the system dialog, for example "DXH Studio design". */
   readonly description: string;
   /** File extensions including the dot, for example [".dxh"]. */
   readonly extensions: readonly string[];
@@ -57,7 +57,7 @@ export interface StorageUsage {
 export interface StorageInfo {
   /** Resolves to null when the browser cannot report usage. */
   getUsage(): Promise<StorageUsage | null>;
-  /** Asks the browser not to clear DXsign's data when space runs low. */
+  /** Asks the browser not to clear DXH Studio's data when space runs low. */
   requestPersistence(): Promise<boolean>;
 }
 

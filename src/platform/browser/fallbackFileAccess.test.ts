@@ -2,7 +2,7 @@
 import { createFallbackFileAccess } from './fallbackFileAccess';
 
 const pickerOptions = {
-  description: 'DXsign design',
+  description: 'DXH Studio design',
   extensions: ['.dxh'],
   mimeType: 'application/json',
 };

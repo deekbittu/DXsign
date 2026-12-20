@@ -1,4 +1,4 @@
-// Lint rules that enforce the DXsign code style (see ARCHITECTURE.md).
+// Lint rules that enforce the DXH Studio code style (see ARCHITECTURE.md).
 import js from '@eslint/js';
 import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';

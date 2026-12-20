@@ -1,35 +1,43 @@
-# DXsign help
+# DXH Studio help
 
-Every error message in DXsign shows a short code, such as `DXH-APP-001`. Search this file
+Every error message in DXH Studio shows a short code, such as `DXH-APP-001`. Search this file
 for the code to see what causes it and how to fix it. Settings → Error log lists recent
 problems with their codes and a "Copy details" button.
 
 ## Error codes
 
-### DXH-APP-001: DXsign ran into a problem it didn’t expect
+### DXH-APP-001: DXH Studio ran into a problem it didn’t expect
 
-- **Cause:** a part of DXsign failed in the background and no other message covered it.
+- **Cause:** a part of DXH Studio failed in the background and no other message covered it.
 - **Your work:** your open work has not been changed.
 - **Fix:** keep working. If something looks wrong, save a copy with Save as, then reload
-  DXsign. Copy the details from Settings → Error log if you want the problem fixed.
+  DXH Studio. Copy the details from Settings → Error log if you want the problem fixed.
 
-### DXH-APP-002: This part of DXsign stopped working
+### DXH-APP-002: This part of DXH Studio stopped working
 
 - **Cause:** a panel or view crashed while drawing itself.
-- **Your work:** your last autosave is kept and is offered when DXsign starts again.
-- **Fix:** press **Reload DXsign**.
+- **Your work:** your last autosave is kept and is offered when DXH Studio starts again.
+- **Fix:** press **Reload DXH Studio**.
 
 ### DXH-APP-003: The details couldn’t be copied
 
 - **Cause:** the browser refused clipboard access.
 - **Your work:** not affected.
-- **Fix:** allow clipboard access for DXsign in the browser's site settings, then press
+- **Fix:** allow clipboard access for DXH Studio in the browser's site settings, then press
   **Copy details** again.
+
+### DXH-APP-004: Offline support couldn’t be turned on
+
+- **Cause:** the browser blocked the service worker, for example because site data is
+  turned off or the page is in a private window.
+- **Your work:** not affected.
+- **Fix:** reload DXH Studio while online. If it keeps happening, allow site data for
+  DXH Studio in the browser's settings.
 
 ### DXH-FILE-001: This file couldn’t be read
 
 - **Cause:** the browser could not read the file. It may have been moved, deleted, or
-  DXsign was not allowed to open it.
+  DXH Studio was not allowed to open it.
 - **Your work:** your current work is still open.
 - **Fix:** check that the file still exists, then choose it again with Open.
 
@@ -49,15 +57,15 @@ problems with their codes and a "Copy details" button.
 - **Your work:** your current work is still open, and the file was not changed.
 - **Fix:** fix the line shown. FORMAT.md explains every property.
 
-### DXH-FILE-004: Made with a newer version of DXsign
+### DXH-FILE-004: Made with a newer version of DXH Studio
 
-- **Cause:** the file uses a newer format version than this copy of DXsign knows.
+- **Cause:** the file uses a newer format version than this copy of DXH Studio knows.
 - **Your work:** your current work is still open, and the file was not changed.
-- **Fix:** reload DXsign while online so it updates, then open the file again.
+- **Fix:** reload DXH Studio while online so it updates, then open the file again.
 
-### DXH-FILE-005: This isn’t a DXsign file
+### DXH-FILE-005: This isn’t a DXH Studio file
 
-- **Cause:** the file is JSON, but not a DXsign document (no `formatVersion`).
+- **Cause:** the file is JSON, but not a DXH Studio document (no `formatVersion`).
 - **Your work:** your current work is still open.
 - **Fix:** choose a file that ends in `.dxh`.
 
@@ -65,13 +73,13 @@ problems with their codes and a "Copy details" button.
 
 - **Cause:** the browser could not write the file, for example because the disk is full or
   the file is locked by another app.
-- **Your work:** still open in DXsign and kept in autosave.
+- **Your work:** still open in DXH Studio and kept in autosave.
 - **Fix:** press **Retry save**. If it fails again, use **Save as…** to choose another place.
 
-### DXH-FILE-007: DXsign wasn’t allowed to use this file
+### DXH-FILE-007: DXH Studio wasn’t allowed to use this file
 
 - **Cause:** the browser's permission to read or change the file was refused.
-- **Your work:** still open in DXsign and kept in autosave.
+- **Your work:** still open in DXH Studio and kept in autosave.
 - **Fix:** try again and choose **Allow** when the browser asks, or use **Save as…**.
 
 ### DXH-FILE-008: This recent file can’t be found
@@ -83,7 +91,7 @@ problems with their codes and a "Copy details" button.
 
 ### DXH-STORE-001: Autosave stopped because browser storage is full
 
-- **Cause:** the browser has no space left for DXsign's autosaved copies.
+- **Cause:** the browser has no space left for DXH Studio's autosaved copies.
 - **Your work:** your current work is still open.
 - **Fix:** press **Save as file** to save it now, then remove old files in
   Settings → Storage. Autosave starts again by itself.
@@ -104,7 +112,7 @@ problems with their codes and a "Copy details" button.
 ### DXH-STORE-004: Settings couldn’t be saved
 
 - **Cause:** browser storage refused to save a setting, such as the theme.
-- **Your work:** not affected. The setting works until DXsign restarts.
+- **Your work:** not affected. The setting works until DXH Studio restarts.
 - **Fix:** free up space in Settings → Storage, then change the setting again.
 
 ### DXH-RENDER-001: The canvas couldn’t start
@@ -112,7 +120,7 @@ problems with their codes and a "Copy details" button.
 - **Cause:** the browser could not start CanvasKit, the drawing engine. This usually means
   WebGL or WebAssembly is turned off, or the graphics driver is blocked.
 - **Your work:** safe. Nothing in your document was changed.
-- **Fix:** press **Reload DXsign**. If it keeps happening, turn on hardware acceleration in
+- **Fix:** press **Reload DXH Studio**. If it keeps happening, turn on hardware acceleration in
   the browser's settings (Chrome and Edge: Settings → System), then reload again.
 
 ### DXH-LOG-001: Problems can’t be saved to the error log
@@ -120,4 +128,4 @@ problems with their codes and a "Copy details" button.
 - **Cause:** the browser refused to store the error log, usually because storage is full
   or blocked (for example in some private browsing modes).
 - **Your work:** not affected. Problems from this session are still listed.
-- **Fix:** free up space in Settings → Storage, then reload DXsign.
+- **Fix:** free up space in Settings → Storage, then reload DXH Studio.

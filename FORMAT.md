@@ -1,6 +1,6 @@
 # The .dxh file format
 
-A `.dxh` file is a DXsign design or whiteboard. It is plain UTF-8 JSON, pretty-printed
+A `.dxh` file is a DXH Studio design or whiteboard. It is plain UTF-8 JSON, pretty-printed
 with two-space indentation, so people and AI tools can read and edit it with any text
 editor. The exact rules are published as a JSON Schema in
 [`schema/dxh.schema.json`](schema/dxh.schema.json). This page explains them in words.
@@ -13,7 +13,7 @@ editor. The exact rules are published as a JSON Schema in
 - Every ID starts with its kind: `doc_`, `page_`, `node_`, `asset_`, followed by letters,
   digits, `_` or `-`. New IDs only need to be unique within the file.
 - No binary data except base64 images in `assets`.
-- When DXsign opens a file it checks it. If something is wrong, it shows the line number
+- When DXH Studio opens a file it checks it. If something is wrong, it shows the line number
   and what to fix, and does not change the file.
 
 ## Top level
@@ -35,7 +35,7 @@ An optional `"$schema"` property may point to the schema file so editors can che
 | Property   | Type        | Meaning                                           |
 | ---------- | ----------- | ------------------------------------------------- |
 | `id`       | text        | Page ID, starting with `page_`.                   |
-| `name`     | text        | Page name shown in DXsign.                        |
+| `name`     | text        | Page name shown in DXH Studio.                    |
 | `childIds` | list of IDs | Top-level layers on the page, from back to front. |
 
 ## Layers (`nodes`)
@@ -83,8 +83,8 @@ Each asset has either `data` or `path`, never both.
 ## Versions and upgrades
 
 `formatVersion` changes whenever the format changes. Every change comes with a migration,
-so DXsign always opens files made by older versions and upgrades them when they are saved
-again. A file from a newer DXsign is not opened (DXH-FILE-004) so nothing in it is lost.
+so DXH Studio always opens files made by older versions and upgrades them when they are saved
+again. A file from a newer DXH Studio is not opened (DXH-FILE-004) so nothing in it is lost.
 
 | Version | Changes        |
 | ------- | -------------- |

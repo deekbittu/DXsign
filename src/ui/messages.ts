@@ -1,4 +1,4 @@
-// Every piece of user-facing text in DXsign, grouped by feature.
+// Every piece of user-facing text in DXH Studio, grouped by feature.
 // Components read text from here so wording stays consistent and testable.
 // Error messages follow one pattern: what happened, how to fix it, and whether work is safe.
 
@@ -15,8 +15,8 @@ export interface ProblemText {
 
 export const messages = {
   app: {
-    name: 'DXsign',
-    logoLabel: 'DXsign logo',
+    name: 'DXH Studio',
+    logoLabel: 'DXH Studio logo',
   },
   theme: {
     switchToLight: 'Switch to light theme',
@@ -54,12 +54,12 @@ export const messages = {
     save: 'Save',
     saveAs: 'Save as…',
     closeDesign: 'Close design',
-    pickerDescription: 'DXsign design',
+    pickerDescription: 'DXH Studio design',
     saved: (fileName: string) => `Saved ${fileName}.`,
     downloaded: (fileName: string) =>
       `Downloaded ${fileName}. This browser saves a new copy each time; open it from your Downloads folder.`,
     upgraded: (fromVersion: number) =>
-      `This file was made with an older DXsign (format version ${String(fromVersion)}). It was upgraded; save it to keep the upgrade.`,
+      `This file was made with an older DXH Studio (format version ${String(fromVersion)}). It was upgraded; save it to keep the upgrade.`,
     retrySave: 'Retry save',
     saveAsFile: 'Save as file',
     chooseAnotherFile: 'Choose another file',
@@ -82,8 +82,8 @@ export const messages = {
     themeDark: 'Dark',
     themeLight: 'Light',
     storageUsed: (used: string, available: string) =>
-      `DXsign uses ${used}. ${available} is still available.`,
-    storageUnknown: 'This browser doesn’t report how much storage DXsign uses.',
+      `DXH Studio uses ${used}. ${available} is still available.`,
+    storageUnknown: 'This browser doesn’t report how much storage DXH Studio uses.',
     removeAutosaves: 'Remove autosaved copies',
     removeAutosavesHelp:
       'Deletes autosaved copies of unsaved work. Files you saved yourself are not affected.',
@@ -97,7 +97,8 @@ export const messages = {
     clearRecentFiles: 'Clear recent files list',
     recentFilesCleared: 'Recent files list cleared. The files themselves are not changed.',
     errorLogEmpty: 'No problems have been recorded.',
-    errorLogEmptyHint: 'Problems DXsign runs into are listed here with their codes and details.',
+    errorLogEmptyHint:
+      'Problems DXH Studio runs into are listed here with their codes and details.',
     errorLogColumns: { time: 'Time', code: 'Code', message: 'What happened', actions: 'Details' },
     copyDetails: 'Copy details',
     detailsCopied: 'Details copied. Paste them into Claude or a note to get help.',
@@ -105,9 +106,14 @@ export const messages = {
     errorLogCleared: 'Error log cleared.',
     errorLogLabel: 'Recent problems',
   },
+  offline: {
+    ready: 'DXH Studio is ready to work offline.',
+    updateReady: 'A new version of DXH Studio is ready. Your work is autosaved before it reloads.',
+  },
   recovery: {
     title: 'Restore your unsaved work?',
-    body: (timeAgo: string) => `DXsign closed unexpectedly. Your work from ${timeAgo} was saved.`,
+    body: (timeAgo: string) =>
+      `DXH Studio closed unexpectedly. Your work from ${timeAgo} was saved.`,
     namedBody: (documentName: string) => `Unsaved work: “${documentName}”.`,
     restore: 'Restore my work',
     startFresh: 'Start fresh',
@@ -133,26 +139,26 @@ export const messages = {
   problems: {
     showDetails: 'Show details',
     codeLabel: 'Code',
-    reloadApp: 'Reload DXsign',
+    reloadApp: 'Reload DXH Studio',
     closeMessage: 'Close message',
   },
   errors: {
     unexpected: {
       code: 'DXH-APP-001',
-      what: 'DXsign ran into a problem it didn’t expect.',
-      fix: 'You can keep working. If something looks wrong, save a copy with Save as, then reload DXsign.',
+      what: 'DXH Studio ran into a problem it didn’t expect.',
+      fix: 'You can keep working. If something looks wrong, save a copy with Save as, then reload DXH Studio.',
       workSafety: 'Your open work has not been changed.',
     },
     viewCrashed: {
       code: 'DXH-APP-002',
-      what: 'This part of DXsign stopped working.',
-      fix: 'Reload DXsign to continue.',
-      workSafety: 'Your last autosave is kept and will be offered when DXsign starts again.',
+      what: 'This part of DXH Studio stopped working.',
+      fix: 'Reload DXH Studio to continue.',
+      workSafety: 'Your last autosave is kept and will be offered when DXH Studio starts again.',
     },
     fileUnreadable: {
       code: 'DXH-FILE-001',
       what: 'This file couldn’t be read.',
-      fix: 'Check that the file still exists and that DXsign may open it, then choose it again.',
+      fix: 'Check that the file still exists and that DXH Studio may open it, then choose it again.',
       workSafety: 'Your current work is still open.',
     },
     fileSyntax: {
@@ -169,13 +175,13 @@ export const messages = {
     },
     fileNewer: {
       code: 'DXH-FILE-004',
-      what: 'This file was made with a newer version of DXsign.',
-      fix: 'Reload DXsign while online to update it, then open the file again.',
+      what: 'This file was made with a newer version of DXH Studio.',
+      fix: 'Reload DXH Studio while online to update it, then open the file again.',
       workSafety: 'Your current work is still open, and the file was not changed.',
     },
     fileNotDxh: {
       code: 'DXH-FILE-005',
-      what: 'This isn’t a DXsign file.',
+      what: 'This isn’t a DXH Studio file.',
       fix: 'Choose a file that ends in .dxh.',
       workSafety: 'Your current work is still open.',
     },
@@ -183,13 +189,13 @@ export const messages = {
       code: 'DXH-FILE-006',
       what: 'This file couldn’t be saved.',
       fix: 'Press Retry save. If it fails again, use Save as to choose another place.',
-      workSafety: 'Your work is still open in DXsign and kept in autosave.',
+      workSafety: 'Your work is still open in DXH Studio and kept in autosave.',
     },
     filePermission: {
       code: 'DXH-FILE-007',
-      what: 'DXsign wasn’t allowed to use this file.',
+      what: 'DXH Studio wasn’t allowed to use this file.',
       fix: 'Try again and choose Allow when the browser asks, or use Save as to pick another place.',
-      workSafety: 'Your work is still open in DXsign and kept in autosave.',
+      workSafety: 'Your work is still open in DXH Studio and kept in autosave.',
     },
     recentFileMissing: {
       code: 'DXH-FILE-008',
@@ -215,28 +221,34 @@ export const messages = {
       fix: 'Start a new design or open a file. Copy the details from Settings → Error log if you need the saved text.',
       workSafety: 'Files you saved yourself are not affected.',
     },
+    offlineUnavailable: {
+      code: 'DXH-APP-004',
+      what: 'Offline support couldn’t be turned on, so DXH Studio needs a connection to start next time.',
+      fix: 'Reload DXH Studio while online. If this keeps happening, allow site data for DXH Studio in your browser’s settings.',
+      workSafety: 'Your work is not affected.',
+    },
     copyFailed: {
       code: 'DXH-APP-003',
       what: 'The details couldn’t be copied to the clipboard.',
-      fix: 'Allow clipboard access for DXsign in your browser’s site settings, then press Copy details again.',
+      fix: 'Allow clipboard access for DXH Studio in your browser’s site settings, then press Copy details again.',
       workSafety: 'Your work is not affected.',
     },
     settingsNotSaved: {
       code: 'DXH-STORE-004',
-      what: 'Your settings couldn’t be saved, so they’ll reset when DXsign restarts.',
+      what: 'Your settings couldn’t be saved, so they’ll reset when DXH Studio restarts.',
       fix: 'Free up space in Settings → Storage, then change the setting again.',
       workSafety: 'Your work is not affected.',
     },
     canvasUnavailable: {
       code: 'DXH-RENDER-001',
       what: 'The canvas couldn’t start, so your design can’t be shown right now.',
-      fix: 'Reload DXsign. If this keeps happening, turn on hardware acceleration in your browser’s settings, then reload again.',
+      fix: 'Reload DXH Studio. If this keeps happening, turn on hardware acceleration in your browser’s settings, then reload again.',
       workSafety: 'Your work is safe. Nothing in your document was changed.',
     },
     errorLogUnavailable: {
       code: 'DXH-LOG-001',
       what: 'Problems can’t be saved to the error log right now, so the log only shows problems from this session.',
-      fix: 'Free up space in Settings → Storage, then reload DXsign.',
+      fix: 'Free up space in Settings → Storage, then reload DXH Studio.',
       workSafety: 'Your work is not affected.',
     },
   },

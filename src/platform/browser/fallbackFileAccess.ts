@@ -11,7 +11,7 @@ import { PlatformError, toPlatformError } from '../platformError';
 /** Gives the browser time to start the download before the object URL is released. */
 const OBJECT_URL_RELEASE_DELAY_MS = 1000;
 
-/** Saving in place only happens for files DXsign itself wrote, which are JSON text. */
+/** Saving in place only happens for files DXH Studio itself wrote, which are JSON text. */
 const SAVED_FILE_MIME_TYPE = 'application/json';
 
 function pickFile(options: FilePickerOptions): Promise<File | null> {

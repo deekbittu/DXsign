@@ -1,4 +1,4 @@
-# DXsign architecture
+# DXH Studio architecture
 
 ## Stack
 

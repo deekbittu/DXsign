@@ -1,4 +1,4 @@
-// Checks that the production build loads the full window in the DXsign theme, the canvas
+// Checks that the production build loads the full window in the DXH Studio theme, the canvas
 // draws with CanvasKit, and nothing logs a console error.
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
@@ -38,11 +38,13 @@ async function openNewDesign(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Create new design' }).click();
 }
 
-test('the main window loads in the dark DXsign theme with no console errors', async ({ page }) => {
+test('the main window loads in the dark DXH Studio theme with no console errors', async ({
+  page,
+}) => {
   const consoleErrors = collectConsoleErrors(page);
   await openNewDesign(page);
 
-  await expect(page.getByRole('img', { name: 'DXsign logo' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'DXH Studio logo' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Document name' })).toHaveValue('Untitled design');
   await expect(page.getByText('This page has no layers yet.')).toBeVisible();
   await expect(page.getByText('Nothing is selected.')).toBeVisible();
@@ -82,13 +84,13 @@ test('renaming the document shows unsaved changes', async ({ page }) => {
 
 test('an unexpected background problem is shown as a toast with its code', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('img', { name: 'DXsign logo' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'DXH Studio logo' })).toBeVisible();
   await page.evaluate(() => {
     window.setTimeout(() => {
       void Promise.reject(new Error('simulated background failure'));
     }, 0);
   });
-  const toast = page.getByText(/DXsign ran into a problem it didn’t expect/);
+  const toast = page.getByText(/DXH Studio ran into a problem it didn’t expect/);
   await expect(toast).toBeVisible();
   await expect(toast).toContainText('Code: DXH-APP-001');
 });

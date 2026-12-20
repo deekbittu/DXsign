@@ -1,6 +1,6 @@
 # document
 
-The DXsign document and the only way to change it.
+The DXH Studio document and the only way to change it.
 
 - `documentModel.ts` defines the document: plain JSON-safe data that is written to a
   `.dxh` file as it is. Pages list their top-level layers; all layers live in one flat

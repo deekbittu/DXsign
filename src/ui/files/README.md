@@ -2,7 +2,7 @@
 
 Everything the user does with files.
 
-- `StartScreen.tsx` is shown when DXsign opens: **Create new design**, **Open .dxh file**,
+- `StartScreen.tsx` is shown when DXH Studio opens: **Create new design**, **Open .dxh file**,
   and the recent files list (`RecentFilesList.tsx`, loaded by `useRecentFiles.ts`). With no
   recent files it shows the empty state "You have no recent files."
 - `FileMenu.tsx` is the File menu in the top bar: New design, Open…, Save, Save as…,

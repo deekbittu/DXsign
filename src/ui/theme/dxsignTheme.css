@@ -1,5 +1,5 @@
-/* DXsign look on top of React Spectrum: IBM Plex fonts instead of Spectrum's default
-   font, and the DXsign teal accent instead of Spectrum's blue. Informative messages keep
+/* DXH Studio look on top of React Spectrum: IBM Plex fonts instead of Spectrum's default
+   font, and the DXH Studio teal accent instead of Spectrum's blue. Informative messages keep
    Spectrum's blue so they stay distinct from the accent. The doubled class raises
    specificity above Spectrum's own theme classes on the same element. */
 

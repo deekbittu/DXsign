@@ -1,4 +1,4 @@
-// Type declarations for the parts of the File System Access API that DXsign uses.
+// Type declarations for the parts of the File System Access API that DXH Studio uses.
 // TypeScript's DOM library does not include the file picker functions yet.
 
 export interface PickerAcceptType {

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "dxh.schema.json",
-  "title": "DXsign document (.dxh)",
-  "description": "A DXsign design or board file. See FORMAT.md for a full explanation.",
+  "title": "DXH Studio document (.dxh)",
+  "description": "A DXH Studio design or board file. See FORMAT.md for a full explanation.",
   "type": "object",
   "required": ["formatVersion", "type", "id", "name", "pages", "nodes", "assets"],
   "additionalProperties": false,

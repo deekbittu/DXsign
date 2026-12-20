@@ -1,4 +1,4 @@
-// The DXsign document: plain, serializable data with stable IDs. This is exactly what is
+// The DXH Studio document: plain, serializable data with stable IDs. This is exactly what is
 // written to a .dxh file. Nodes live in a flat map keyed by ID (instead of nested
 // objects) so a real-time sync layer such as Yjs can be added later without a redesign.
 

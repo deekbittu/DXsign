@@ -9,7 +9,7 @@ problem, returning where it is in the file:
 1. `parseJsonText.ts`: strict JSON (no comments or trailing commas). A missing comma or
    bracket is reported on the line where it belongs, not the line after.
 2. `migrations/migrations.ts`: upgrades older format versions step by step and refuses
-   files from a newer DXsign.
+   files from a newer DXH Studio.
 3. `validateDxh.ts`: checks against `schema/dxh.schema.json` with Ajv. A misspelled
    property is reported as unknown (pointing at the typo), not as missing.
 4. `checkReferences.ts`: links the schema cannot express (page layers exist, parents exist,

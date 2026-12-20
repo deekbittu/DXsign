@@ -1,4 +1,4 @@
-// The DXsign IndexedDB database (through Dexie). Each table is added here with a new
+// The DXH Studio IndexedDB database (through Dexie). Each table is added here with a new
 // schema version, so existing browsers upgrade their data automatically.
 import Dexie, { type EntityTable } from 'dexie';
 import type { ErrorLogEntry, RecoverySnapshot } from '../platformAdapter';

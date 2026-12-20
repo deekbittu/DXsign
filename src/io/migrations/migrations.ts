@@ -1,4 +1,4 @@
-// Upgrades .dxh files written by older versions of DXsign to the current format.
+// Upgrades .dxh files written by older versions of DXH Studio to the current format.
 // Each format version change adds one migration from version N to N + 1.
 import { CURRENT_FORMAT_VERSION } from '../../document/documentModel';
 

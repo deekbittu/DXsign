@@ -1,4 +1,4 @@
-// Settings → Storage: how much space DXsign uses, and ways to free it.
+// Settings → Storage: how much space DXH Studio uses, and ways to free it.
 import { useEffect, useState } from 'react';
 import { AlertDialog, Button, DialogTrigger, Flex, Text } from '@adobe/react-spectrum';
 import { getPlatform } from '../../platform/getPlatform';

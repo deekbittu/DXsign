@@ -1,4 +1,4 @@
-// Restoring or discarding autosaved work found when DXsign starts.
+// Restoring or discarding autosaved work found when DXH Studio starts.
 import { ToastQueue } from '@adobe/react-spectrum';
 import { useDocumentStore } from '../../document/documentStore';
 import { useCurrentFileStore } from '../../io/currentFileStore';

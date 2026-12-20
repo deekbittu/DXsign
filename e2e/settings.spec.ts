@@ -47,7 +47,7 @@ test('storage settings show usage and can remove autosaved copies', async ({ pag
   await page.getByRole('button', { name: 'Open settings' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('tab', { name: 'Storage' }).click();
-  await expect(dialog.getByText(/DXsign uses .+\. .+ is still available\./)).toBeVisible();
+  await expect(dialog.getByText(/DXH Studio uses .+\. .+ is still available\./)).toBeVisible();
   await dialog.getByRole('button', { name: 'Remove autosaved copies' }).click();
   const confirm = page.getByRole('alertdialog');
   await expect(confirm.getByText('Remove autosaved copies?')).toBeVisible();

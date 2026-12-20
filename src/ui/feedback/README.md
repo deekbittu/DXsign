@@ -1,6 +1,6 @@
 # ui/feedback
 
-How DXsign tells the user about problems.
+How DXH Studio tells the user about problems.
 
 - `problemReporter.ts` records every problem: it adds the plain message, code, time and
   technical details to an in-memory list for this session and to the saved error log
@@ -13,6 +13,6 @@ How DXsign tells the user about problems.
 - `ProblemAlert.tsx` is the InlineAlert used inside panels and forms: what happened, how to
   fix it, whether work is safe, verb-first action buttons, the code in small text, and
   technical details under "Show details" (`ProblemDetails.tsx`).
-- `CrashBoundary.tsx` catches a crashed view and shows DXH-APP-002 with **Reload DXsign**.
+- `CrashBoundary.tsx` catches a crashed view and shows DXH-APP-002 with **Reload DXH Studio**.
 
 All wording comes from `../messages.ts`. Every error code is explained in `HELP.md`.

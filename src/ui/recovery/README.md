@@ -11,7 +11,7 @@ Autosave and crash recovery, so work is never lost.
   full, DXH-STORE-002 otherwise) with **Save as file**, until autosave works again. The
   copy is removed once the work is saved to a file or the user chooses not to keep it.
 - File actions that replace the open document autosave first, then ask.
-- `RecoveryDialog.tsx` runs when DXsign starts. If autosaved work exists it shows an
-  AlertDialog: "DXsign closed unexpectedly. Your work from 2 minutes ago was saved." with
+- `RecoveryDialog.tsx` runs when DXH Studio starts. If autosaved work exists it shows an
+  AlertDialog: "DXH Studio closed unexpectedly. Your work from 2 minutes ago was saved." with
   **Restore my work** and **Start fresh** (which removes the copy).
 - Only the 5 most recent documents are kept in recovery storage.

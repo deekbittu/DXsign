@@ -1,4 +1,4 @@
-# DXsign
+# DXH Studio
 
 A personal, offline-first design tool: vector editor, prototyping, developer inspect mode
 and whiteboard. It runs in the browser as an installable Progressive Web App.
@@ -11,6 +11,23 @@ Requires Node.js 22 (see `.nvmrc`).
 npm install
 npm run dev        # start the app at http://localhost:5173
 ```
+
+## Use it every day (no hosting needed)
+
+DXH Studio runs entirely on your computer. Nothing is uploaded anywhere.
+
+```sh
+npm install
+npm run build      # make the production app in dist/
+npm run preview    # serve it at http://localhost:4173
+```
+
+Open http://localhost:4173 in Chrome or Edge, then choose **Install DXH Studio** from the
+install icon in the address bar (or the browser menu). After that, DXH Studio opens from its
+own icon and works offline, even when `npm run preview` is not running.
+
+To update after pulling new code, run `npm run build` and `npm run preview` again and open
+the app once. It will offer to reload into the new version.
 
 ## Checks
 

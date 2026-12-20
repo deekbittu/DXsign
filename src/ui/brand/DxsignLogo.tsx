@@ -1,4 +1,4 @@
-// The DXsign logo: a teal rounded square with a "DX" monogram drawn from simple strokes.
+// The DXH Studio logo: a teal rounded square with a "DX" monogram drawn from simple strokes.
 import { DXSIGN_ACCENT_COLOR } from '../theme/dxsignTheme';
 import { messages } from '../messages';
 

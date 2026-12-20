@@ -1,4 +1,4 @@
-// Gives the rest of DXsign the platform adapter for the environment it runs in.
+// Gives the rest of DXH Studio the platform adapter for the environment it runs in.
 import type { PlatformAdapter } from './platformAdapter';
 import { createBrowserPlatform } from './browser/createBrowserPlatform';
 

@@ -1,4 +1,4 @@
-// Offers to restore autosaved work when DXsign starts after a crash or a closed tab.
+// Offers to restore autosaved work when DXH Studio starts after a crash or a closed tab.
 // An AlertDialog, because "Start fresh" permanently removes the saved copy.
 import { useEffect, useState } from 'react';
 import { AlertDialog, DialogContainer, Flex, Text } from '@adobe/react-spectrum';

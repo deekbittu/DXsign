@@ -8,7 +8,7 @@ import { ProblemCode, ProblemDetails } from './ProblemDetails';
 interface ProblemAlertProps {
   text: ProblemText;
   details?: string;
-  /** Verb-first buttons that fix the problem, such as "Reload DXsign". */
+  /** Verb-first buttons that fix the problem, such as "Reload DXH Studio". */
   actions?: ReactNode;
 }
 
