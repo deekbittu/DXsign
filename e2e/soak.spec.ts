@@ -21,6 +21,8 @@ const SETTLE_MS = 7000;
 const ACTION_TIMEOUT_MS = 30_000;
 const MB_DECIMALS = 2;
 const MAX_ERRORS_SHOWN = 10;
+const GC_PASSES = 3;
+const GC_PAUSE_MS = 250;
 
 interface Sample {
   readonly minute: number;
@@ -34,7 +36,11 @@ async function measure(
   client: CDPSession,
 ): Promise<{ heapMb: number; domNodes: number }> {
   await page.waitForTimeout(SETTLE_MS);
-  await client.send('HeapProfiler.collectGarbage');
+  // Several collections, because detached page elements can need more than one pass.
+  for (let pass = 0; pass < GC_PASSES; pass += 1) {
+    await client.send('HeapProfiler.collectGarbage');
+    await page.waitForTimeout(GC_PAUSE_MS);
+  }
   const { metrics } = await client.send('Performance.getMetrics');
   const value = (name: string) => metrics.find((metric) => metric.name === name)?.value ?? 0;
   return { heapMb: value('JSHeapUsedSize') / BYTES_PER_MB, domNodes: value('Nodes') };
