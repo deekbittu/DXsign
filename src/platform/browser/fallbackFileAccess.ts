@@ -1,0 +1,88 @@
+// File open and save for browsers without the File System Access API (Safari, Firefox):
+// opening uses a file input and every save downloads a copy.
+import type {
+  FileAccess,
+  FileLocation,
+  FilePickerOptions,
+  OpenedTextFile,
+} from '../platformAdapter';
+import { toPlatformError } from '../platformError';
+
+/** Gives the browser time to start the download before the object URL is released. */
+const OBJECT_URL_RELEASE_DELAY_MS = 1000;
+
+/** Saving in place only happens for files DXsign itself wrote, which are JSON text. */
+const SAVED_FILE_MIME_TYPE = 'application/json';
+
+function pickFile(options: FilePickerOptions): Promise<File | null> {
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = options.extensions.join(',');
+    input.addEventListener(
+      'change',
+      () => {
+        resolve(input.files?.[0] ?? null);
+      },
+      { once: true },
+    );
+    input.addEventListener(
+      'cancel',
+      () => {
+        resolve(null);
+      },
+      { once: true },
+    );
+    input.click();
+  });
+}
+
+async function readPickedFile(file: File): Promise<OpenedTextFile> {
+  try {
+    const text = await file.text();
+    return { name: file.name, text, sizeInBytes: file.size, location: null };
+  } catch (error) {
+    throw toPlatformError(error, 'read-failed', `Reading ${file.name}`);
+  }
+}
+
+function downloadText(text: string, fileName: string, mimeType: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: mimeType }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  window.setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, OBJECT_URL_RELEASE_DELAY_MS);
+}
+
+export function createFallbackFileAccess(): FileAccess {
+  return {
+    canSaveInPlace: false,
+
+    async openTextFile(options) {
+      const file = await pickFile(options);
+      return file ? readPickedFile(file) : null;
+    },
+
+    saveTextFile(location: FileLocation, text: string) {
+      try {
+        downloadText(text, location.name, SAVED_FILE_MIME_TYPE);
+        return Promise.resolve();
+      } catch (error) {
+        return Promise.reject(toPlatformError(error, 'write-failed', `Saving ${location.name}`));
+      }
+    },
+
+    saveTextFileAs(text, options) {
+      try {
+        downloadText(text, options.suggestedName, options.mimeType);
+        const location: FileLocation = { kind: 'download', name: options.suggestedName };
+        return Promise.resolve(location);
+      } catch (error) {
+        return Promise.reject(toPlatformError(error, 'write-failed', 'Downloading the file'));
+      }
+    },
+  };
+}

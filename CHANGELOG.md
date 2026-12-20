@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Phase 0, step 3: platform adapter
+
+- One platform adapter for files, assets and storage, so a desktop version can reuse every
+  feature.
+- Chrome and Edge open and save files in place; Safari and Firefox use upload and download.
+- Large assets stored in the browser's private file system.
+- Storage usage reporting and a request that the browser keeps DXsign's data.
+- All platform failures reported as one error type with a plain-language kind.
+
 ### Phase 0, step 2: theme, fonts, accent and logo
 
 - React Spectrum with a DXsign theme: dark by default, light optional, medium scale.

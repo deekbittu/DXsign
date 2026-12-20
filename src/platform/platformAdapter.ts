@@ -1,0 +1,67 @@
+// The platform adapter interface: the only way the rest of DXsign touches files,
+// browser storage and assets. The browser implements it now; a Tauri desktop
+// implementation can be added later without changing any feature code.
+
+/** A place a file came from or was saved to. Opaque outside the platform folder. */
+export interface FileLocation {
+  readonly kind: 'handle' | 'download';
+  readonly name: string;
+}
+
+export interface OpenedTextFile {
+  readonly name: string;
+  readonly text: string;
+  readonly sizeInBytes: number;
+  /** Null when the browser cannot save back to the same file (download fallback). */
+  readonly location: FileLocation | null;
+}
+
+export interface FilePickerOptions {
+  /** Shown in the system dialog, for example "DXsign design". */
+  readonly description: string;
+  /** File extensions including the dot, for example [".dxh"]. */
+  readonly extensions: readonly string[];
+  readonly mimeType: string;
+}
+
+export interface SaveTextOptions extends FilePickerOptions {
+  readonly suggestedName: string;
+}
+
+export interface FileAccess {
+  /** Resolves to null when the user cancels the picker. */
+  openTextFile(options: FilePickerOptions): Promise<OpenedTextFile | null>;
+  /** Saves over an existing file. */
+  saveTextFile(location: FileLocation, text: string): Promise<void>;
+  /** Asks where to save. Resolves to null when the user cancels. */
+  saveTextFileAs(text: string, options: SaveTextOptions): Promise<FileLocation | null>;
+  /** True when files can be saved in place; false means every save is a download. */
+  readonly canSaveInPlace: boolean;
+}
+
+export interface AssetStore {
+  writeAsset(assetId: string, data: Blob): Promise<void>;
+  /** Resolves to null when there is no asset with this ID. */
+  readAsset(assetId: string): Promise<Blob | null>;
+  deleteAsset(assetId: string): Promise<void>;
+  listAssetIds(): Promise<string[]>;
+}
+
+export interface StorageUsage {
+  readonly usedBytes: number;
+  readonly availableBytes: number;
+}
+
+export interface StorageInfo {
+  /** Resolves to null when the browser cannot report usage. */
+  getUsage(): Promise<StorageUsage | null>;
+  /** Asks the browser not to clear DXsign's data when space runs low. */
+  requestPersistence(): Promise<boolean>;
+}
+
+export interface PlatformAdapter {
+  readonly name: 'browser';
+  readonly files: FileAccess;
+  readonly assets: AssetStore;
+  readonly storage: StorageInfo;
+}
