@@ -6,7 +6,7 @@ import type {
   FilePickerOptions,
   OpenedTextFile,
 } from '../platformAdapter';
-import { toPlatformError } from '../platformError';
+import { PlatformError, toPlatformError } from '../platformError';
 
 /** Gives the browser time to start the download before the object URL is released. */
 const OBJECT_URL_RELEASE_DELAY_MS = 1000;
@@ -64,6 +64,12 @@ export function createFallbackFileAccess(): FileAccess {
     async openTextFile(options) {
       const file = await pickFile(options);
       return file ? readPickedFile(file) : null;
+    },
+
+    reopenTextFile(location: FileLocation) {
+      return Promise.reject(
+        new PlatformError('unsupported', `This browser cannot reopen ${location.name} directly`),
+      );
     },
 
     saveTextFile(location: FileLocation, text: string) {

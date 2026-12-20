@@ -54,6 +54,26 @@ problems with their codes and a "Copy details" button.
 - **Your work:** your current work is still open.
 - **Fix:** choose a file that ends in `.dxh`.
 
+### DXH-FILE-006: This file couldn’t be saved
+
+- **Cause:** the browser could not write the file, for example because the disk is full or
+  the file is locked by another app.
+- **Your work:** still open in DXsign and kept in autosave.
+- **Fix:** press **Retry save**. If it fails again, use **Save as…** to choose another place.
+
+### DXH-FILE-007: DXsign wasn’t allowed to use this file
+
+- **Cause:** the browser's permission to read or change the file was refused.
+- **Your work:** still open in DXsign and kept in autosave.
+- **Fix:** try again and choose **Allow** when the browser asks, or use **Save as…**.
+
+### DXH-FILE-008: This recent file can’t be found
+
+- **Cause:** the file was moved, renamed or deleted since it was last opened.
+- **Your work:** not affected.
+- **Fix:** choose the file again with **Open .dxh file**. It is added back to Recent files.
+  Remove the old entry with the × button.
+
 ### DXH-RENDER-001: The canvas couldn’t start
 
 - **Cause:** the browser could not start CanvasKit, the drawing engine. This usually means

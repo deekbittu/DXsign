@@ -33,9 +33,14 @@ async function centerPixelColor(page: Page, element: Locator): Promise<string> {
   );
 }
 
+async function openNewDesign(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Create new design' }).click();
+}
+
 test('the main window loads in the dark DXsign theme with no console errors', async ({ page }) => {
   const consoleErrors = collectConsoleErrors(page);
-  await page.goto('/');
+  await openNewDesign(page);
 
   await expect(page.getByRole('img', { name: 'DXsign logo' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Document name' })).toHaveValue('Untitled design');
@@ -50,7 +55,7 @@ test('the main window loads in the dark DXsign theme with no console errors', as
 });
 
 test('the canvas is drawn by CanvasKit in the theme color', async ({ page }) => {
-  await page.goto('/');
+  await openNewDesign(page);
   const canvas = page.getByRole('img', { name: 'Design canvas' });
   await expect(canvas).toBeVisible();
   await expect
@@ -68,7 +73,7 @@ function themeRootOf(page: Page): Locator {
 }
 
 test('renaming the document shows unsaved changes', async ({ page }) => {
-  await page.goto('/');
+  await openNewDesign(page);
   const nameField = page.getByRole('textbox', { name: 'Document name' });
   await nameField.fill('Poster');
   await nameField.press('Enter');

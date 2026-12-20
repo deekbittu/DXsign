@@ -46,6 +46,40 @@ export const messages = {
     allSaved: 'All changes saved',
     unsaved: 'Unsaved changes',
   },
+  files: {
+    menuLabel: 'File',
+    newDesign: 'New design',
+    open: 'Open…',
+    save: 'Save',
+    saveAs: 'Save as…',
+    closeDesign: 'Close design',
+    pickerDescription: 'DXsign design',
+    saved: (fileName: string) => `Saved ${fileName}.`,
+    downloaded: (fileName: string) =>
+      `Downloaded ${fileName}. This browser saves a new copy each time; open it from your Downloads folder.`,
+    upgraded: (fromVersion: number) =>
+      `This file was made with an older DXsign (format version ${String(fromVersion)}). It was upgraded; save it to keep the upgrade.`,
+    retrySave: 'Retry save',
+    chooseAnotherFile: 'Choose another file',
+    keepCurrentWork: 'Keep current work',
+    unsavedDialog: {
+      title: 'Save your changes first?',
+      body: (documentName: string) =>
+        `“${documentName}” has changes that aren’t saved to a file yet.`,
+      save: 'Save and continue',
+      discard: 'Continue without saving',
+      cancel: 'Keep editing',
+    },
+  },
+  recentFiles: {
+    title: 'Recent files',
+    empty: 'You have no recent files.',
+    createNew: 'Create new design',
+    openFile: 'Open .dxh file',
+    remove: (fileName: string) => `Remove ${fileName} from recent files`,
+    openedAt: (when: string) => `Opened ${when}`,
+    listLabel: 'Recent files',
+  },
   document: {
     untitledName: 'Untitled design',
     firstPageName: 'Page 1',
@@ -101,6 +135,24 @@ export const messages = {
       what: 'This isn’t a DXsign file.',
       fix: 'Choose a file that ends in .dxh.',
       workSafety: 'Your current work is still open.',
+    },
+    fileSaveFailed: {
+      code: 'DXH-FILE-006',
+      what: 'This file couldn’t be saved.',
+      fix: 'Press Retry save. If it fails again, use Save as to choose another place.',
+      workSafety: 'Your work is still open in DXsign and kept in autosave.',
+    },
+    filePermission: {
+      code: 'DXH-FILE-007',
+      what: 'DXsign wasn’t allowed to use this file.',
+      fix: 'Try again and choose Allow when the browser asks, or use Save as to pick another place.',
+      workSafety: 'Your work is still open in DXsign and kept in autosave.',
+    },
+    recentFileMissing: {
+      code: 'DXH-FILE-008',
+      what: 'This recent file can’t be found. It may have been moved, renamed or deleted.',
+      fix: 'Choose the file again with Open .dxh file. It will be added back to Recent files.',
+      workSafety: 'Your work is not affected.',
     },
     canvasUnavailable: {
       code: 'DXH-RENDER-001',

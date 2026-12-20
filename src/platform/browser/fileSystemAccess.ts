@@ -34,17 +34,20 @@ function toLocation(handle: FileSystemFileHandle): HandleFileLocation {
   return { kind: 'handle', name: handle.name, handle };
 }
 
-async function ensureWritePermission(handle: FileSystemFileHandle): Promise<void> {
+async function ensurePermission(
+  handle: FileSystemFileHandle,
+  mode: 'read' | 'readwrite',
+): Promise<void> {
   if (!hasHandlePermissions(handle)) return;
-  const descriptor = { mode: 'readwrite' } as const;
+  const descriptor = { mode } as const;
   if ((await handle.queryPermission(descriptor)) === 'granted') return;
   if ((await handle.requestPermission(descriptor)) === 'granted') return;
-  throw new PlatformError('permission-denied', `Write permission refused for ${handle.name}`);
+  throw new PlatformError('permission-denied', `Permission (${mode}) refused for ${handle.name}`);
 }
 
 async function writeToHandle(handle: FileSystemFileHandle, text: string): Promise<void> {
   try {
-    await ensureWritePermission(handle);
+    await ensurePermission(handle, 'readwrite');
     const writable = await handle.createWritable();
     try {
       await writable.write(text);
@@ -66,20 +69,53 @@ async function readHandle(handle: FileSystemFileHandle): Promise<OpenedTextFile>
   }
 }
 
+async function openWithPicker(
+  pickers: WindowWithFilePickers,
+  options: FilePickerOptions,
+): Promise<OpenedTextFile | null> {
+  let handles: FileSystemFileHandle[];
+  try {
+    handles = await pickers.showOpenFilePicker({ types: toAcceptTypes(options) });
+  } catch (error) {
+    if (isUserCancellation(error)) return null;
+    throw toPlatformError(error, 'read-failed', 'Opening the file picker');
+  }
+  const [handle] = handles;
+  return handle ? readHandle(handle) : null;
+}
+
+async function saveAsWithPicker(
+  pickers: WindowWithFilePickers,
+  text: string,
+  options: SaveTextOptions,
+): Promise<HandleFileLocation | null> {
+  let handle: FileSystemFileHandle;
+  try {
+    handle = await pickers.showSaveFilePicker({
+      suggestedName: options.suggestedName,
+      types: toAcceptTypes(options),
+    });
+  } catch (error) {
+    if (isUserCancellation(error)) return null;
+    throw toPlatformError(error, 'write-failed', 'Opening the save dialog');
+  }
+  await writeToHandle(handle, text);
+  return toLocation(handle);
+}
+
 export function createFileSystemAccess(pickers: WindowWithFilePickers): FileAccess {
   return {
     canSaveInPlace: true,
 
-    async openTextFile(options) {
-      let handles: FileSystemFileHandle[];
-      try {
-        handles = await pickers.showOpenFilePicker({ types: toAcceptTypes(options) });
-      } catch (error) {
-        if (isUserCancellation(error)) return null;
-        throw toPlatformError(error, 'read-failed', 'Opening the file picker');
+    openTextFile: (options) => openWithPicker(pickers, options),
+
+    reopenTextFile(location) {
+      if (!isHandleFileLocation(location)) {
+        return Promise.reject(
+          new PlatformError('unsupported', `Cannot reopen ${location.name} without a handle`),
+        );
       }
-      const [handle] = handles;
-      return handle ? readHandle(handle) : null;
+      return reopenHandleLocation(location);
     },
 
     async saveTextFile(location, text) {
@@ -89,30 +125,16 @@ export function createFileSystemAccess(pickers: WindowWithFilePickers): FileAcce
       await writeToHandle(location.handle, text);
     },
 
-    async saveTextFileAs(text: string, options: SaveTextOptions) {
-      let handle: FileSystemFileHandle;
-      try {
-        handle = await pickers.showSaveFilePicker({
-          suggestedName: options.suggestedName,
-          types: toAcceptTypes(options),
-        });
-      } catch (error) {
-        if (isUserCancellation(error)) return null;
-        throw toPlatformError(error, 'write-failed', 'Opening the save dialog');
-      }
-      await writeToHandle(handle, text);
-      return toLocation(handle);
-    },
+    saveTextFileAs: (text, options) => saveAsWithPicker(pickers, text, options),
   };
 }
 
 /** Reads a file again from a stored location, for example a recent file. */
 export async function reopenHandleLocation(location: HandleFileLocation): Promise<OpenedTextFile> {
-  if (hasHandlePermissions(location.handle)) {
-    const state = await location.handle.requestPermission({ mode: 'read' });
-    if (state !== 'granted') {
-      throw new PlatformError('permission-denied', `Read permission refused for ${location.name}`);
-    }
+  try {
+    await ensurePermission(location.handle, 'read');
+  } catch (error) {
+    throw toPlatformError(error, 'permission-denied', `Reopening ${location.name}`);
   }
   return readHandle(location.handle);
 }

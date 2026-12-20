@@ -35,6 +35,8 @@ export interface FileAccess {
   saveTextFile(location: FileLocation, text: string): Promise<void>;
   /** Asks where to save. Resolves to null when the user cancels. */
   saveTextFileAs(text: string, options: SaveTextOptions): Promise<FileLocation | null>;
+  /** Reads a file again from a remembered location, such as a recent file. */
+  reopenTextFile(location: FileLocation): Promise<OpenedTextFile>;
   /** True when files can be saved in place; false means every save is a download. */
   readonly canSaveInPlace: boolean;
 }
@@ -74,10 +76,26 @@ export interface ErrorLogStore {
   clear(): Promise<void>;
 }
 
+export interface RecentFile {
+  readonly id: number;
+  readonly name: string;
+  /** ISO time the file was last opened or saved. */
+  readonly openedAt: string;
+  readonly location: FileLocation;
+}
+
+export interface RecentFilesStore {
+  /** Most recent first. */
+  list(): Promise<RecentFile[]>;
+  remember(location: FileLocation, openedAt: string): Promise<void>;
+  remove(id: number): Promise<void>;
+}
+
 export interface PlatformAdapter {
   readonly name: 'browser';
   readonly files: FileAccess;
   readonly assets: AssetStore;
   readonly storage: StorageInfo;
   readonly errorLog: ErrorLogStore;
+  readonly recentFiles: RecentFilesStore;
 }

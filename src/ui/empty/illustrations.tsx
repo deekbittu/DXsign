@@ -45,3 +45,14 @@ export function SelectionIllustration() {
     </Illustration>
   );
 }
+
+/** A single document with a folded corner: no recent files. */
+export function RecentFilesIllustration() {
+  return (
+    <Illustration>
+      <path d="M28 14h28l14 14v54H28z" />
+      <path d="M56 14v14h14" />
+      <path d="M38 46h22M38 56h22M38 66h14" strokeDasharray="4 5" />
+    </Illustration>
+  );
+}

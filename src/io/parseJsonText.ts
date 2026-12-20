@@ -30,10 +30,19 @@ function toProblem(text: string, error: ParseError): JsonSyntaxProblem {
   return { reason, position: offsetToPosition(text, offset) };
 }
 
-export function parseJsonText(text: string): JsonParseResult {
+/** Finds where strict JSON is broken. Slower than JSON.parse, so only used after it fails. */
+function locateSyntaxProblem(text: string): JsonParseResult {
   const errors: ParseError[] = [];
   const value: unknown = parse(text, errors, { disallowComments: true, allowTrailingComma: false });
   const [firstError] = errors;
   if (firstError) return { ok: false, problem: toProblem(text, firstError) };
   return { ok: true, value };
+}
+
+export function parseJsonText(text: string): JsonParseResult {
+  try {
+    return { ok: true, value: JSON.parse(text) as unknown };
+  } catch {
+    return locateSyntaxProblem(text);
+  }
 }

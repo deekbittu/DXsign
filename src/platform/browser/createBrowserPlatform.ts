@@ -8,6 +8,7 @@ import { createFallbackFileAccess } from './fallbackFileAccess';
 import { createFileSystemAccess } from './fileSystemAccess';
 import { hasFilePickers } from './fileSystemAccessTypes';
 import { createOpfsAssetStore } from './opfsAssetStore';
+import { createRecentFilesStore } from './recentFilesStore';
 
 export function createBrowserPlatform(browserWindow: Window = window): PlatformAdapter {
   const storageManager = browserWindow.navigator.storage as StorageManager | undefined;
@@ -21,5 +22,6 @@ export function createBrowserPlatform(browserWindow: Window = window): PlatformA
     assets: createOpfsAssetStore(browserWindow.navigator.storage),
     storage: createBrowserStorageInfo(storageManager),
     errorLog: createErrorLogStore(database),
+    recentFiles: createRecentFilesStore(database),
   };
 }

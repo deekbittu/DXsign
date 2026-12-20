@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Phase 0, step 8: new, open, save and recent files
+
+- Start screen with Create new design, Open .dxh file and recent files (newest 20).
+- File menu and shortcuts: Open (Ctrl/Cmd+O), Save (Ctrl/Cmd+S), Save as
+  (Shift+Ctrl/Cmd+S), New design, Close design.
+- Chrome and Edge save back to the same file; Safari and Firefox download a copy.
+- Unsaved changes are never dropped without asking.
+- Files are read in a background worker so large files don't freeze the window.
+- Clear messages for files that can't be read, saved, or found (DXH-FILE-001, 006, 007, 008).
+
 ### Phase 0, step 7: app shell and empty states
 
 - Main window: top bar with logo, editable document name and theme button; layers panel;

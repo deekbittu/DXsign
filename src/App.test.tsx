@@ -7,6 +7,7 @@ import { useDocumentStore } from './document/documentStore';
 import { messages } from './ui/messages';
 import { DXSIGN_THEME_CLASS } from './ui/theme/dxsignTheme';
 import { DEFAULT_COLOR_SCHEME, useThemeStore } from './ui/theme/themeStore';
+import { useViewStore } from './ui/shell/viewStore';
 
 vi.mock('./render/loadCanvasKit', () => ({
   loadCanvasKit: () => new Promise(() => undefined),
@@ -16,6 +17,7 @@ describe('App', () => {
   beforeEach(() => {
     useThemeStore.setState({ colorScheme: DEFAULT_COLOR_SCHEME });
     useDocumentStore.getState().loadDocument(createDocument('Poster'));
+    useViewStore.setState({ view: 'editor' });
   });
 
   it('shows the top bar, panels, canvas and status bar in the DXsign theme', () => {

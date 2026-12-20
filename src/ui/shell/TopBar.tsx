@@ -1,6 +1,7 @@
 // Top bar: logo, document name and app-level buttons.
 import { Flex, View } from '@adobe/react-spectrum';
 import { DxsignLogo } from '../brand/DxsignLogo';
+import { FileMenu } from '../files/FileMenu';
 import { ThemeToggleButton } from '../theme/ThemeToggleButton';
 import { DocumentNameField } from './DocumentNameField';
 
@@ -17,6 +18,7 @@ export function TopBar() {
     >
       <Flex alignItems="center" height="100%" gap="size-150">
         <DxsignLogo size={TOP_BAR_LOGO_SIZE} />
+        <FileMenu />
         <DocumentNameField />
         <View marginStart="auto">
           <ThemeToggleButton />
