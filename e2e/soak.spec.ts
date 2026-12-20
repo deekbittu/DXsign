@@ -40,6 +40,16 @@ async function measure(
   return { heapMb: value('JSHeapUsedSize') / BYTES_PER_MB, domNodes: value('Nodes') };
 }
 
+/** Prints what is on the page, to explain any growth in DOM size. */
+async function logPageSummary(page: Page): Promise<void> {
+  const summary = await page.evaluate(() => ({
+    liveNodes: document.querySelectorAll('*').length,
+    visibleText: document.body.innerText.slice(0, 2000),
+  }));
+  process.stdout.write(`[soak] live DOM nodes: ${String(summary.liveNodes)}\n`);
+  process.stdout.write(`[soak] page text:\n${summary.visibleText}\n`);
+}
+
 async function startDesign(page: Page): Promise<void> {
   await installTestFilePickers(page);
   await page.goto('/');
@@ -99,6 +109,7 @@ test('DXH Studio stays stable through repeated everyday use', async ({ page }) =
   const final = await measure(page, client);
   samples.push({ minute: MINUTES, rounds: round, ...final });
   await writeReport(samples, errors);
+  await logPageSummary(page);
   for (const error of errors.slice(0, MAX_ERRORS_SHOWN))
     process.stdout.write(`[soak] error: ${error}\n`);
 
