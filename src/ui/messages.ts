@@ -49,11 +49,83 @@ export const messages = {
       fix: 'Reload DXsign to continue.',
       workSafety: 'Your last autosave is kept and will be offered when DXsign starts again.',
     },
+    fileUnreadable: {
+      code: 'DXH-FILE-001',
+      what: 'This file couldn’t be read.',
+      fix: 'Check that the file still exists and that DXsign may open it, then choose it again.',
+      workSafety: 'Your current work is still open.',
+    },
+    fileSyntax: {
+      code: 'DXH-FILE-002',
+      what: 'This file couldn’t be opened.',
+      fix: 'Open the file in a text editor or AI tool, fix the line shown, then try again.',
+      workSafety: 'Your current work is still open, and the file was not changed.',
+    },
+    fileInvalid: {
+      code: 'DXH-FILE-003',
+      what: 'This file couldn’t be opened because part of it doesn’t follow the .dxh format.',
+      fix: 'Open the file in a text editor or AI tool, fix the line shown (FORMAT.md explains every field), then try again.',
+      workSafety: 'Your current work is still open, and the file was not changed.',
+    },
+    fileNewer: {
+      code: 'DXH-FILE-004',
+      what: 'This file was made with a newer version of DXsign.',
+      fix: 'Reload DXsign while online to update it, then open the file again.',
+      workSafety: 'Your current work is still open, and the file was not changed.',
+    },
+    fileNotDxh: {
+      code: 'DXH-FILE-005',
+      what: 'This isn’t a DXsign file.',
+      fix: 'Choose a file that ends in .dxh.',
+      workSafety: 'Your current work is still open.',
+    },
     errorLogUnavailable: {
       code: 'DXH-LOG-001',
       what: 'Problems can’t be saved to the error log right now, so the log only shows problems from this session.',
       fix: 'Free up space in Settings → Storage, then reload DXsign.',
       workSafety: 'Your work is not affected.',
+    },
+  },
+  fileProblems: {
+    syntaxAtLine: (line: number, reason: string) => `Line ${String(line)} ${reason}.`,
+    invalidAtLine: (line: number, field: string, problem: string) =>
+      field
+        ? `Line ${String(line)}: ${field} ${problem}.`
+        : `Line ${String(line)}: the file ${problem}.`,
+    newerVersion: (version: number) => `It uses format version ${String(version)}.`,
+    syntaxReasons: {
+      CommaExpected: 'is missing a comma at the end',
+      ColonExpected: 'is missing a colon (:) after a property name',
+      CloseBraceExpected: 'is missing a closing brace }',
+      CloseBracketExpected: 'is missing a closing bracket ]',
+      PropertyNameExpected:
+        'has something where a property name in quotes should be (often a comma before })',
+      ValueExpected: 'has a property without a value (often a comma before ] or })',
+      InvalidSymbol: 'has text that isn’t valid JSON (property names and text need double quotes)',
+      InvalidNumberFormat: 'has a number written in a way JSON doesn’t allow',
+      EndOfFileExpected: 'has extra text after the end of the document',
+      InvalidCommentToken: 'has a comment, which .dxh files don’t allow',
+      UnexpectedEndOfComment: 'has a comment, which .dxh files don’t allow',
+      UnexpectedEndOfString: 'has text in quotes that is never closed',
+      UnexpectedEndOfNumber: 'has an unfinished number',
+      InvalidUnicode: 'has an invalid \\u character code',
+      InvalidEscapeCharacter: 'has an invalid backslash escape',
+      InvalidCharacter: 'has a character that isn’t allowed inside text (such as a line break)',
+      unknown: 'has a problem that stops it being read as JSON',
+    },
+    invalidReasons: {
+      'missing-field': (detail: string) => `is missing the required property "${detail}"`,
+      'unknown-field': () => 'is not a known property (check the spelling)',
+      'wrong-type': (detail: string) =>
+        `should be ${detail === 'string' ? 'text in quotes' : `a ${detail}`}`,
+      'wrong-value': (detail: string) => `should be one of: ${detail}`,
+      'wrong-form': () => 'is not written in the expected form',
+      'too-few-items': (detail: string) => `needs at least ${detail} item`,
+      'duplicate-items': () => 'lists the same item twice',
+      'asset-source': () => 'needs either "data" or "path", but not both',
+      'missing-layer': (detail: string) => `lists layer "${detail}", which isn’t in "nodes"`,
+      'missing-parent': (detail: string) => `points to "${detail}", which isn’t a page or layer`,
+      'id-mismatch': (detail: string) => `should match its key "${detail}"`,
     },
   },
 } as const satisfies { errors: Record<string, ProblemText> } & Record<string, unknown>;

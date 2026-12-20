@@ -1,0 +1,43 @@
+// Upgrades .dxh files written by older versions of DXsign to the current format.
+// Each format version change adds one migration from version N to N + 1.
+import { CURRENT_FORMAT_VERSION } from '../../document/documentModel';
+
+export type Migration = (document: Record<string, unknown>) => Record<string, unknown>;
+
+/** Key: the version a migration upgrades from. Version 1 is the first format, so none yet. */
+export const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+
+export type MigrationResult =
+  | {
+      readonly ok: true;
+      readonly document: Record<string, unknown>;
+      readonly migratedFrom: number | null;
+    }
+  | {
+      readonly ok: false;
+      readonly reason: 'newer-version' | 'unknown-version';
+      readonly version: unknown;
+    };
+
+export function migrateToCurrent(
+  document: Record<string, unknown>,
+  migrations: Readonly<Record<number, Migration>> = MIGRATIONS,
+  currentVersion: number = CURRENT_FORMAT_VERSION,
+): MigrationResult {
+  const version = document.formatVersion;
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
+    return { ok: false, reason: 'unknown-version', version };
+  }
+  if (version > currentVersion) return { ok: false, reason: 'newer-version', version };
+  let upgraded = document;
+  for (let from = version; from < currentVersion; from += 1) {
+    const migration = migrations[from];
+    if (!migration) return { ok: false, reason: 'unknown-version', version };
+    upgraded = { ...migration(upgraded), formatVersion: from + 1 };
+  }
+  return {
+    ok: true,
+    document: upgraded,
+    migratedFrom: version === currentVersion ? null : version,
+  };
+}

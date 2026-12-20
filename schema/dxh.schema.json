@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dxh.schema.json",
+  "title": "DXsign document (.dxh)",
+  "description": "A DXsign design or board file. See FORMAT.md for a full explanation.",
+  "type": "object",
+  "required": ["formatVersion", "type", "id", "name", "pages", "nodes", "assets"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Optional link to this schema, so editors can check the file.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "Version of the .dxh format. Older versions are upgraded when opened.",
+      "const": 1
+    },
+    "type": {
+      "description": "\"design\" for design files, \"board\" for whiteboards.",
+      "enum": ["design", "board"]
+    },
+    "id": {
+      "description": "Stable ID of the document.",
+      "type": "string",
+      "pattern": "^doc_[A-Za-z0-9_-]+$"
+    },
+    "name": {
+      "description": "Name of the document.",
+      "type": "string",
+      "minLength": 1
+    },
+    "pages": {
+      "description": "Pages in order. Every document has at least one page.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/page" }
+    },
+    "nodes": {
+      "description": "Every layer in the document, keyed by its ID.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/node" }
+    },
+    "assets": {
+      "description": "Images and other binary assets, keyed by their ID.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/asset" }
+    }
+  },
+  "$defs": {
+    "page": {
+      "type": "object",
+      "required": ["id", "name", "childIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^page_[A-Za-z0-9_-]+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "childIds": {
+          "description": "IDs of the top-level layers on this page, from back to front.",
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "node": {
+      "description": "A layer. Each layer type adds its own properties.",
+      "type": "object",
+      "required": ["id", "type", "name", "parentId"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^node_[A-Za-z0-9_-]+$" },
+        "type": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "parentId": {
+          "description": "ID of the page or layer that contains this layer.",
+          "type": "string"
+        }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "required": ["id", "name", "mimeType"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^asset_[A-Za-z0-9_-]+$" },
+        "name": { "type": "string" },
+        "mimeType": { "type": "string", "pattern": "^[a-z]+/[a-z0-9.+-]+$" },
+        "data": {
+          "description": "The asset as base64, when it is embedded in the file.",
+          "type": "string",
+          "contentEncoding": "base64"
+        },
+        "path": {
+          "description": "Relative path to the asset file, when assets are saved separately.",
+          "type": "string",
+          "pattern": "^[^/\\\\][^\\\\]*$"
+        }
+      },
+      "oneOf": [{ "required": ["data"] }, { "required": ["path"] }]
+    }
+  }
+}

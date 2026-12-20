@@ -1,0 +1,101 @@
+// Checks reading .dxh files: good files open, and every kind of bad file gives a clear,
+// located problem instead of a crash.
+import { createDocument } from '../document/createDocument';
+import { describeReadProblem } from './describeReadProblem';
+import { readDxh, type DxhReadResult } from './readDxh';
+import { writeDxh } from './writeDxh';
+
+function validText(): string {
+  const document = createDocument('Poster');
+  const pageId = document.pages[0]?.id ?? '';
+  return writeDxh({
+    ...document,
+    pages: [{ id: pageId, name: 'Page 1', childIds: ['node_frame1'] }],
+    nodes: { node_frame1: { id: 'node_frame1', type: 'frame', name: 'Frame 1', parentId: pageId } },
+  });
+}
+
+function problemOf(result: DxhReadResult) {
+  if (result.ok) throw new Error('Expected a problem');
+  return describeReadProblem(result.problem);
+}
+
+function replaceLine(text: string, match: string, replacement: string): string {
+  return text.replace(match, replacement);
+}
+
+describe('readDxh', () => {
+  it('opens a file it wrote, unchanged', () => {
+    const text = validText();
+    const result = readDxh(text);
+    expect(result.ok && writeDxh(result.document)).toBe(text);
+  });
+
+  it('reports a missing comma on the line where the comma belongs', () => {
+    const text = replaceLine(validText(), '"type": "design",', '"type": "design"');
+    const lineWithoutComma =
+      text.split('\n').findIndex((line) => line.includes('"type": "design"')) + 1;
+    const problem = problemOf(readDxh(text));
+    expect(problem.key).toBe('fileSyntax');
+    expect(problem.line).toBe(lineWithoutComma);
+    expect(problem.where).toBe(`Line ${String(lineWithoutComma)} is missing a comma at the end.`);
+  });
+
+  it('reports comments as not allowed', () => {
+    const problem = problemOf(readDxh(`// note\n${validText()}`));
+    expect(problem.where).toBe('Line 1 has a comment, which .dxh files don’t allow.');
+  });
+
+  it('reports a missing required property with its place', () => {
+    const text = replaceLine(validText(), '"name": "Poster",', '');
+    const problem = problemOf(readDxh(text));
+    expect(problem.key).toBe('fileInvalid');
+    expect(problem.where).toBe('Line 1: the file is missing the required property "name".');
+  });
+
+  it('points to a misspelled property', () => {
+    const text = replaceLine(validText(), '"childIds"', '"childIDs"');
+    const lineWithTypo = text.split('\n').findIndex((line) => line.includes('"childIDs"')) + 1;
+    const problem = problemOf(readDxh(text));
+    expect(problem.line).toBe(lineWithTypo);
+    expect(problem.where).toContain('pages → item 1 → childIDs is not a known property');
+  });
+
+  it('reports a layer a page lists but the file does not contain', () => {
+    const text = replaceLine(
+      validText(),
+      '"childIds": [\n        "node_frame1"',
+      '"childIds": [\n        "node_missing"',
+    );
+    expect(problemOf(readDxh(text)).where).toContain(
+      'lists layer "node_missing", which isn’t in "nodes"',
+    );
+  });
+
+  it('explains wrong value types in plain words', () => {
+    const text = replaceLine(validText(), '"name": "Frame 1"', '"name": 42');
+    expect(problemOf(readDxh(text)).where).toContain(
+      'nodes → node_frame1 → name should be text in quotes',
+    );
+  });
+
+  it('recognises files from a newer DXsign', () => {
+    const text = replaceLine(validText(), '"formatVersion": 1', '"formatVersion": 7');
+    const problem = problemOf(readDxh(text));
+    expect(problem).toEqual({ key: 'fileNewer', where: 'It uses format version 7.', line: null });
+  });
+
+  it('recognises files that are not DXsign files', () => {
+    expect(problemOf(readDxh('[1, 2, 3]')).key).toBe('fileNotDxh');
+    expect(problemOf(readDxh('{"hello": "world"}')).key).toBe('fileNotDxh');
+  });
+
+  it('never throws, whatever the input', () => {
+    for (const text of ['', ' ', 'null', '"text"', '{', '{"formatVersion": 1}', '\u0000']) {
+      expect(() => readDxh(text)).not.toThrow();
+      const result = readDxh(text);
+      if (!result.ok)
+        expect(describeReadProblem(result.problem).where).not.toMatch(/undefined|NaN|null/);
+    }
+  });
+});

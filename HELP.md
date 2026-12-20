@@ -19,6 +19,41 @@ problems with their codes and a "Copy details" button.
 - **Your work:** your last autosave is kept and is offered when DXsign starts again.
 - **Fix:** press **Reload DXsign**.
 
+### DXH-FILE-001: This file couldn’t be read
+
+- **Cause:** the browser could not read the file. It may have been moved, deleted, or
+  DXsign was not allowed to open it.
+- **Your work:** your current work is still open.
+- **Fix:** check that the file still exists, then choose it again with Open.
+
+### DXH-FILE-002: This file couldn’t be opened (JSON problem)
+
+- **Cause:** the file is not valid JSON. The message names the line, for example a
+  missing comma, a missing quote, or a comment.
+- **Your work:** your current work is still open, and the file was not changed.
+- **Fix:** open the file in a text editor or AI tool, fix the line shown, save it, and
+  open it again. FORMAT.md lists the JSON rules.
+
+### DXH-FILE-003: Part of the file doesn’t follow the .dxh format
+
+- **Cause:** the file is valid JSON, but a property is missing, misspelled, has the wrong
+  kind of value, or refers to a layer that doesn’t exist. The message names the line and
+  the property.
+- **Your work:** your current work is still open, and the file was not changed.
+- **Fix:** fix the line shown. FORMAT.md explains every property.
+
+### DXH-FILE-004: Made with a newer version of DXsign
+
+- **Cause:** the file uses a newer format version than this copy of DXsign knows.
+- **Your work:** your current work is still open, and the file was not changed.
+- **Fix:** reload DXsign while online so it updates, then open the file again.
+
+### DXH-FILE-005: This isn’t a DXsign file
+
+- **Cause:** the file is JSON, but not a DXsign document (no `formatVersion`).
+- **Your work:** your current work is still open.
+- **Fix:** choose a file that ends in `.dxh`.
+
 ### DXH-LOG-001: Problems can’t be saved to the error log
 
 - **Cause:** the browser refused to store the error log, usually because storage is full

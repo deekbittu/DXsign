@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Phase 0, step 6: .dxh format
+
+- Published JSON Schema (`schema/dxh.schema.json`) and FORMAT.md describing every field.
+- Opening checks the JSON, upgrades older versions, validates against the schema and
+  checks layer links. Problems name the line and say what to fix (DXH-FILE-002 to 005);
+  a bad file never crashes DXsign.
+- Files are written as pretty-printed JSON.
+
 ### Phase 0, step 5: document model and commands
 
 - The document is plain data with stable IDs; layers are kept in one flat map so real-time
