@@ -17,6 +17,10 @@ const MAX_DOM_NODE_GROWTH = 500;
 const REPORT_DIR = 'soak-results';
 /** Lets toasts time out before measuring, so they don't count as growth. */
 const SETTLE_MS = 7000;
+/** A step that waits longer than this fails the soak with a clear message instead of hanging. */
+const ACTION_TIMEOUT_MS = 30_000;
+const MB_DECIMALS = 2;
+const MAX_ERRORS_SHOWN = 10;
 
 interface Sample {
   readonly minute: number;
@@ -52,6 +56,17 @@ async function writeReport(samples: Sample[], errors: string[]): Promise<void> {
 }
 
 test.skip(MINUTES <= 0, 'Set DXH_SOAK_MINUTES to run the soak test');
+// A failed soak is reported, never retried: a retry would hide the problem and double the run.
+test.describe.configure({ retries: 0 });
+test.use({ actionTimeout: ACTION_TIMEOUT_MS });
+
+function logSample(sample: Sample, errorCount: number): void {
+  const heap = sample.heapMb.toFixed(MB_DECIMALS);
+  process.stdout.write(
+    `[soak] minute ${String(sample.minute)}: ${String(sample.rounds)} rounds, heap ${heap} MB, ` +
+      `${String(sample.domNodes)} DOM nodes, ${String(errorCount)} errors\n`,
+  );
+}
 
 test('DXH Studio stays stable through repeated everyday use', async ({ page }) => {
   test.setTimeout(MINUTES * MS_PER_MINUTE * 2);
@@ -67,7 +82,9 @@ test('DXH Studio stays stable through repeated everyday use', async ({ page }) =
   let round = 0;
   while (round < WARM_UP_ROUNDS) await runSoakCycle(page, (round += 1));
   const baseline = await measure(page, client);
-  const samples: Sample[] = [{ minute: 0, rounds: round, ...baseline }];
+  const first: Sample = { minute: 0, rounds: round, ...baseline };
+  const samples: Sample[] = [first];
+  logSample(first, errors.length);
   const started = Date.now();
   let nextSample = started + SAMPLE_EVERY_MS;
   while (Date.now() - started < MINUTES * MS_PER_MINUTE) {
@@ -75,11 +92,15 @@ test('DXH Studio stays stable through repeated everyday use', async ({ page }) =
     if (Date.now() < nextSample) continue;
     nextSample += SAMPLE_EVERY_MS;
     const minute = Math.round((Date.now() - started) / MS_PER_MINUTE);
-    samples.push({ minute, rounds: round, ...(await measure(page, client)) });
+    const sample = { minute, rounds: round, ...(await measure(page, client)) };
+    samples.push(sample);
+    logSample(sample, errors.length);
   }
   const final = await measure(page, client);
   samples.push({ minute: MINUTES, rounds: round, ...final });
   await writeReport(samples, errors);
+  for (const error of errors.slice(0, MAX_ERRORS_SHOWN))
+    process.stdout.write(`[soak] error: ${error}\n`);
 
   expect(errors).toEqual([]);
   expect(final.heapMb - baseline.heapMb).toBeLessThan(MAX_HEAP_GROWTH_MB);

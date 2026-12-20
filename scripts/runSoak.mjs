@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process';
 
 const minutes = process.argv[2] ?? '20';
-const result = spawnSync('npx', ['playwright', 'test', 'e2e/soak.spec.ts'], {
+const result = spawnSync('npx', ['playwright', 'test', 'e2e/soak.spec.ts', '--reporter=list'], {
   stdio: 'inherit',
   shell: process.platform === 'win32',
   env: { ...process.env, DXH_SOAK_MINUTES: minutes },
