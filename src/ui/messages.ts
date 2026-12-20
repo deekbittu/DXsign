@@ -23,6 +23,13 @@ export const messages = {
     switchToLight: 'Switch to light theme',
     switchToDark: 'Switch to dark theme',
   },
+  document: {
+    untitledName: 'Untitled design',
+    firstPageName: 'Page 1',
+  },
+  commands: {
+    renameDocument: 'Rename document',
+  },
   problems: {
     showDetails: 'Show details',
     codeLabel: 'Code',

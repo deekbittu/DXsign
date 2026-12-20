@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Phase 0, step 5: document model and commands
+
+- The document is plain data with stable IDs; layers are kept in one flat map so real-time
+  sync can be added later.
+- Every change is a command with do and undo; undo history keeps 500 steps.
+- Unsaved changes are tracked so DXsign knows when to remind you to save.
+
 ### Phase 0, step 4: error log and messages
 
 - Every problem is recorded with a code, time, plain message and technical details, in a
