@@ -1,9 +1,11 @@
-// Connects a <canvas> element to a CanvasRenderer: loads CanvasKit, keeps the drawing
-// buffer sized to the element, and cleans up the GPU surface and observer on unmount.
+// Connects a <canvas> element to a CanvasRenderer: loads CanvasKit and the interface font,
+// keeps the drawing buffer sized to the element, and cleans up the GPU context and
+// observer on unmount. Reports the canvas size so the editor knows the visible area.
 import { useEffect, useState, type RefObject } from 'react';
 import { CanvasRenderer } from '../render/canvasRenderer';
-import { loadCanvasKit } from '../render/loadCanvasKit';
+import { loadRenderResources } from '../render/loadRenderResources';
 import { getProblemReporter } from '../ui/feedback/problems';
+import { useEditorStore } from './editorStore';
 
 export type CanvasStatus =
   | { state: 'loading' }
@@ -13,11 +15,9 @@ export type CanvasStatus =
 function observeSize(canvas: HTMLCanvasElement, renderer: CanvasRenderer): ResizeObserver {
   const observer = new ResizeObserver(([entry]) => {
     if (!entry) return;
-    renderer.resize({
-      cssWidth: entry.contentRect.width,
-      cssHeight: entry.contentRect.height,
-      pixelRatio: window.devicePixelRatio,
-    });
+    const { width, height } = entry.contentRect;
+    useEditorStore.getState().setViewport({ width, height });
+    renderer.resize({ cssWidth: width, cssHeight: height, pixelRatio: window.devicePixelRatio });
   });
   observer.observe(canvas);
   return observer;
@@ -30,11 +30,11 @@ export function useCanvasRenderer(canvasRef: RefObject<HTMLCanvasElement | null>
     let isActive = true;
     let renderer: CanvasRenderer | null = null;
     let observer: ResizeObserver | null = null;
-    loadCanvasKit()
-      .then((canvasKit) => {
+    loadRenderResources()
+      .then(({ canvasKit, uiTypeface }) => {
         const canvas = canvasRef.current;
         if (!isActive || !canvas) return;
-        renderer = new CanvasRenderer(canvasKit, canvas);
+        renderer = new CanvasRenderer(canvasKit, canvas, uiTypeface);
         observer = observeSize(canvas, renderer);
         setStatus({ state: 'ready', renderer });
       })

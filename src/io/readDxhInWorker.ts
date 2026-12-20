@@ -1,6 +1,18 @@
 // Reads .dxh text in a Web Worker and returns the result. Each read gets its own worker,
 // which is ended as soon as the result arrives, so nothing is left running.
+import type { DxhDocument } from '../document/documentModel';
 import type { DxhReadResult } from './readDxh';
+
+/** What the worker sends back: a valid document travels as JSON text. */
+export type WorkerReadResult =
+  | { readonly ok: true; readonly documentJson: string; readonly migratedFrom: number | null }
+  | Extract<DxhReadResult, { ok: false }>;
+
+function fromWorker(result: WorkerReadResult): DxhReadResult {
+  if (!result.ok) return result;
+  const document = JSON.parse(result.documentJson) as DxhDocument;
+  return { ok: true, document, migratedFrom: result.migratedFrom };
+}
 
 export function readDxhInWorker(text: string): Promise<DxhReadResult> {
   if (typeof Worker === 'undefined') {
@@ -9,9 +21,9 @@ export function readDxhInWorker(text: string): Promise<DxhReadResult> {
   }
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./readDxh.worker.ts', import.meta.url), { type: 'module' });
-    worker.addEventListener('message', (event: MessageEvent<DxhReadResult>) => {
+    worker.addEventListener('message', (event: MessageEvent<WorkerReadResult>) => {
       worker.terminate();
-      resolve(event.data);
+      resolve(fromWorker(event.data));
     });
     worker.addEventListener('error', (event) => {
       worker.terminate();

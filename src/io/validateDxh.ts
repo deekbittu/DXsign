@@ -23,12 +23,15 @@ export interface SchemaProblem {
   readonly detail: string;
 }
 
+const LAYER_TYPES = ['frame', 'rectangle'] as const;
+
 // strictRequired is off because the asset "oneOf" lists required fields defined one level up.
 const ajv = new Ajv2020({
   strict: true,
   strictRequired: false,
   allowUnionTypes: true,
   allErrors: true,
+  discriminator: true,
 });
 const validateSchema = ajv.compile(dxhSchema);
 
@@ -59,7 +62,11 @@ function toSchemaProblem(error: ErrorObject): SchemaProblem {
     case 'uniqueItems':
       return { kind: 'duplicate-items', path, detail: '' };
     case 'oneOf':
-      return { kind: 'asset-source', path, detail: '' };
+      return path[0] === 'assets'
+        ? { kind: 'asset-source', path, detail: '' }
+        : { kind: 'wrong-form', path, detail: error.keyword };
+    case 'discriminator':
+      return { kind: 'wrong-value', path: [...path, 'type'], detail: LAYER_TYPES.join(', ') };
     default:
       return { kind: 'wrong-form', path, detail: error.keyword };
   }

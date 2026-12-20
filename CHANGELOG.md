@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+### Phase 1, milestone 1A: canvas and selection
+
+- Draw frames (F) and rectangles (R): drag to draw, or click for a 100 × 100 layer.
+  Shift draws a square, Alt draws from the center. Drawing inside a frame puts the new
+  layer in it, and frames clip what is inside them.
+- Move tool (V): click to select, Shift-click to add, Ctrl/Cmd-click to reach a layer deep
+  inside frames, drag on empty canvas to select with a box. Drag to move, drag the handles
+  to resize (Shift keeps the ratio, Alt resizes from the center), drag just outside a corner
+  to rotate (Shift snaps to 15°). Arrow keys nudge by 1 (Shift: 10). Delete removes.
+- Smart guides: edges and centers snap to nearby layers, with pink guide lines.
+- Pan with the hand tool (H), Space-drag, the middle button or the wheel; zoom with
+  Ctrl/Cmd + wheel, + and −, Shift+0 (100%), Shift+1 (fit) and Shift+2 (selection).
+  The zoom button in the status bar opens the same commands and view options.
+- Rulers (Shift+R), pixel grid from 800% (Ctrl/Cmd+'), layout grids (Shift+G), snap to
+  whole pixels.
+- Every drag is one undo step. Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y redoes.
+- File format version 2 (see FORMAT.md). Version 1 files are upgraded when opened.
+- Speed: the canvas draws only what changed or what is in view, a pan draws only the new
+  edges, and frames clip their children in one step. New test: 10,000 layers pan and zoom.
+- Fixed: clicks on the canvas were ignored for a moment after a message appeared.
+- Fixed: one mouse-wheel notch could zoom in more than 7×.
+- The properties panel for these layers arrives in milestone 1B, the layers panel in 1C.
+
 ### Phase 0, step 12: performance and soak tests
 
 - Performance tests: the app is ready in under 2 seconds and a 50 MB design opens in under

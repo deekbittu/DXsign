@@ -13,7 +13,7 @@
     },
     "formatVersion": {
       "description": "Version of the .dxh format. Older versions are upgraded when opened.",
-      "const": 1
+      "const": 2
     },
     "type": {
       "description": "\"design\" for design files, \"board\" for whiteboards.",
@@ -33,17 +33,23 @@
       "description": "Pages in order. Every document has at least one page.",
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/page" }
+      "items": {
+        "$ref": "#/$defs/page"
+      }
     },
     "nodes": {
       "description": "Every layer in the document, keyed by its ID.",
       "type": "object",
-      "additionalProperties": { "$ref": "#/$defs/node" }
+      "additionalProperties": {
+        "$ref": "#/$defs/node"
+      }
     },
     "assets": {
       "description": "Images and other binary assets, keyed by their ID.",
       "type": "object",
-      "additionalProperties": { "$ref": "#/$defs/asset" }
+      "additionalProperties": {
+        "$ref": "#/$defs/asset"
+      }
     }
   },
   "$defs": {
@@ -52,38 +58,56 @@
       "required": ["id", "name", "childIds"],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^page_[A-Za-z0-9_-]+$" },
-        "name": { "type": "string", "minLength": 1 },
+        "id": {
+          "type": "string",
+          "pattern": "^page_[A-Za-z0-9_-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
         "childIds": {
           "description": "IDs of the top-level layers on this page, from back to front.",
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "uniqueItems": true
         }
       }
     },
     "node": {
-      "description": "A layer. Each layer type adds its own properties.",
+      "description": "A layer. The \"type\" field says which kind, and each kind has its own fields.",
       "type": "object",
-      "required": ["id", "type", "name", "parentId"],
-      "properties": {
-        "id": { "type": "string", "pattern": "^node_[A-Za-z0-9_-]+$" },
-        "type": { "type": "string", "minLength": 1 },
-        "name": { "type": "string" },
-        "parentId": {
-          "description": "ID of the page or layer that contains this layer.",
-          "type": "string"
+      "required": ["type"],
+      "discriminator": {
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/frameNode"
+        },
+        {
+          "$ref": "#/$defs/rectangleNode"
         }
-      }
+      ]
     },
     "asset": {
       "type": "object",
       "required": ["id", "name", "mimeType"],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^asset_[A-Za-z0-9_-]+$" },
-        "name": { "type": "string" },
-        "mimeType": { "type": "string", "pattern": "^[a-z]+/[a-z0-9.+-]+$" },
+        "id": {
+          "type": "string",
+          "pattern": "^asset_[A-Za-z0-9_-]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "mimeType": {
+          "type": "string",
+          "pattern": "^[a-z]+/[a-z0-9.+-]+$"
+        },
         "data": {
           "description": "The asset as base64, when it is embedded in the file.",
           "type": "string",
@@ -95,7 +119,277 @@
           "pattern": "^[^/\\\\][^\\\\]*$"
         }
       },
-      "oneOf": [{ "required": ["data"] }, { "required": ["path"] }]
+      "oneOf": [
+        {
+          "required": ["data"]
+        },
+        {
+          "required": ["path"]
+        }
+      ]
+    },
+    "color": {
+      "description": "Color as #rrggbb.",
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "unitInterval": {
+      "description": "A value from 0 to 1.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "paint": {
+      "description": "How a fill is painted. Phase 1 adds gradients and images.",
+      "type": "object",
+      "required": ["type", "color", "opacity", "visible"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "solid"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "opacity": {
+          "$ref": "#/$defs/unitInterval"
+        },
+        "visible": {
+          "type": "boolean"
+        }
+      }
+    },
+    "layoutGrid": {
+      "description": "A column, row or square grid shown on a frame to help line things up.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "count", "gutter", "margin", "color", "opacity", "visible"],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": ["columns", "rows"]
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "gutter": {
+              "type": "number",
+              "minimum": 0
+            },
+            "margin": {
+              "type": "number",
+              "minimum": 0
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "opacity": {
+              "$ref": "#/$defs/unitInterval"
+            },
+            "visible": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "size", "color", "opacity", "visible"],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "grid"
+            },
+            "size": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "opacity": {
+              "$ref": "#/$defs/unitInterval"
+            },
+            "visible": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "rectangleNode": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name",
+        "parentId",
+        "x",
+        "y",
+        "width",
+        "height",
+        "rotation",
+        "visible",
+        "locked",
+        "opacity",
+        "fills",
+        "cornerRadius"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "rectangle"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^node_[A-Za-z0-9_-]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "parentId": {
+          "description": "ID of the page or frame that contains this layer.",
+          "type": "string"
+        },
+        "x": {
+          "description": "Left edge, in the parent's coordinates, before rotation.",
+          "type": "number"
+        },
+        "y": {
+          "description": "Top edge, in the parent's coordinates, before rotation.",
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rotation": {
+          "description": "Degrees, clockwise, around the layer's center.",
+          "type": "number"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "opacity": {
+          "$ref": "#/$defs/unitInterval"
+        },
+        "fills": {
+          "description": "Fills from bottom to top.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/paint"
+          }
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "frameNode": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name",
+        "parentId",
+        "x",
+        "y",
+        "width",
+        "height",
+        "rotation",
+        "visible",
+        "locked",
+        "opacity",
+        "fills",
+        "cornerRadius",
+        "clipContent",
+        "childIds",
+        "layoutGrids"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "frame"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^node_[A-Za-z0-9_-]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "parentId": {
+          "description": "ID of the page or frame that contains this layer.",
+          "type": "string"
+        },
+        "x": {
+          "description": "Left edge, in the parent's coordinates, before rotation.",
+          "type": "number"
+        },
+        "y": {
+          "description": "Top edge, in the parent's coordinates, before rotation.",
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rotation": {
+          "description": "Degrees, clockwise, around the layer's center.",
+          "type": "number"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "opacity": {
+          "$ref": "#/$defs/unitInterval"
+        },
+        "fills": {
+          "description": "Fills from bottom to top.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/paint"
+          }
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "clipContent": {
+          "description": "Hide the parts of child layers outside the frame.",
+          "type": "boolean"
+        },
+        "childIds": {
+          "description": "IDs of the layers inside this frame, from back to front.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "layoutGrids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/layoutGrid"
+          }
+        }
+      }
     }
   }
 }

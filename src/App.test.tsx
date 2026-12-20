@@ -9,8 +9,8 @@ import { DXSIGN_THEME_CLASS } from './ui/theme/dxsignTheme';
 import { DEFAULT_COLOR_SCHEME, useThemeStore } from './ui/theme/themeStore';
 import { useViewStore } from './ui/shell/viewStore';
 
-vi.mock('./render/loadCanvasKit', () => ({
-  loadCanvasKit: () => new Promise(() => undefined),
+vi.mock('./render/loadRenderResources', () => ({
+  loadRenderResources: () => new Promise(() => undefined),
 }));
 
 describe('App', () => {

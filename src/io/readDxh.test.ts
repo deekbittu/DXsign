@@ -1,6 +1,7 @@
 // Checks reading .dxh files: good files open, and every kind of bad file gives a clear,
 // located problem instead of a crash.
 import { createDocument } from '../document/createDocument';
+import { createFrame } from '../document/nodes/createNode';
 import { describeReadProblem } from './describeReadProblem';
 import { readDxh, type DxhReadResult } from './readDxh';
 import { writeDxh } from './writeDxh';
@@ -8,10 +9,14 @@ import { writeDxh } from './writeDxh';
 function validText(): string {
   const document = createDocument('Poster');
   const pageId = document.pages[0]?.id ?? '';
+  const frame = {
+    ...createFrame({ parentId: pageId, x: 0, y: 0, width: 100, height: 100 }, 'Frame 1'),
+    id: 'node_frame1',
+  };
   return writeDxh({
     ...document,
     pages: [{ id: pageId, name: 'Page 1', childIds: ['node_frame1'] }],
-    nodes: { node_frame1: { id: 'node_frame1', type: 'frame', name: 'Frame 1', parentId: pageId } },
+    nodes: { node_frame1: frame },
   });
 }
 
@@ -80,7 +85,7 @@ describe('readDxh', () => {
   });
 
   it('recognises files from a newer DXH Studio', () => {
-    const text = replaceLine(validText(), '"formatVersion": 1', '"formatVersion": 7');
+    const text = replaceLine(validText(), '"formatVersion": 2', '"formatVersion": 7');
     const problem = problemOf(readDxh(text));
     expect(problem).toEqual({ key: 'fileNewer', where: 'It uses format version 7.', line: null });
   });
@@ -91,7 +96,7 @@ describe('readDxh', () => {
   });
 
   it('never throws, whatever the input', () => {
-    for (const text of ['', ' ', 'null', '"text"', '{', '{"formatVersion": 1}', '\u0000']) {
+    for (const text of ['', ' ', 'null', '"text"', '{', '{"formatVersion": 2}', '\u0000']) {
       expect(() => readDxh(text)).not.toThrow();
       const result = readDxh(text);
       if (!result.ok)

@@ -5,3 +5,12 @@ body,
   margin: 0;
   height: 100%;
 }
+
+/* Toasts animate with a page view transition, and the browser ignores every click while
+   one runs. In a design tool a lost click is worse than a toast without animation, so
+   transitions finish at once (important: Spectrum sets the toast duration more specifically). */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0s !important;
+}

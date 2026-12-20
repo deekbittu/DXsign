@@ -1,14 +1,21 @@
 # render
 
-Draws the document with CanvasKit (Skia compiled to WebAssembly).
+Draws the document with CanvasKit (Skia compiled to WebAssembly). It only reads the
+document and never changes it.
 
-- `loadCanvasKit.ts` loads CanvasKit once. The `.wasm` file is bundled with the app and
-  cached by the service worker, so the canvas works offline.
-- `canvasRenderer.ts` owns one drawing surface. It uses WebGL (GPU) and falls back to a
-  software surface if WebGL is unavailable. It only reads the scene it is given, draws on
-  demand at most once per animation frame, resizes the drawing buffer to match the screen's
-  pixel ratio. `dispose()` deletes the surface and releases the WebGL context, so a closed
-  canvas is not kept in memory.
-
-Phase 0 draws the page background. Layers, dirty-rectangle redraws and visible-area
-culling (with rbush) arrive with the editor in Phase 1.
+- `loadCanvasKit.ts` loads CanvasKit once; `loadRenderResources.ts` also loads the
+  interface font for labels. Both files are bundled and cached for offline use.
+- `scene/` keeps the visible layers of the page in an rbush spatial index with their page
+  matrices, boxes and drawing order. After each edit it compares old and new layers and
+  reports only the areas that changed.
+- `canvasRenderer.ts` owns one WebGL surface (software if WebGL is missing). The design is
+  kept in an offscreen image:
+  - an edit redraws only the changed areas (dirty rectangles);
+  - a pan moves the image by whole pixels and draws only the strips that came into view
+    (`contentPlan.ts` decides which);
+  - a zoom redraws the visible area, and only layers the index finds in view are drawn.
+    Editor marks (selection, handles, guides, grids, frame names) are drawn on top each
+    frame. `dispose()` releases the surface and the WebGL context.
+- `draw/` draws layers. Children of a frame share one clip instead of one clip per layer.
+- `overlays/` draws editor marks in screen pixels, so they stay sharp at any zoom.
+- `lruCache.ts` is a small cache with a size limit, used for parsed colors.

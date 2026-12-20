@@ -135,6 +135,41 @@ export const messages = {
   },
   commands: {
     renameDocument: 'Rename document',
+    addLayer: (name: string) => `Add ${name}`,
+    moveLayers: 'Move layers',
+    resizeLayers: 'Resize layers',
+    rotateLayers: 'Rotate layers',
+    deleteLayers: 'Delete layers',
+    changeLayers: 'Change layers',
+  },
+  layers: {
+    defaultNames: {
+      frame: 'Frame',
+      rectangle: 'Rectangle',
+    },
+  },
+  tools: {
+    groupLabel: 'Tools',
+    move: 'Move (V)',
+    hand: 'Hand (H)',
+    frame: 'Frame (F)',
+    rectangle: 'Rectangle (R)',
+  },
+  zoom: {
+    menuLabel: 'Zoom and view',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    zoomTo100: 'Zoom to 100%',
+    zoomToFit: 'Zoom to fit',
+    zoomToSelection: 'Zoom to selection',
+    showRulers: 'Rulers',
+    showPixelGrid: 'Pixel grid',
+    showLayoutGrids: 'Layout grids',
+    snapToPixels: 'Snap to pixels',
+  },
+  rulers: {
+    horizontal: 'Horizontal ruler',
+    vertical: 'Vertical ruler',
   },
   problems: {
     showDetails: 'Show details',
@@ -290,7 +325,9 @@ export const messages = {
       'duplicate-items': () => 'lists the same item twice',
       'asset-source': () => 'needs either "data" or "path", but not both',
       'missing-layer': (detail: string) => `lists layer "${detail}", which isn’t in "nodes"`,
-      'missing-parent': (detail: string) => `points to "${detail}", which isn’t a page or layer`,
+      'missing-parent': (detail: string) => `points to "${detail}", which isn’t a page or frame`,
+      'wrong-parent': (detail: string) =>
+        `lists layer "${detail}", but that layer’s parentId names a different page or frame`,
       'id-mismatch': (detail: string) => `should match its key "${detail}"`,
     },
   },

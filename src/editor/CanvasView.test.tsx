@@ -7,8 +7,8 @@ import { setPlatform } from '../platform/getPlatform';
 import type { PlatformAdapter } from '../platform/platformAdapter';
 import { CanvasView } from './CanvasView';
 
-vi.mock('../render/loadCanvasKit', () => ({
-  loadCanvasKit: () => Promise.reject(new Error('WebAssembly.instantiate failed')),
+vi.mock('../render/loadRenderResources', () => ({
+  loadRenderResources: () => Promise.reject(new Error('WebAssembly.instantiate failed')),
 }));
 
 describe('CanvasView', () => {

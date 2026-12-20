@@ -15,7 +15,7 @@ Playwright. All libraries are free and open source (MIT, Apache 2.0, BSD or OFL)
 | `src/io`       | Reading and writing `.dxh` files, validation, autosave and recovery    |
 | `src/platform` | The platform adapter: files, fonts, storage (browser now, Tauri later) |
 | `src/render`   | CanvasKit rendering; reads the document and never changes it           |
-| `src/editor`   | Editor state and the canvas view                                       |
+| `src/editor`   | Editor state, camera, tools, snapping, shortcuts and the canvas view   |
 | `src/ui`       | App shell, panels, dialogs, theme, and every user-facing message       |
 
 Folders for prototyping, inspect and whiteboard are added in their phases.
@@ -40,7 +40,26 @@ with no network after one visit. A new version is never applied by itself: the u
 asked, and work is autosaved before the reload.
 
 Large files are parsed and validated in a Web Worker (`io/readDxh.worker.ts`), one worker
-per read, ended as soon as it answers.
+per read, ended as soon as it answers. The worker sends a valid document back as JSON text,
+which the main thread parses faster than the browser can copy a large object tree.
+
+## How the canvas works
+
+- The document holds layers in a flat map; frames and pages list children back to front.
+  Each layer's position is relative to its parent frame and rotates around its center.
+- The editor store holds the camera (`screen = page × zoom + offset`), selection, tool and
+  view options. None of that is saved in the file.
+- A pointer press starts a tool session. While dragging, a preview document is shown
+  (`documentStore.preview`); when the drag ends, one Command is run, so one undo takes it
+  back. Escape cancels the drag.
+- The scene index (`render/scene`) keeps visible layers in an rbush tree. It answers "what
+  is under the pointer", "what is in view" and "what changed since the last frame".
+- The renderer keeps the design in an offscreen image. Edits redraw only changed areas; a
+  pan moves the image and draws only the new edges; a zoom redraws what is in view. Editor
+  marks are drawn on top every frame in screen pixels.
+- Spectrum's toasts animate with a page view transition, during which the browser ignores
+  clicks. Transitions are set to finish at once (`pageReset.css`) so no click on the canvas
+  is lost after a toast.
 
 ## Memory and cleanup
 
@@ -50,21 +69,27 @@ per read, ended as soon as it answers.
   test).
 - Hooks remove every listener and observer on unmount.
 - Capped lists: undo history 500, recent files 20, autosaved copies 5, saved error log 500,
-  session problems 200.
+  session problems 200, parsed colors 512 (LRU).
 
 ## Quality checks
 
-| Check       | Command              | Target                                                    |
-| ----------- | -------------------- | --------------------------------------------------------- |
-| Unit tests  | `npm test`           | All pass                                                  |
-| Browser     | `npm run test:e2e`   | All pass (includes the performance tests)                 |
-| Performance | `npm run test:perf`  | Ready in under 2 s; a 50 MB `.dxh` opens in under 3 s     |
-| Soak, CI    | `npm run soak`       | 20 min: no errors, heap growth under 15 MB, DOM size flat |
-| Soak, local | `npm run soak:local` | Same checks over 8 hours; report in `soak-results/`       |
+| Check        | Command              | Target                                                    |
+| ------------ | -------------------- | --------------------------------------------------------- |
+| Unit tests   | `npm test`           | All pass                                                  |
+| Browser      | `npm run test:e2e`   | All pass (includes the performance tests)                 |
+| Performance  | `npm run test:perf`  | Ready in under 2 s; a 50 MB `.dxh` opens in under 3 s     |
+| Canvas speed | `npm run test:speed` | 10,000 layers: pan and zoom at 60 fps on a real GPU       |
+| Soak, CI     | `npm run soak`       | 20 min: no errors, heap growth under 15 MB, DOM size flat |
+| Soak, local  | `npm run soak:local` | Same checks over 8 hours; report in `soak-results/`       |
 
 "No held DOM" means the page size stays flat and Chrome DevTools finds no removed elements
 still held by the app (`DOM.getDetachedDomNodes`). Chrome's raw node counter is reported
 too, but it also counts elements waiting to be swept, so it is not used as a pass mark.
+
+Headless test browsers draw without a GPU, so the canvas speed test only fails below 10 fps
+there and reports the measured frame rate. Run `npm run test:speed` with
+`DXSIGN_CHROME_PATH` pointing to an installed Chrome on a computer with a GPU to check the
+60 fps target.
 
 The CI soak runs from the Actions tab or weekly, not on every push, to stay inside the free
 GitHub Actions minutes.

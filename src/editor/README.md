@@ -1,12 +1,28 @@
 # editor
 
-The editing surface.
+The editing surface: the canvas, the tools and the view.
 
-- `CanvasView.tsx` is the canvas in the middle of the window. It passes a scene (for now,
-  the theme's canvas color) to the renderer and shows DXH-RENDER-001 with **Reload DXH Studio**
-  if CanvasKit cannot start.
-- `useCanvasRenderer.ts` loads CanvasKit, creates the renderer for the `<canvas>`, keeps
-  the drawing buffer the same size as the element (including high-density screens), and
-  disposes the GPU surface and the resize observer when the canvas goes away.
-
-Tools, selection, pan and zoom arrive in Phase 1.
+- `CanvasView.tsx` is the canvas in the middle of the window. It passes the page, camera
+  and editor marks to the renderer, shows rulers, and shows DXH-RENDER-001 with
+  **Reload DXH Studio** if CanvasKit cannot start. Input is switched on only once the
+  canvas can draw and the first view is set (`data-input="on"` tells tests it is ready).
+- `editorStore.ts` (Zustand) holds what is not part of the document: camera, current page,
+  selection, hovered layer, current tool, view options, the selection box and smart guides.
+- `camera/` converts between screen and page coordinates, zooms around a point (2%–25,600%)
+  and fits boxes in view.
+- `tools/` holds the tools. Each press starts a session (`move`, `end`, `cancel`):
+  - move tool: select, Shift-click to add, Ctrl/Cmd-click for the deepest layer, drag to
+    move, drag a handle to resize (Shift keeps the ratio, Alt resizes from the center),
+    drag just outside a corner to rotate (Shift snaps to 15°), drag on empty canvas to
+    select with a box;
+  - frame and rectangle tools: drag to draw, click for 100 × 100; drawing inside a frame
+    puts the new layer in it;
+  - hand tool, Space, the middle button and the wheel pan; Ctrl/Cmd + wheel zooms.
+    While dragging, a preview document is shown; one Command is run when the drag ends, so
+    undo takes it back in one step.
+- `snapping/` finds smart guides (edges and centers of nearby layers within 5 screen
+  pixels). `selection/` finds the layer under the pointer and the selection handles.
+- `shortcuts/` is the keyboard shortcut table, matched by key position so it works with
+  any keyboard layout. The shortcuts dialog (milestone 1C) will list the same table.
+- `rulers/` draws the rulers with the selection's extent highlighted.
+- `actions/` holds zoom and selection actions shared by shortcuts and menus.

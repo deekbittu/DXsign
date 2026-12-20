@@ -1,12 +1,18 @@
-// The design canvas in the middle of the window. It draws the current document with
-// CanvasKit in the current theme's canvas color, or explains why it can't.
-import { useEffect, useMemo, useRef } from 'react';
+// The design canvas in the middle of the window. It draws the current page with CanvasKit,
+// passes pointer and keyboard input to the tools, shows rulers, or explains why it can't draw.
+import { useEffect, useRef } from 'react';
 import { Button, View } from '@adobe/react-spectrum';
 import { CANVAS_BACKGROUND_COLORS } from '../render/canvasColors';
 import { ProblemAlert } from '../ui/feedback/ProblemAlert';
 import { messages } from '../ui/messages';
 import { useThemeStore } from '../ui/theme/themeStore';
+import { Rulers } from './rulers/Rulers';
+import { useEditorShortcuts } from './shortcuts/useEditorShortcuts';
+import { useCanvasInput } from './useCanvasInput';
 import { useCanvasRenderer } from './useCanvasRenderer';
+import { useDocumentView } from './useDocumentView';
+import { useEditorStore } from './editorStore';
+import { useRenderInput } from './useRenderInput';
 
 const fillParent = { display: 'block', width: '100%', height: '100%' } as const;
 
@@ -34,28 +40,35 @@ export function CanvasView() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const status = useCanvasRenderer(canvasRef);
   const colorScheme = useThemeStore((state) => state.colorScheme);
-  const scene = useMemo(
-    () => ({ backgroundColor: CANVAS_BACKGROUND_COLORS[colorScheme] }),
-    [colorScheme],
-  );
+  const renderInput = useRenderInput();
+  const hasViewport = useEditorStore((state) => state.viewport.width > 0);
+  // Input waits until the canvas can draw and the first view is set, so nothing is drawn
+  // at a position the view is about to move away from.
+  const isReady = status.state === 'ready' && hasViewport;
+  useCanvasInput(canvasRef, isReady);
+  useEditorShortcuts();
+  useDocumentView();
 
   useEffect(() => {
-    if (status.state === 'ready') status.renderer.setScene(scene);
-  }, [status, scene]);
+    if (status.state === 'ready' && renderInput) status.renderer.setInput(renderInput);
+  }, [status, renderInput]);
 
   return (
     <View
       gridArea="canvas"
       position="relative"
       overflow="hidden"
-      UNSAFE_style={{ background: scene.backgroundColor }}
+      UNSAFE_style={{ background: CANVAS_BACKGROUND_COLORS[colorScheme] }}
     >
       <canvas
         ref={canvasRef}
         aria-label={messages.shell.canvasLabel}
         role="img"
+        tabIndex={-1}
+        data-state={isReady ? 'ready' : status.state}
         style={fillParent}
       />
+      <Rulers />
       {status.state === 'failed' ? <CanvasProblem details={status.details} /> : null}
     </View>
   );

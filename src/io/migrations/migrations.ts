@@ -1,11 +1,14 @@
 // Upgrades .dxh files written by older versions of DXH Studio to the current format.
 // Each format version change adds one migration from version N to N + 1.
 import { CURRENT_FORMAT_VERSION } from '../../document/documentModel';
+import { migrateV1ToV2 } from './migrateV1ToV2';
 
 export type Migration = (document: Record<string, unknown>) => Record<string, unknown>;
 
-/** Key: the version a migration upgrades from. Version 1 is the first format, so none yet. */
-export const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+/** Key: the version a migration upgrades from. */
+export const MIGRATIONS: Readonly<Record<number, Migration>> = {
+  1: (document) => migrateV1ToV2(document),
+};
 
 export type MigrationResult =
   | {

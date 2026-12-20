@@ -3,6 +3,7 @@ import { Flex, StatusLight, Text, View } from '@adobe/react-spectrum';
 import { selectHasUnsavedChanges, useDocumentStore } from '../../document/documentStore';
 import { messages } from '../messages';
 import { useAutosaveStatusStore } from '../recovery/autosaveStatusStore';
+import { ZoomMenu } from '../toolbar/ZoomMenu';
 import { useOnlineStatus } from './useOnlineStatus';
 
 const timeFormatter = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' });
@@ -12,9 +13,6 @@ function AutosaveTime() {
   if (!lastAutosavedAt) return null;
   return <Text>{messages.status.autosavedAt(timeFormatter.format(lastAutosavedAt))}</Text>;
 }
-
-/** Zoom is fixed until pan and zoom arrive with the editor in Phase 1. */
-const CURRENT_ZOOM_PERCENT = 100;
 
 export function StatusBar() {
   const hasUnsavedChanges = useDocumentStore(selectHasUnsavedChanges);
@@ -35,7 +33,9 @@ export function StatusBar() {
         <StatusLight variant={isOnline ? 'positive' : 'neutral'} role="status">
           {isOnline ? messages.status.online : messages.status.offline}
         </StatusLight>
-        <Text marginStart="auto">{messages.status.zoom(CURRENT_ZOOM_PERCENT)}</Text>
+        <View marginStart="auto">
+          <ZoomMenu />
+        </View>
       </Flex>
     </View>
   );
