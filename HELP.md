@@ -19,6 +19,13 @@ problems with their codes and a "Copy details" button.
 - **Your work:** your last autosave is kept and is offered when DXsign starts again.
 - **Fix:** press **Reload DXsign**.
 
+### DXH-APP-003: The details couldn’t be copied
+
+- **Cause:** the browser refused clipboard access.
+- **Your work:** not affected.
+- **Fix:** allow clipboard access for DXsign in the browser's site settings, then press
+  **Copy details** again.
+
 ### DXH-FILE-001: This file couldn’t be read
 
 - **Cause:** the browser could not read the file. It may have been moved, deleted, or
@@ -93,6 +100,12 @@ problems with their codes and a "Copy details" button.
 - **Your work:** files you saved yourself are not affected.
 - **Fix:** start a new design or open a file. The saved text is in the error log details
   (Settings → Error log → Copy details) if you need to recover anything by hand.
+
+### DXH-STORE-004: Settings couldn’t be saved
+
+- **Cause:** browser storage refused to save a setting, such as the theme.
+- **Your work:** not affected. The setting works until DXsign restarts.
+- **Fix:** free up space in Settings → Storage, then change the setting again.
 
 ### DXH-RENDER-001: The canvas couldn’t start
 

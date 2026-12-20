@@ -4,12 +4,14 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { installGlobalErrorHandlers } from './ui/feedback/installGlobalErrorHandlers';
 import { getProblemReporter, showProblemToast } from './ui/feedback/problems';
+import { syncColorSchemePreference } from './ui/theme/themePreference';
 import './ui/theme/pageReset.css';
 
 const ROOT_ELEMENT_ID = 'root';
 
 function mountApp() {
   installGlobalErrorHandlers(window, getProblemReporter(), showProblemToast);
+  void syncColorSchemePreference();
   const rootElement = document.getElementById(ROOT_ELEMENT_ID);
   if (!rootElement) {
     throw new Error(`Missing #${ROOT_ELEMENT_ID} element in index.html`);

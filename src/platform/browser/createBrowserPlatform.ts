@@ -1,6 +1,7 @@
 // Builds the browser version of the platform adapter, choosing the best file access
 // the current browser supports.
-import type { PlatformAdapter } from '../platformAdapter';
+import type { ClipboardAccess, PlatformAdapter } from '../platformAdapter';
+import { toPlatformError } from '../platformError';
 import { createBrowserStorageInfo } from './browserStorageInfo';
 import { openDxsignDatabase } from './dxsignDatabase';
 import { createErrorLogStore } from './errorLogStore';
@@ -10,6 +11,19 @@ import { hasFilePickers } from './fileSystemAccessTypes';
 import { createOpfsAssetStore } from './opfsAssetStore';
 import { createRecentFilesStore } from './recentFilesStore';
 import { createRecoveryStore } from './recoveryStore';
+import { createSettingsStore } from './settingsStore';
+
+function createBrowserClipboard(browserWindow: Window): ClipboardAccess {
+  return {
+    async writeText(text) {
+      try {
+        await browserWindow.navigator.clipboard.writeText(text);
+      } catch (error) {
+        throw toPlatformError(error, 'permission-denied', 'Copying to the clipboard');
+      }
+    },
+  };
+}
 
 export function createBrowserPlatform(browserWindow: Window = window): PlatformAdapter {
   const storageManager = browserWindow.navigator.storage as StorageManager | undefined;
@@ -25,5 +39,7 @@ export function createBrowserPlatform(browserWindow: Window = window): PlatformA
     errorLog: createErrorLogStore(database),
     recentFiles: createRecentFilesStore(database),
     recovery: createRecoveryStore(database),
+    settings: createSettingsStore(database),
+    clipboard: createBrowserClipboard(browserWindow),
   };
 }

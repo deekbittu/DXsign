@@ -4,6 +4,7 @@ import { DxsignLogo } from '../brand/DxsignLogo';
 import { EmptyState } from '../empty/EmptyState';
 import { RecentFilesIllustration } from '../empty/illustrations';
 import { messages } from '../messages';
+import { SettingsButton } from '../settings/SettingsDialog';
 import { newDesign, openDesign } from './fileCommands';
 import { RecentFilesList } from './RecentFilesList';
 import { useRecentFiles } from './useRecentFiles';
@@ -33,6 +34,9 @@ export function StartScreen() {
         <Flex alignItems="center" gap="size-150">
           <DxsignLogo size={START_LOGO_SIZE} />
           <Heading level={1}>{messages.app.name}</Heading>
+          <View marginStart="auto">
+            <SettingsButton />
+          </View>
         </Flex>
         {hasRecentFiles ? <StartActions /> : null}
         {hasRecentFiles ? (

@@ -2,6 +2,7 @@
 import { Flex, View } from '@adobe/react-spectrum';
 import { DxsignLogo } from '../brand/DxsignLogo';
 import { FileMenu } from '../files/FileMenu';
+import { SettingsButton } from '../settings/SettingsDialog';
 import { ThemeToggleButton } from '../theme/ThemeToggleButton';
 import { DocumentNameField } from './DocumentNameField';
 
@@ -20,9 +21,10 @@ export function TopBar() {
         <DxsignLogo size={TOP_BAR_LOGO_SIZE} />
         <FileMenu />
         <DocumentNameField />
-        <View marginStart="auto">
+        <Flex marginStart="auto" alignItems="center">
           <ThemeToggleButton />
-        </View>
+          <SettingsButton />
+        </Flex>
       </Flex>
     </View>
   );

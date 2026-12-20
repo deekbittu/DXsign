@@ -7,7 +7,7 @@ import type { HandleFileLocation } from './fileSystemAccess';
 export const DATABASE_NAME = 'dxsign';
 
 /** Schema versions. Each new table gets a new version so existing data upgrades in place. */
-const SCHEMA_VERSIONS = { errorLog: 1, recentFiles: 2, recovery: 3 } as const;
+const SCHEMA_VERSIONS = { errorLog: 1, recentFiles: 2, recovery: 3, settings: 4 } as const;
 
 export interface StoredErrorLogEntry extends ErrorLogEntry {
   id?: number;
@@ -20,7 +20,13 @@ export interface StoredRecentFile {
   location: HandleFileLocation;
 }
 
+export interface StoredSetting {
+  key: string;
+  value: unknown;
+}
+
 export type DxsignDatabase = Dexie & {
+  settings: EntityTable<StoredSetting, 'key'>;
   errorLog: EntityTable<StoredErrorLogEntry, 'id'>;
   recentFiles: EntityTable<StoredRecentFile, 'id'>;
   recovery: EntityTable<RecoverySnapshot, 'documentId'>;
@@ -36,6 +42,9 @@ export function openDxsignDatabase(name: string = DATABASE_NAME): DxsignDatabase
   });
   database.version(SCHEMA_VERSIONS.recovery).stores({
     recovery: 'documentId, savedAt',
+  });
+  database.version(SCHEMA_VERSIONS.settings).stores({
+    settings: 'key',
   });
   return database;
 }

@@ -89,6 +89,14 @@ export interface RecentFilesStore {
   list(): Promise<RecentFile[]>;
   remember(location: FileLocation, openedAt: string): Promise<void>;
   remove(id: number): Promise<void>;
+  clear(): Promise<void>;
+}
+
+/** Small user preferences, such as the color theme. Values must be plain JSON data. */
+export interface SettingsStore {
+  /** Resolves to undefined when the setting was never saved. */
+  read(key: string): Promise<unknown>;
+  write(key: string, value: unknown): Promise<void>;
 }
 
 /** Unsaved work kept in browser storage so it survives a crash or a closed tab. */
@@ -111,6 +119,10 @@ export interface RecoveryStore {
   clear(): Promise<void>;
 }
 
+export interface ClipboardAccess {
+  writeText(text: string): Promise<void>;
+}
+
 export interface PlatformAdapter {
   readonly name: 'browser';
   readonly files: FileAccess;
@@ -119,4 +131,6 @@ export interface PlatformAdapter {
   readonly errorLog: ErrorLogStore;
   readonly recentFiles: RecentFilesStore;
   readonly recovery: RecoveryStore;
+  readonly settings: SettingsStore;
+  readonly clipboard: ClipboardAccess;
 }

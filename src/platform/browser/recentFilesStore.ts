@@ -54,6 +54,13 @@ export function createRecentFilesStore(database: DxsignDatabase): RecentFilesSto
         throw toPlatformError(error, 'write-failed', 'Saving recent files');
       }
     },
+    async clear() {
+      try {
+        await database.recentFiles.clear();
+      } catch (error) {
+        throw toPlatformError(error, 'write-failed', 'Clearing recent files');
+      }
+    },
     async remove(id) {
       try {
         await database.recentFiles.delete(id);

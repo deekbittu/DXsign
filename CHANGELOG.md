@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Phase 0, step 10: settings
+
+- Settings dialog with Appearance (theme, remembered between visits), Storage (usage,
+  remove autosaved copies, clear recent files) and Error log (time, code, message,
+  Copy details, Clear error log).
+- Clear messages when copying fails (DXH-APP-003) or settings can't be saved (DXH-STORE-004).
+
 ### Phase 0, step 9: autosave and crash recovery
 
 - Autosave every 30 seconds, when the tab loses focus or is hidden, and before risky file
