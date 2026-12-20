@@ -4,7 +4,7 @@ import { expect, type Page } from '@playwright/test';
 
 const SETTINGS_TABS = ['Appearance', 'Storage', 'Error log'] as const;
 
-async function renameAndSave(page: Page, round: number): Promise<void> {
+export async function renameAndSave(page: Page, round: number): Promise<void> {
   const nameField = page.getByRole('textbox', { name: 'Document name' });
   await nameField.fill(`Soak design ${String(round)}`);
   await nameField.press('Enter');
@@ -13,7 +13,7 @@ async function renameAndSave(page: Page, round: number): Promise<void> {
   await expect(page.getByText('All changes saved')).toBeVisible();
 }
 
-async function visitSettings(page: Page): Promise<void> {
+export async function visitSettings(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Open settings' }).click();
   const dialog = page.getByRole('dialog');
   for (const tab of SETTINGS_TABS) await dialog.getByRole('tab', { name: tab }).click();
@@ -21,7 +21,7 @@ async function visitSettings(page: Page): Promise<void> {
   await expect(dialog).toBeHidden();
 }
 
-async function toggleTheme(page: Page): Promise<void> {
+export async function toggleTheme(page: Page): Promise<void> {
   const toLight = page.getByRole('button', { name: 'Switch to light theme' });
   const target = (await toLight.isVisible())
     ? toLight
@@ -29,7 +29,7 @@ async function toggleTheme(page: Page): Promise<void> {
   await target.click();
 }
 
-async function closeAndReopen(page: Page): Promise<void> {
+export async function closeAndReopen(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'File' }).click();
   await page.getByRole('menuitem', { name: 'Close design' }).click();
   await page.getByRole('button', { name: 'Soak.dxh', exact: true }).click();
