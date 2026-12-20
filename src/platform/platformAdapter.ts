@@ -59,9 +59,25 @@ export interface StorageInfo {
   requestPersistence(): Promise<boolean>;
 }
 
+export interface ErrorLogEntry {
+  readonly time: string;
+  readonly code: string;
+  readonly message: string;
+  /** Technical details, shown only under "Show details". */
+  readonly details: string;
+}
+
+export interface ErrorLogStore {
+  add(entry: ErrorLogEntry): Promise<void>;
+  /** Newest first. */
+  listRecent(limit: number): Promise<ErrorLogEntry[]>;
+  clear(): Promise<void>;
+}
+
 export interface PlatformAdapter {
   readonly name: 'browser';
   readonly files: FileAccess;
   readonly assets: AssetStore;
   readonly storage: StorageInfo;
+  readonly errorLog: ErrorLogStore;
 }

@@ -33,3 +33,16 @@ test('theme button switches to the light theme', async ({ page }) => {
   await expect(page.locator('.dxsign-theme')).toHaveCSS('color-scheme', 'light');
   await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
 });
+
+test('an unexpected background problem is shown as a toast with its code', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'DXsign' })).toBeVisible();
+  await page.evaluate(() => {
+    window.setTimeout(() => {
+      void Promise.reject(new Error('simulated background failure'));
+    }, 0);
+  });
+  const toast = page.getByText(/DXsign ran into a problem it didn’t expect/);
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText('Code: DXH-APP-001');
+});

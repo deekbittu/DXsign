@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Phase 0, step 4: error log and messages
+
+- Every problem is recorded with a code, time, plain message and technical details, in a
+  saved error log (newest 500 kept) and a list for the current session.
+- Problems nothing else handled are caught and shown as a toast (DXH-APP-001).
+- A crashed view shows a calm message with **Reload DXsign** instead of a blank screen
+  (DXH-APP-002).
+- If the error log itself cannot be saved, that is reported too (DXH-LOG-001).
+- Shared problem message with "Show details"; HELP.md lists every error code.
+
 ### Phase 0, step 3: platform adapter
 
 - One platform adapter for files, assets and storage, so a desktop version can reuse every
