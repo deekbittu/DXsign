@@ -16,12 +16,35 @@ export interface ProblemText {
 export const messages = {
   app: {
     name: 'DXsign',
-    tagline: 'Offline-first design tool',
     logoLabel: 'DXsign logo',
   },
   theme: {
     switchToLight: 'Switch to light theme',
     switchToDark: 'Switch to dark theme',
+  },
+  shell: {
+    layersTitle: 'Layers',
+    propertiesTitle: 'Properties',
+    canvasLabel: 'Design canvas',
+    documentNameLabel: 'Document name',
+    documentNameRequired: 'Enter a name for this document.',
+  },
+  emptyStates: {
+    layers: {
+      title: 'This page has no layers yet.',
+      hint: 'Press F to draw a frame or R for a rectangle.',
+    },
+    properties: {
+      title: 'Nothing is selected.',
+      hint: 'Select a layer to see and change its properties.',
+    },
+  },
+  status: {
+    offline: 'You’re offline. Everything still works and saves on this device.',
+    online: 'Online',
+    zoom: (percent: number) => `Zoom ${String(percent)}%`,
+    allSaved: 'All changes saved',
+    unsaved: 'Unsaved changes',
   },
   document: {
     untitledName: 'Untitled design',
@@ -78,6 +101,12 @@ export const messages = {
       what: 'This isn’t a DXsign file.',
       fix: 'Choose a file that ends in .dxh.',
       workSafety: 'Your current work is still open.',
+    },
+    canvasUnavailable: {
+      code: 'DXH-RENDER-001',
+      what: 'The canvas couldn’t start, so your design can’t be shown right now.',
+      fix: 'Reload DXsign. If this keeps happening, turn on hardware acceleration in your browser’s settings, then reload again.',
+      workSafety: 'Your work is safe. Nothing in your document was changed.',
     },
     errorLogUnavailable: {
       code: 'DXH-LOG-001',

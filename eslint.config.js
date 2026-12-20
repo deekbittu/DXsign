@@ -35,6 +35,11 @@ export default tseslint.config(
     },
   },
   {
+    // Approved exception: all user-facing text stays in one file, however long it gets.
+    files: ['src/ui/messages.ts'],
+    rules: { 'max-lines': 'off' },
+  },
+  {
     files: ['**/*.test.{ts,tsx}', 'e2e/**/*.ts'],
     rules: {
       '@typescript-eslint/no-magic-numbers': 'off',

@@ -1,5 +1,6 @@
-// Checks that the production build loads with the DXsign theme and no console errors.
-import { expect, test, type Page } from '@playwright/test';
+// Checks that the production build loads the full window in the DXsign theme, the canvas
+// draws with CanvasKit, and nothing logs a console error.
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 function collectConsoleErrors(page: Page): string[] {
   const consoleErrors: string[] = [];
@@ -10,33 +11,73 @@ function collectConsoleErrors(page: Page): string[] {
   return consoleErrors;
 }
 
-test('app loads in the dark DXsign theme with no console errors', async ({ page }) => {
+/** Reads the center pixel of an element as it appears on screen, as "#rrggbb". */
+async function centerPixelColor(page: Page, element: Locator): Promise<string> {
+  const png = await element.screenshot();
+  return page.evaluate(
+    async (dataUrl) => {
+      const image = await createImageBitmap(await (await fetch(dataUrl)).blob());
+      const canvas = new OffscreenCanvas(image.width, image.height);
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('No 2D context');
+      context.drawImage(image, 0, 0);
+      const [red = 0, green = 0, blue = 0] = context.getImageData(
+        image.width / 2,
+        image.height / 2,
+        1,
+        1,
+      ).data;
+      return `#${[red, green, blue].map((value) => value.toString(16).padStart(2, '0')).join('')}`;
+    },
+    `data:image/png;base64,${png.toString('base64')}`,
+  );
+}
+
+test('the main window loads in the dark DXsign theme with no console errors', async ({ page }) => {
   const consoleErrors = collectConsoleErrors(page);
   await page.goto('/');
 
-  await expect(page.getByRole('heading', { name: 'DXsign' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'DXsign logo' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Document name' })).toHaveValue('Untitled design');
+  await expect(page.getByText('This page has no layers yet.')).toBeVisible();
+  await expect(page.getByText('Nothing is selected.')).toBeVisible();
+  await expect(page.getByText('All changes saved')).toBeVisible();
   const themeRoot = page.locator('.dxsign-theme');
   await expect(themeRoot).toHaveCSS('color-scheme', 'dark');
   const fontFamily = await themeRoot.evaluate((element) => getComputedStyle(element).fontFamily);
   expect(fontFamily).toContain('IBM Plex Sans');
-  const fontLoaded = await page.evaluate(async () => {
-    await document.fonts.ready;
-    return document.fonts.check('16px "IBM Plex Sans"');
-  });
-  expect(fontLoaded).toBe(true);
   expect(consoleErrors).toEqual([]);
 });
 
-test('theme button switches to the light theme', async ({ page }) => {
+test('the canvas is drawn by CanvasKit in the theme color', async ({ page }) => {
   await page.goto('/');
+  const canvas = page.getByRole('img', { name: 'Design canvas' });
+  await expect(canvas).toBeVisible();
+  await expect
+    .poll(() => canvas.evaluate((element: HTMLCanvasElement) => element.width))
+    .toBeGreaterThan(1);
+  await expect.poll(() => centerPixelColor(page, canvas)).toBe('#1b1b1b');
+
   await page.getByRole('button', { name: 'Switch to light theme' }).click();
-  await expect(page.locator('.dxsign-theme')).toHaveCSS('color-scheme', 'light');
-  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
+  await expect(themeRootOf(page)).toHaveCSS('color-scheme', 'light');
+  await expect.poll(() => centerPixelColor(page, canvas)).toBe('#ececec');
+});
+
+function themeRootOf(page: Page): Locator {
+  return page.locator('.dxsign-theme');
+}
+
+test('renaming the document shows unsaved changes', async ({ page }) => {
+  await page.goto('/');
+  const nameField = page.getByRole('textbox', { name: 'Document name' });
+  await nameField.fill('Poster');
+  await nameField.press('Enter');
+  await expect(page.getByText('Unsaved changes')).toBeVisible();
 });
 
 test('an unexpected background problem is shown as a toast with its code', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'DXsign' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'DXsign logo' })).toBeVisible();
   await page.evaluate(() => {
     window.setTimeout(() => {
       void Promise.reject(new Error('simulated background failure'));

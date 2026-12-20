@@ -23,8 +23,10 @@
   },
   "dependencies": {
     "@adobe/react-spectrum": "^3.47.8",
+    "@spectrum-icons/illustrations": "^3.7.2",
     "@spectrum-icons/workflow": "^4.3.2",
     "ajv": "^8.20.0",
+    "canvaskit-wasm": "^0.42.0",
     "dexie": "^4.4.7",
     "jsonc-parser": "^3.3.1",
     "nanoid": "^6.0.2",

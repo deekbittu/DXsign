@@ -54,6 +54,14 @@ problems with their codes and a "Copy details" button.
 - **Your work:** your current work is still open.
 - **Fix:** choose a file that ends in `.dxh`.
 
+### DXH-RENDER-001: The canvas couldn’t start
+
+- **Cause:** the browser could not start CanvasKit, the drawing engine. This usually means
+  WebGL or WebAssembly is turned off, or the graphics driver is blocked.
+- **Your work:** safe. Nothing in your document was changed.
+- **Fix:** press **Reload DXsign**. If it keeps happening, turn on hardware acceleration in
+  the browser's settings (Chrome and Edge: Settings → System), then reload again.
+
 ### DXH-LOG-001: Problems can’t be saved to the error log
 
 - **Cause:** the browser refused to store the error log, usually because storage is full

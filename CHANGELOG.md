@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Phase 0, step 7: app shell and empty states
+
+- Main window: top bar with logo, editable document name and theme button; layers panel;
+  canvas; properties panel; status bar with saved state, offline state and zoom.
+- The canvas is drawn by CanvasKit on the GPU (software fallback), in a theme-matched
+  color. CanvasKit loads separately so the window appears first.
+- Empty layers and properties panels explain why they are empty and what to do next.
+- Renaming the document is an undoable command; an empty name is explained under the field.
+- If the canvas cannot start, DXH-RENDER-001 explains how to fix it.
+
 ### Phase 0, step 6: .dxh format
 
 - Published JSON Schema (`schema/dxh.schema.json`) and FORMAT.md describing every field.
