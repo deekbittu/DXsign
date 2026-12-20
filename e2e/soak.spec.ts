@@ -41,18 +41,53 @@ interface Sample {
 type Measurement = Omit<Sample, 'minute' | 'rounds'>;
 
 interface DetachedTree {
+  readonly nodeName: string;
+  readonly nodeValue: string;
+  readonly attributes?: readonly string[];
   readonly children?: readonly DetachedTree[];
+}
+
+const SUMMARY_TEXT_LENGTH = 160;
+const MAX_TREES_SHOWN = 15;
+
+/** A short label for a held element: its tag, attributes and first text, to find its owner. */
+function describeTree(tree: DetachedTree): string {
+  const text: string[] = [];
+  const collect = (node: DetachedTree) => {
+    if (node.nodeValue.trim()) text.push(node.nodeValue.trim());
+    node.children?.forEach(collect);
+  };
+  collect(tree);
+  const attributes = (tree.attributes ?? []).join(' ');
+  return `${tree.nodeName} [${attributes}] "${text.join(' | ')}"`.slice(0, SUMMARY_TEXT_LENGTH);
 }
 
 function countTree(tree: DetachedTree): number {
   return 1 + (tree.children ?? []).reduce((sum, child) => sum + countTree(child), 0);
 }
 
-async function countDetached(client: CDPSession): Promise<number> {
+async function detachedTrees(client: CDPSession): Promise<readonly DetachedTree[]> {
   const result = (await client.send('DOM.getDetachedDomNodes')) as {
     detachedNodes: readonly { treeNode: DetachedTree }[];
   };
-  return result.detachedNodes.reduce((sum, node) => sum + countTree(node.treeNode), 0);
+  return result.detachedNodes.map((node) => node.treeNode);
+}
+
+async function countDetached(client: CDPSession): Promise<number> {
+  return (await detachedTrees(client)).reduce((sum, tree) => sum + countTree(tree), 0);
+}
+
+/** Prints which kinds of held elements there are, most common first. */
+async function logDetachedSummary(client: CDPSession): Promise<void> {
+  const counts = new Map<string, number>();
+  for (const tree of await detachedTrees(client)) {
+    const label = describeTree(tree);
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  const sorted = [...counts].sort((first, second) => second[1] - first[1]);
+  for (const [label, count] of sorted.slice(0, MAX_TREES_SHOWN)) {
+    process.stdout.write(`[soak] held ${String(count)}x ${label}\n`);
+  }
 }
 
 async function measure(page: Page, client: CDPSession): Promise<Measurement> {
@@ -139,6 +174,7 @@ test('DXH Studio stays stable through repeated everyday use', async ({ page }) =
   samples.push({ minute: MINUTES, rounds: round, ...final });
   await writeReport(samples, errors);
   await logPageSummary(page);
+  await logDetachedSummary(client);
   for (const error of errors.slice(0, MAX_ERRORS_SHOWN))
     process.stdout.write(`[soak] error: ${error}\n`);
 
