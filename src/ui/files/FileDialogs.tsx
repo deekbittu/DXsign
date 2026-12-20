@@ -13,6 +13,7 @@ export function FileDialogs() {
         <UnsavedChangesDialog
           documentName={dialog.documentName}
           proceed={dialog.proceed}
+          discard={dialog.discard}
           close={closeDialog}
         />
       ) : null}

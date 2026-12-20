@@ -37,6 +37,12 @@ function fakePlatform(options: { opened?: OpenedTextFile | null; saveError?: Err
       }),
     },
     recentFiles: { list: vi.fn(), remember: vi.fn(() => Promise.resolve()), remove: vi.fn() },
+    recovery: {
+      save: vi.fn(() => Promise.resolve()),
+      latest: vi.fn(() => Promise.resolve(null)),
+      remove: vi.fn(() => Promise.resolve()),
+      clear: vi.fn(() => Promise.resolve()),
+    },
     errorLog: {
       add: () => Promise.resolve(),
       listRecent: () => Promise.resolve([]),
@@ -108,6 +114,7 @@ describe('file commands', () => {
     expect(platform.files.saveTextFile).toHaveBeenCalledOnce();
     expect(saved[1]).toContain('"name": "Poster"');
     expect(selectHasUnsavedChanges(useDocumentStore.getState())).toBe(false);
+    expect(platform.recovery.remove).toHaveBeenCalled();
   });
 
   it('reports a failed save (DXH-FILE-006) and keeps the changes unsaved', async () => {

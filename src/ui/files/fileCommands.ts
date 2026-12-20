@@ -17,6 +17,7 @@ import { PlatformError } from '../../platform/platformError';
 import type { OpenedTextFile, RecentFile } from '../../platform/platformAdapter';
 import { getProblemReporter, showSuccessToast } from '../feedback/problems';
 import { messages } from '../messages';
+import { forgetAutosavedWork, getAppAutosaver } from '../recovery/appAutosave';
 import { useViewStore } from '../shell/viewStore';
 import { openProblemDialog, useFileDialogStore } from './fileDialogStore';
 import { reportOpenProblem, reportSaveProblem } from './fileProblems';
@@ -26,10 +27,17 @@ async function afterUnsavedCheck(next: () => Promise<void>): Promise<void> {
   const state = useDocumentStore.getState();
   const isEditing = useViewStore.getState().view === 'editor';
   if (!isEditing || !selectHasUnsavedChanges(state)) return next();
+  // Autosave first, so the work is safe whatever the user decides.
+  await getAppAutosaver().saveNow();
+  const document = selectDocument(state);
   useFileDialogStore.getState().openDialog({
     kind: 'unsaved',
-    documentName: selectDocument(state).name,
+    documentName: document.name,
     proceed: next,
+    discard: async () => {
+      await forgetAutosavedWork(document.id);
+      await next();
+    },
   });
 }
 
@@ -38,6 +46,7 @@ export async function saveDesign(mode: 'save' | 'saveAs' = 'save'): Promise<bool
   try {
     const outcome = await saveCurrentDocument(mode);
     if (outcome.status === 'cancelled') return false;
+    await forgetAutosavedWork(selectDocument(useDocumentStore.getState()).id);
     const { saved, downloaded } = messages.files;
     showSuccessToast(
       outcome.status === 'saved' ? saved(outcome.fileName) : downloaded(outcome.fileName),

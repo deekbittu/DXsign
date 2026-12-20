@@ -91,6 +91,26 @@ export interface RecentFilesStore {
   remove(id: number): Promise<void>;
 }
 
+/** Unsaved work kept in browser storage so it survives a crash or a closed tab. */
+export interface RecoverySnapshot {
+  readonly documentId: string;
+  readonly documentName: string;
+  /** The document as .dxh text. */
+  readonly text: string;
+  /** ISO time of the autosave. */
+  readonly savedAt: string;
+  /** Where the document was last saved, if it was. */
+  readonly location: FileLocation | null;
+}
+
+export interface RecoveryStore {
+  save(snapshot: RecoverySnapshot): Promise<void>;
+  /** The most recent snapshot, or null when there is nothing to recover. */
+  latest(): Promise<RecoverySnapshot | null>;
+  remove(documentId: string): Promise<void>;
+  clear(): Promise<void>;
+}
+
 export interface PlatformAdapter {
   readonly name: 'browser';
   readonly files: FileAccess;
@@ -98,4 +118,5 @@ export interface PlatformAdapter {
   readonly storage: StorageInfo;
   readonly errorLog: ErrorLogStore;
   readonly recentFiles: RecentFilesStore;
+  readonly recovery: RecoveryStore;
 }

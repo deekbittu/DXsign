@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Phase 0, step 9: autosave and crash recovery
+
+- Autosave every 30 seconds, when the tab loses focus or is hidden, and before risky file
+  actions. The status bar shows the last autosave time.
+- After a crash or a closed tab, DXsign offers to restore the work (Restore my work /
+  Start fresh).
+- Clear messages when autosave can't save (DXH-STORE-001 storage full, DXH-STORE-002) or
+  saved work can't be restored (DXH-STORE-003).
+
 ### Phase 0, step 8: new, open, save and recent files
 
 - Start screen with Create new design, Open .dxh file and recent files (newest 20).

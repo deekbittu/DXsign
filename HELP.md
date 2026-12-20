@@ -74,6 +74,26 @@ problems with their codes and a "Copy details" button.
 - **Fix:** choose the file again with **Open .dxh file**. It is added back to Recent files.
   Remove the old entry with the × button.
 
+### DXH-STORE-001: Autosave stopped because browser storage is full
+
+- **Cause:** the browser has no space left for DXsign's autosaved copies.
+- **Your work:** your current work is still open.
+- **Fix:** press **Save as file** to save it now, then remove old files in
+  Settings → Storage. Autosave starts again by itself.
+
+### DXH-STORE-002: Autosave couldn’t save a copy of your work
+
+- **Cause:** browser storage refused the autosave (for example in some private modes).
+- **Your work:** your current work is still open.
+- **Fix:** press **Save as file**. Autosave keeps trying every 30 seconds.
+
+### DXH-STORE-003: Autosaved work couldn’t be restored
+
+- **Cause:** the autosaved copy was damaged, so it could not be read.
+- **Your work:** files you saved yourself are not affected.
+- **Fix:** start a new design or open a file. The saved text is in the error log details
+  (Settings → Error log → Copy details) if you need to recover anything by hand.
+
 ### DXH-RENDER-001: The canvas couldn’t start
 
 - **Cause:** the browser could not start CanvasKit, the drawing engine. This usually means

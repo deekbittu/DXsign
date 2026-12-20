@@ -9,6 +9,7 @@ import { createFileSystemAccess } from './fileSystemAccess';
 import { hasFilePickers } from './fileSystemAccessTypes';
 import { createOpfsAssetStore } from './opfsAssetStore';
 import { createRecentFilesStore } from './recentFilesStore';
+import { createRecoveryStore } from './recoveryStore';
 
 export function createBrowserPlatform(browserWindow: Window = window): PlatformAdapter {
   const storageManager = browserWindow.navigator.storage as StorageManager | undefined;
@@ -23,5 +24,6 @@ export function createBrowserPlatform(browserWindow: Window = window): PlatformA
     storage: createBrowserStorageInfo(storageManager),
     errorLog: createErrorLogStore(database),
     recentFiles: createRecentFilesStore(database),
+    recovery: createRecoveryStore(database),
   };
 }

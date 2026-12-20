@@ -3,6 +3,7 @@
 import { Grid } from '@adobe/react-spectrum';
 import { CanvasView } from '../../editor/CanvasView';
 import { CrashBoundary } from '../feedback/CrashBoundary';
+import { useAutosave } from '../recovery/useAutosave';
 import { LayersPanel } from './LayersPanel';
 import { PropertiesPanel } from './PropertiesPanel';
 import { StatusBar } from './StatusBar';
@@ -11,6 +12,7 @@ import { TopBar } from './TopBar';
 const SIDE_PANEL_WIDTH = 'size-3000';
 
 export function AppShell() {
+  useAutosave();
   return (
     <Grid
       areas={['top top top', 'layers canvas properties', 'status status status']}

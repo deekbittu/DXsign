@@ -14,10 +14,16 @@ import { saveDesign } from './fileCommands';
 interface UnsavedChangesDialogProps {
   documentName: string;
   proceed: () => Promise<void>;
+  discard: () => Promise<void>;
   close: () => void;
 }
 
-export function UnsavedChangesDialog({ documentName, proceed, close }: UnsavedChangesDialogProps) {
+export function UnsavedChangesDialog({
+  documentName,
+  proceed,
+  discard,
+  close,
+}: UnsavedChangesDialogProps) {
   const text = messages.files.unsavedDialog;
   async function saveThenProceed() {
     close();
@@ -25,7 +31,7 @@ export function UnsavedChangesDialog({ documentName, proceed, close }: UnsavedCh
   }
   async function proceedWithoutSaving() {
     close();
-    await proceed();
+    await discard();
   }
   return (
     <Dialog>

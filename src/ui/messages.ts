@@ -44,6 +44,7 @@ export const messages = {
     online: 'Online',
     zoom: (percent: number) => `Zoom ${String(percent)}%`,
     allSaved: 'All changes saved',
+    autosavedAt: (time: string) => `Autosaved at ${time}`,
     unsaved: 'Unsaved changes',
   },
   files: {
@@ -60,6 +61,7 @@ export const messages = {
     upgraded: (fromVersion: number) =>
       `This file was made with an older DXsign (format version ${String(fromVersion)}). It was upgraded; save it to keep the upgrade.`,
     retrySave: 'Retry save',
+    saveAsFile: 'Save as file',
     chooseAnotherFile: 'Choose another file',
     keepCurrentWork: 'Keep current work',
     unsavedDialog: {
@@ -70,6 +72,15 @@ export const messages = {
       discard: 'Continue without saving',
       cancel: 'Keep editing',
     },
+  },
+  recovery: {
+    title: 'Restore your unsaved work?',
+    body: (timeAgo: string) => `DXsign closed unexpectedly. Your work from ${timeAgo} was saved.`,
+    namedBody: (documentName: string) => `Unsaved work: “${documentName}”.`,
+    restore: 'Restore my work',
+    startFresh: 'Start fresh',
+    startFreshNote: 'Start fresh removes the saved copy. This can’t be undone.',
+    restored: 'Your work was restored. Save it to a file to keep it.',
   },
   recentFiles: {
     title: 'Recent files',
@@ -153,6 +164,24 @@ export const messages = {
       what: 'This recent file can’t be found. It may have been moved, renamed or deleted.',
       fix: 'Choose the file again with Open .dxh file. It will be added back to Recent files.',
       workSafety: 'Your work is not affected.',
+    },
+    storageFull: {
+      code: 'DXH-STORE-001',
+      what: 'Autosave stopped because browser storage is full.',
+      fix: 'Save your work as a file now, then remove old files in Settings → Storage.',
+      workSafety: 'Your current work is still open.',
+    },
+    autosaveFailed: {
+      code: 'DXH-STORE-002',
+      what: 'Autosave couldn’t save a copy of your work.',
+      fix: 'Save your work as a file now. Autosave keeps trying every 30 seconds.',
+      workSafety: 'Your current work is still open.',
+    },
+    recoveryUnreadable: {
+      code: 'DXH-STORE-003',
+      what: 'Autosaved work was found but couldn’t be restored.',
+      fix: 'Start a new design or open a file. Copy the details from Settings → Error log if you need the saved text.',
+      workSafety: 'Files you saved yourself are not affected.',
     },
     canvasUnavailable: {
       code: 'DXH-RENDER-001',

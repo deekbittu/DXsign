@@ -7,7 +7,10 @@ export type FileDialog =
   | {
       readonly kind: 'unsaved';
       readonly documentName: string;
+      /** Continue after the work was saved to a file. */
       readonly proceed: () => Promise<void>;
+      /** Continue and drop the unsaved changes. */
+      readonly discard: () => Promise<void>;
     }
   | {
       readonly kind: 'openProblem';
