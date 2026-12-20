@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Phase 0, step 12: performance and soak tests
+
+- Performance tests: the app is ready in under 2 seconds and a 50 MB design opens in under
+  3 seconds.
+- Soak test that repeats renaming, saving, autosave, theme changes, settings and
+  reopening files, and checks memory, page size and errors. 20 minutes in CI (by hand or
+  weekly), 8 hours locally with `npm run soak:local`.
+- Fixed: closing a design kept its canvas and editor in memory. The canvas now releases its
+  WebGL context when closed.
+
 ### Phase 0, step 11: offline app and new name
 
 - The app is now called **DXH Studio**. The `.dxh` file format keeps its name.

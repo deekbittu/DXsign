@@ -1,0 +1,52 @@
+// Checks that the renderer releases its WebGL context when disposed, so a closed canvas
+// isn't kept in memory, and falls back to software drawing when WebGL is refused.
+import type { CanvasKit } from 'canvaskit-wasm';
+import { CanvasRenderer } from './canvasRenderer';
+
+const GL_HANDLE = 7;
+
+function fakeCanvasKit(webglHandle: number) {
+  const surface = { delete: vi.fn(), getCanvas: vi.fn(), flush: vi.fn() };
+  const grContext = { releaseResourcesAndAbandonContext: vi.fn(), delete: vi.fn() };
+  const canvasKit = {
+    GetWebGLContext: vi.fn(() => webglHandle),
+    MakeWebGLContext: vi.fn(() => grContext),
+    MakeOnScreenGLSurface: vi.fn(() => surface),
+    MakeSWCanvasSurface: vi.fn(() => surface),
+    deleteContext: vi.fn(),
+    ColorSpace: { SRGB: {} },
+  };
+  return { canvasKit, grContext, surface, asCanvasKit: canvasKit as unknown as CanvasKit };
+}
+
+const SIZE = { cssWidth: 200, cssHeight: 100, pixelRatio: 2 };
+
+describe('CanvasRenderer', () => {
+  it('draws with one WebGL context and releases it on dispose', () => {
+    const fake = fakeCanvasKit(GL_HANDLE);
+    const renderer = new CanvasRenderer(fake.asCanvasKit, document.createElement('canvas'));
+    renderer.resize(SIZE);
+    renderer.resize({ ...SIZE, cssWidth: 300 });
+    expect(fake.canvasKit.GetWebGLContext).toHaveBeenCalledTimes(1);
+    expect(fake.canvasKit.MakeOnScreenGLSurface).toHaveBeenCalledWith(
+      fake.grContext,
+      600,
+      200,
+      fake.canvasKit.ColorSpace.SRGB,
+    );
+
+    renderer.dispose();
+    expect(fake.surface.delete).toHaveBeenCalled();
+    expect(fake.grContext.releaseResourcesAndAbandonContext).toHaveBeenCalled();
+    expect(fake.canvasKit.deleteContext).toHaveBeenCalledWith(GL_HANDLE);
+  });
+
+  it('draws in software when the browser refuses WebGL', () => {
+    const fake = fakeCanvasKit(0);
+    const renderer = new CanvasRenderer(fake.asCanvasKit, document.createElement('canvas'));
+    renderer.resize(SIZE);
+    expect(fake.canvasKit.MakeSWCanvasSurface).toHaveBeenCalled();
+    renderer.dispose();
+    expect(fake.canvasKit.deleteContext).not.toHaveBeenCalled();
+  });
+});

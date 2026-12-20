@@ -30,6 +30,41 @@ Folders for prototyping, inspect and whiteboard are added in their phases.
 6. Every async operation handles errors and reports them to the local error log.
 7. Every GPU object, image, timer and listener is cleaned up; caches have LRU limits.
 
+## How the app starts and works offline
+
+`main.tsx` sets up error handlers, the theme and the service worker, then shows `App`.
+The editor window (`AppShell`), the settings tabs and the main-thread file reader load as
+separate chunks, so the start screen appears first. The service worker (vite-plugin-pwa
+with Workbox) stores every built file, including the CanvasKit WebAssembly, so the app starts
+with no network after one visit. A new version is never applied by itself: the user is
+asked, and work is autosaved before the reload.
+
+Large files are parsed and validated in a Web Worker (`io/readDxh.worker.ts`), one worker
+per read, ended as soon as it answers.
+
+## Memory and cleanup
+
+- Each canvas owns one WebGL context. `CanvasRenderer.dispose()` deletes the surface,
+  abandons the GPU context and calls CanvasKit's `deleteContext`, which releases the canvas.
+  Without that, every closed design kept its whole editor DOM in memory (found by the soak
+  test).
+- Hooks remove every listener and observer on unmount.
+- Capped lists: undo history 500, recent files 20, autosaved copies 5, saved error log 500,
+  session problems 200.
+
+## Quality checks
+
+| Check       | Command              | Target                                                    |
+| ----------- | -------------------- | --------------------------------------------------------- |
+| Unit tests  | `npm test`           | All pass                                                  |
+| Browser     | `npm run test:e2e`   | All pass (includes the performance tests)                 |
+| Performance | `npm run test:perf`  | Ready in under 2 s; a 50 MB `.dxh` opens in under 3 s     |
+| Soak, CI    | `npm run soak`       | 20 min: no errors, heap growth under 15 MB, DOM size flat |
+| Soak, local | `npm run soak:local` | Same checks over 8 hours; report in `soak-results/`       |
+
+The CI soak runs from the Actions tab or weekly, not on every push, to stay inside the free
+GitHub Actions minutes.
+
 ## Code style (enforced by ESLint where possible)
 
 - Files under 300 lines, functions under 40 lines.

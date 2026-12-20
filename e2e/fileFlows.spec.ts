@@ -1,10 +1,10 @@
 // End-to-end file flows: start screen, new, save, recent files, reopen, a broken file,
 // and the unsaved-changes question.
 import { expect, test } from '@playwright/test';
-import { readTestFile, useTestFilePickers, writeTestFile } from './fixtures/filePickers';
+import { readTestFile, installTestFilePickers, writeTestFile } from './fixtures/filePickers';
 
 test.beforeEach(async ({ page }) => {
-  await useTestFilePickers(page);
+  await installTestFilePickers(page);
   await page.goto('/');
 });
 

@@ -8,7 +8,7 @@ declare global {
   }
 }
 
-export async function useTestFilePickers(page: Page): Promise<void> {
+export async function installTestFilePickers(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const pickFile = async (name: string, create: boolean) => {
       const root = await navigator.storage.getDirectory();

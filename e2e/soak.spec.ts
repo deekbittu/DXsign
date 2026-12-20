@@ -1,0 +1,87 @@
+// Soak test: repeats everyday actions for DXH_SOAK_MINUTES and checks that memory and page
+// size stay flat and nothing logs an error. Skipped unless DXH_SOAK_MINUTES is set
+// (npm run soak for 20 minutes, npm run soak:local for 8 hours).
+import { writeFile, mkdir } from 'node:fs/promises';
+import { expect, test, type CDPSession, type Page } from '@playwright/test';
+import { installTestFilePickers } from './fixtures/filePickers';
+import { runSoakCycle } from './fixtures/soakCycle';
+
+const MINUTES = Number(process.env.DXH_SOAK_MINUTES ?? 0);
+const MS_PER_MINUTE = 60_000;
+const SAMPLE_EVERY_MS = MS_PER_MINUTE;
+const WARM_UP_ROUNDS = 10;
+const BYTES_PER_MB = 1024 * 1024;
+/** Allowed growth after warm-up: a leak of a few KB per round would pass a short run. */
+const MAX_HEAP_GROWTH_MB = 15;
+const MAX_DOM_NODE_GROWTH = 500;
+const REPORT_DIR = 'soak-results';
+/** Lets toasts time out before measuring, so they don't count as growth. */
+const SETTLE_MS = 7000;
+
+interface Sample {
+  readonly minute: number;
+  readonly rounds: number;
+  readonly heapMb: number;
+  readonly domNodes: number;
+}
+
+async function measure(
+  page: Page,
+  client: CDPSession,
+): Promise<{ heapMb: number; domNodes: number }> {
+  await page.waitForTimeout(SETTLE_MS);
+  await client.send('HeapProfiler.collectGarbage');
+  const { metrics } = await client.send('Performance.getMetrics');
+  const value = (name: string) => metrics.find((metric) => metric.name === name)?.value ?? 0;
+  return { heapMb: value('JSHeapUsedSize') / BYTES_PER_MB, domNodes: value('Nodes') };
+}
+
+async function startDesign(page: Page): Promise<void> {
+  await installTestFilePickers(page);
+  await page.goto('/');
+  await page.evaluate(() => {
+    window.nextPickedFileName = 'Soak.dxh';
+  });
+  await page.getByRole('button', { name: 'Create new design' }).click();
+}
+
+async function writeReport(samples: Sample[], errors: string[]): Promise<void> {
+  await mkdir(REPORT_DIR, { recursive: true });
+  const report = { minutes: MINUTES, finishedAt: new Date().toISOString(), errors, samples };
+  await writeFile(`${REPORT_DIR}/soak-report.json`, JSON.stringify(report, null, 2));
+}
+
+test.skip(MINUTES <= 0, 'Set DXH_SOAK_MINUTES to run the soak test');
+
+test('DXH Studio stays stable through repeated everyday use', async ({ page }) => {
+  test.setTimeout(MINUTES * MS_PER_MINUTE * 2);
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  page.on('pageerror', (error) => errors.push(error.message));
+  const client = await page.context().newCDPSession(page);
+  await client.send('Performance.enable');
+  await startDesign(page);
+
+  let round = 0;
+  while (round < WARM_UP_ROUNDS) await runSoakCycle(page, (round += 1));
+  const baseline = await measure(page, client);
+  const samples: Sample[] = [{ minute: 0, rounds: round, ...baseline }];
+  const started = Date.now();
+  let nextSample = started + SAMPLE_EVERY_MS;
+  while (Date.now() - started < MINUTES * MS_PER_MINUTE) {
+    await runSoakCycle(page, (round += 1));
+    if (Date.now() < nextSample) continue;
+    nextSample += SAMPLE_EVERY_MS;
+    const minute = Math.round((Date.now() - started) / MS_PER_MINUTE);
+    samples.push({ minute, rounds: round, ...(await measure(page, client)) });
+  }
+  const final = await measure(page, client);
+  samples.push({ minute: MINUTES, rounds: round, ...final });
+  await writeReport(samples, errors);
+
+  expect(errors).toEqual([]);
+  expect(final.heapMb - baseline.heapMb).toBeLessThan(MAX_HEAP_GROWTH_MB);
+  expect(final.domNodes - baseline.domNodes).toBeLessThan(MAX_DOM_NODE_GROWTH);
+});

@@ -36,6 +36,16 @@ npm run check      # lint, formatting, type-check and unit tests
 npm run test:e2e   # end-to-end tests in Chromium (builds the app first)
 ```
 
+Performance and long-running checks:
+
+```sh
+npm run test:perf    # load time and opening a 50 MB file
+npm run soak         # 20-minute soak test
+npm run soak:local   # 8-hour soak test; leave the computer awake. Report: soak-results/
+```
+
+The first time, run `npx playwright install chromium` to download the free test browser.
+
 To use an installed Chrome instead of Playwright's own Chromium, set `DXSIGN_CHROME_PATH`
 to the Chrome executable before running `npm run test:e2e`.
 

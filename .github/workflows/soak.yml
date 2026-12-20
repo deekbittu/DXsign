@@ -1,0 +1,31 @@
+# Runs the 20-minute soak test. It is started by hand (Actions → Soak test → Run workflow)
+# and once a week, not on every push, to stay well inside GitHub's free Actions minutes.
+name: Soak test
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run soak
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: soak-report
+          path: soak-results
+          retention-days: 30
