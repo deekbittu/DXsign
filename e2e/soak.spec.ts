@@ -20,12 +20,19 @@ test('debug', async ({ page }) => {
     process.stdout.write('[diag] ' + label + ' ' + JSON.stringify({ nodes: v('Nodes'), listeners: v('JSEventListeners') }) + '\n');
   };
   await renameAndSave(page, 0);
-  const acts: Record<string, (r: number) => Promise<void>> = { rename: (r) => renameAndSave(page, r), settings: () => visitSettings(page), theme: () => toggleTheme(page), reopen: () => closeAndReopen(page) };
+  const acts: Record<string, (r: number) => Promise<void>> = { rename: (r) => renameAndSave(page, r) };
+  void visitSettings; void toggleTheme; void closeAndReopen;
   for (const [name, act] of Object.entries(acts)) {
     await snap(name + '-start');
     for (let r = 1; r <= 80; r++) await act(r);
     await snap(name + '-end');
   }
   const detached = await client.send('DOM.getDetachedDomNodes').catch((e: unknown) => String(e));
-  process.stdout.write('[diag] detached ' + JSON.stringify(detached).slice(0, 3000) + '\n');
+  type T = { nodeName: string; nodeValue: string; attributes?: string[]; children?: T[] };
+  const describe = (t: T): string => t.nodeName + (t.attributes ? '[' + t.attributes.join(' ').slice(0, 80) + ']' : '') + (t.nodeValue ? '"' + t.nodeValue.slice(0, 60) + '"' : '') + (t.children?.length ? '{' + t.children.map(describe).join(',') + '}' : '');
+  const list = typeof detached === 'string' ? [] : (detached as unknown as { detachedNodes: { treeNode: T }[] }).detachedNodes;
+  const counts: Record<string, number> = {};
+  for (const d of list) { const k = describe(d.treeNode).slice(0, 300); counts[k] = (counts[k] ?? 0) + 1; }
+  process.stdout.write('[diag] detached groups ' + String(list.length) + '\n');
+  for (const [k, c] of Object.entries(counts)) process.stdout.write('[diag] ' + String(c) + 'x ' + k + '\n');
 });
