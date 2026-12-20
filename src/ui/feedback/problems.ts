@@ -13,6 +13,7 @@ import {
 export const SUCCESS_TOAST_TIMEOUT_MS = 5000;
 
 let reporter: ProblemReporter | null = null;
+let closePreviousSuccess: (() => void) | null = null;
 
 export function getProblemReporter(): ProblemReporter {
   reporter ??= createProblemReporter(getPlatform().errorLog);
@@ -29,6 +30,8 @@ export function showProblemToast(problem: ReportedProblem): void {
   ToastQueue.negative(formatProblemToast(problem));
 }
 
+/** Replaces the previous success toast, so saving often never builds a queue of old news. */
 export function showSuccessToast(text: string): void {
-  ToastQueue.positive(text, { timeout: SUCCESS_TOAST_TIMEOUT_MS });
+  closePreviousSuccess?.();
+  closePreviousSuccess = ToastQueue.positive(text, { timeout: SUCCESS_TOAST_TIMEOUT_MS });
 }

@@ -11,6 +11,8 @@
   weekly), 8 hours locally with `npm run soak:local`.
 - Fixed: closing a design kept its canvas and editor in memory. The canvas now releases its
   WebGL context when closed.
+- Fixed: saving many times in a row queued up a "Saved" message for each save. A new
+  success message now replaces the previous one.
 
 ### Phase 0, step 11: offline app and new name
 
