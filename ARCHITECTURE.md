@@ -62,6 +62,10 @@ per read, ended as soon as it answers.
 | Soak, CI    | `npm run soak`       | 20 min: no errors, heap growth under 15 MB, DOM size flat |
 | Soak, local | `npm run soak:local` | Same checks over 8 hours; report in `soak-results/`       |
 
+"No held DOM" means the page size stays flat and Chrome DevTools finds no removed elements
+still held by the app (`DOM.getDetachedDomNodes`). Chrome's raw node counter is reported
+too, but it also counts elements waiting to be swept, so it is not used as a pass mark.
+
 The CI soak runs from the Actions tab or weekly, not on every push, to stay inside the free
 GitHub Actions minutes.
 

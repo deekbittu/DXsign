@@ -13,7 +13,9 @@ const WARM_UP_ROUNDS = 10;
 const BYTES_PER_MB = 1024 * 1024;
 /** Allowed growth after warm-up: a leak of a few KB per round would pass a short run. */
 const MAX_HEAP_GROWTH_MB = 15;
-const MAX_DOM_NODE_GROWTH = 500;
+/** Page elements that are gone from the page but still held by the app (a real leak). */
+const MAX_DETACHED_NODES = 300;
+const MAX_LIVE_NODE_GROWTH = 100;
 const REPORT_DIR = 'soak-results';
 /** Lets toasts time out before measuring, so they don't count as growth. */
 const SETTLE_MS = 7000;
@@ -28,13 +30,32 @@ interface Sample {
   readonly minute: number;
   readonly rounds: number;
   readonly heapMb: number;
-  readonly domNodes: number;
+  /** Elements on the page now. */
+  readonly liveNodes: number;
+  /** Removed elements still held by JavaScript, as Chrome's DevTools reports them. */
+  readonly detachedNodes: number;
+  /** Chrome's raw node counter, which also counts elements not yet swept (for reference). */
+  readonly engineNodes: number;
 }
 
-async function measure(
-  page: Page,
-  client: CDPSession,
-): Promise<{ heapMb: number; domNodes: number }> {
+type Measurement = Omit<Sample, 'minute' | 'rounds'>;
+
+interface DetachedTree {
+  readonly children?: readonly DetachedTree[];
+}
+
+function countTree(tree: DetachedTree): number {
+  return 1 + (tree.children ?? []).reduce((sum, child) => sum + countTree(child), 0);
+}
+
+async function countDetached(client: CDPSession): Promise<number> {
+  const result = (await client.send('DOM.getDetachedDomNodes')) as {
+    detachedNodes: readonly { treeNode: DetachedTree }[];
+  };
+  return result.detachedNodes.reduce((sum, node) => sum + countTree(node.treeNode), 0);
+}
+
+async function measure(page: Page, client: CDPSession): Promise<Measurement> {
   await page.waitForTimeout(SETTLE_MS);
   // Several collections, because detached page elements can need more than one pass.
   for (let pass = 0; pass < GC_PASSES; pass += 1) {
@@ -43,17 +64,18 @@ async function measure(
   }
   const { metrics } = await client.send('Performance.getMetrics');
   const value = (name: string) => metrics.find((metric) => metric.name === name)?.value ?? 0;
-  return { heapMb: value('JSHeapUsedSize') / BYTES_PER_MB, domNodes: value('Nodes') };
+  return {
+    heapMb: value('JSHeapUsedSize') / BYTES_PER_MB,
+    liveNodes: await page.evaluate(() => document.querySelectorAll('*').length),
+    detachedNodes: await countDetached(client),
+    engineNodes: value('Nodes'),
+  };
 }
 
 /** Prints what is on the page, to explain any growth in DOM size. */
 async function logPageSummary(page: Page): Promise<void> {
-  const summary = await page.evaluate(() => ({
-    liveNodes: document.querySelectorAll('*').length,
-    visibleText: document.body.innerText.slice(0, 2000),
-  }));
-  process.stdout.write(`[soak] live DOM nodes: ${String(summary.liveNodes)}\n`);
-  process.stdout.write(`[soak] page text:\n${summary.visibleText}\n`);
+  const visibleText = await page.evaluate(() => document.body.innerText.slice(0, 2000));
+  process.stdout.write(`[soak] page text at the end:\n${visibleText}\n`);
 }
 
 async function startDesign(page: Page): Promise<void> {
@@ -80,7 +102,8 @@ function logSample(sample: Sample, errorCount: number): void {
   const heap = sample.heapMb.toFixed(MB_DECIMALS);
   process.stdout.write(
     `[soak] minute ${String(sample.minute)}: ${String(sample.rounds)} rounds, heap ${heap} MB, ` +
-      `${String(sample.domNodes)} DOM nodes, ${String(errorCount)} errors\n`,
+      `${String(sample.liveNodes)} live and ${String(sample.detachedNodes)} detached elements ` +
+      `(engine count ${String(sample.engineNodes)}), ${String(errorCount)} errors\n`,
   );
 }
 
@@ -121,5 +144,6 @@ test('DXH Studio stays stable through repeated everyday use', async ({ page }) =
 
   expect(errors).toEqual([]);
   expect(final.heapMb - baseline.heapMb).toBeLessThan(MAX_HEAP_GROWTH_MB);
-  expect(final.domNodes - baseline.domNodes).toBeLessThan(MAX_DOM_NODE_GROWTH);
+  expect(final.liveNodes - baseline.liveNodes).toBeLessThan(MAX_LIVE_NODE_GROWTH);
+  expect(final.detachedNodes).toBeLessThan(MAX_DETACHED_NODES);
 });
