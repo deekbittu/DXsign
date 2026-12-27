@@ -1,8 +1,11 @@
 // Command that changes properties of existing layers (position, size, fills, ...).
-// It remembers each layer's previous values so undo restores them exactly.
+// Groups around the changed layers are refitted, and resized groups scale their children.
+// Undo restores every layer it touched exactly.
 import type { DxhDocument } from '../documentModel';
 import type { DxhNode, NodeId } from '../nodes/nodeTypes';
+import { syncGroups } from '../nodes/groupFit';
 import type { Command } from './command';
+import { editCommand } from './editCommand';
 
 export type NodeChanges = Readonly<Record<NodeId, Partial<DxhNode>>>;
 
@@ -15,31 +18,11 @@ function applyChanges(document: DxhDocument, changes: NodeChanges): DxhDocument 
   return { ...document, nodes };
 }
 
-function previousValues(document: DxhDocument, changes: NodeChanges): NodeChanges {
-  const previous: Record<NodeId, Partial<DxhNode>> = {};
-  for (const [id, change] of Object.entries(changes)) {
-    const node = document.nodes[id];
-    if (!node) continue;
-    const before: Record<string, unknown> = {};
-    for (const key of Object.keys(change)) before[key] = node[key as keyof DxhNode];
-    previous[id] = before;
-  }
-  return previous;
-}
-
 /** Applies changes to a document without making a command, for live previews while dragging. */
 export function previewNodeChanges(document: DxhDocument, changes: NodeChanges): DxhDocument {
-  return applyChanges(document, changes);
+  return syncGroups(document, applyChanges(document, changes), Object.keys(changes));
 }
 
 export function updateNodesCommand(label: string, changes: NodeChanges): Command {
-  let undoChanges: NodeChanges = {};
-  return {
-    label,
-    do: (document) => {
-      undoChanges = previousValues(document, changes);
-      return applyChanges(document, changes);
-    },
-    undo: (document) => applyChanges(document, undoChanges),
-  };
+  return editCommand(label, (document) => previewNodeChanges(document, changes));
 }

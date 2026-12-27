@@ -61,7 +61,7 @@ function addOutline(canvasKit: CanvasKit, path: PathBuilder, node: DxhNode): voi
       return;
     }
     default: {
-      const radius = boxRadius(node, node.cornerRadius);
+      const radius = boxRadius(node, 'cornerRadius' in node ? node.cornerRadius : 0);
       if (radius > 0) path.addRRect(canvasKit.RRectXY(rect, radius, radius));
       else path.addRect(rect);
     }

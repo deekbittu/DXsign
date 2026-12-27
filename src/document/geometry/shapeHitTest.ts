@@ -1,5 +1,6 @@
 // Whether a point in a layer's own box lands on the layer's actual shape, so clicking the
-// empty corner of an ellipse's box does not select it.
+// empty corner of an ellipse's box does not select it. A group is picked through its
+// children, never through the empty parts of its box.
 import type { DxhNode } from '../nodes/nodeTypes';
 import type { Point } from './matrix';
 import { distanceToSegment, outlineContainsPoint, polygonPoints, starPoints } from './shapePoints';
@@ -42,6 +43,8 @@ export function shapeContainsPoint(node: DxhNode, point: Point, tolerance: numbe
         starPoints(node.width, node.height, node.pointCount, node.innerRadius),
         point,
       );
+    case 'group':
+      return false;
     case 'line': {
       const middle = node.height * HALF;
       const distance = distanceToSegment(point, { x: 0, y: middle }, { x: node.width, y: middle });

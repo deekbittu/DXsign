@@ -1,4 +1,4 @@
-// Draws one layer: drop shadows, fills, inner shadows, then strokes. When the layer is
+// Draws one layer (groups draw nothing themselves; their children are drawn in turn): drop shadows, fills, inner shadows, then strokes. When the layer is
 // see-through, uses a blend mode or is blurred, it is drawn into its own layer first so
 // overlapping fills and strokes don't show through each other. The canvas is already set
 // up for page coordinates; the layer's own matrix is applied here.
@@ -93,6 +93,7 @@ function drawLayerContent(context: DrawContext, node: DxhNode, opacity: number):
 export function drawItem(context: DrawContext, item: SceneItem, inheritedOpacity: number): void {
   const { canvas } = context;
   const { node } = item;
+  if (node.type === 'group') return;
   canvas.save();
   canvas.concat(toSkMatrix(item.matrix));
   blurBackground(context, node);

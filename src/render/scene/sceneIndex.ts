@@ -61,7 +61,8 @@ export function buildSceneItems(document: DxhDocument, pageId: string): Map<Node
         clipIds: parent.clipIds,
       });
       if (isContainer(node)) {
-        const clipIds = node.clipContent ? [...parent.clipIds, id] : parent.clipIds;
+        const clipIds =
+          node.type === 'frame' && node.clipContent ? [...parent.clipIds, id] : parent.clipIds;
         visit(node.childIds, { matrix, clipIds });
       }
     }

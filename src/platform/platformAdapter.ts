@@ -130,6 +130,8 @@ export interface RecoveryStore {
 
 export interface ClipboardAccess {
   writeText(text: string): Promise<void>;
+  /** The clipboard's text. Browsers may ask the user first, or refuse. */
+  readText(): Promise<string>;
 }
 
 export interface PlatformAdapter {

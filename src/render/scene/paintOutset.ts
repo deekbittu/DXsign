@@ -22,6 +22,7 @@ function strokeOutset(node: DxhNode, stroke: Stroke): number {
 
 /** Shadows copy the stroked outline, so their reach adds to the stroke's. */
 export function paintOutset(node: DxhNode): number {
+  if (node.type === 'group') return 0;
   let strokes = 0;
   for (const stroke of node.strokes) strokes = Math.max(strokes, strokeOutset(node, stroke));
   let outset = strokes;

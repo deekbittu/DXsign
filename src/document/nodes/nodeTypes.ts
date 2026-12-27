@@ -115,12 +115,22 @@ export interface FrameNode extends NodeBase {
   readonly layoutGrids: readonly LayoutGrid[];
 }
 
+/**
+ * Holds layers together so they move, resize and hide as one. A group has no look of its
+ * own: its box always fits its children, and its opacity and blend mode apply to them.
+ */
+export interface GroupNode extends NodeBase {
+  readonly type: 'group';
+  readonly childIds: readonly NodeId[];
+}
+
 export type ShapeNode = RectangleNode | EllipseNode | PolygonNode | StarNode | LineNode;
-export type DxhNode = ShapeNode | FrameNode;
+export type DxhNode = ShapeNode | FrameNode | GroupNode;
 export type NodeType = DxhNode['type'];
 
 export const NODE_TYPES: readonly NodeType[] = [
   'frame',
+  'group',
   'rectangle',
   'ellipse',
   'polygon',
@@ -129,10 +139,10 @@ export const NODE_TYPES: readonly NodeType[] = [
 ];
 
 /** Layers that can contain other layers. */
-export type ContainerNode = FrameNode;
+export type ContainerNode = FrameNode | GroupNode;
 
 export function isContainer(node: DxhNode): node is ContainerNode {
-  return node.type === 'frame';
+  return node.type === 'frame' || node.type === 'group';
 }
 
 /** Layer types with a corner radius. */

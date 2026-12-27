@@ -1,6 +1,6 @@
 // Finds the layer under the pointer. A click picks the top-most layer, then climbs to the
 // level people usually mean: a top-level layer, or a layer directly inside a top-level
-// frame. Holding Ctrl/Cmd picks the deepest layer instead.
+// frame, and the outermost group around it. Holding Ctrl/Cmd picks the deepest layer.
 import type { DxhDocument } from '../../document/documentModel';
 import { applyToPoint, invert, type Point } from '../../document/geometry/matrix';
 import type { Rect } from '../../document/geometry/rect';
@@ -32,7 +32,7 @@ function depthOf(document: DxhDocument, node: DxhNode): number {
   return depth;
 }
 
-/** Climbs to a top-level layer, or a child of a top-level frame. */
+/** Climbs to a top-level layer, or a child of a top-level frame, then out of any groups. */
 export function selectableAncestor(document: DxhDocument, node: DxhNode): DxhNode {
   const DEEPEST_DEFAULT_DEPTH = 1;
   let current = node;
@@ -40,6 +40,10 @@ export function selectableAncestor(document: DxhDocument, node: DxhNode): DxhNod
     const parent = document.nodes[current.parentId];
     if (!parent) break;
     current = parent;
+  }
+  for (let parent = document.nodes[current.parentId]; parent?.type === 'group';) {
+    current = parent;
+    parent = document.nodes[current.parentId];
   }
   return current;
 }

@@ -22,6 +22,13 @@ function createBrowserClipboard(browserWindow: Window): ClipboardAccess {
         throw toPlatformError(error, 'permission-denied', 'Copying to the clipboard');
       }
     },
+    async readText() {
+      try {
+        return await browserWindow.navigator.clipboard.readText();
+      } catch (error) {
+        throw toPlatformError(error, 'permission-denied', 'Reading the clipboard');
+      }
+    },
   };
 }
 
