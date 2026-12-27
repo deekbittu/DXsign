@@ -130,7 +130,7 @@ async function startDesign(page: Page): Promise<void> {
   await page.evaluate(() => {
     window.nextPickedFileName = 'Soak.dxh';
   });
-  await page.locator('button:has-text("Create new design")').click();
+  await page.locator('button:has-text("Create new design")').first().click();
 }
 
 async function writeReport(samples: Sample[], errors: string[]): Promise<void> {
