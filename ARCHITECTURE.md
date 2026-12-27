@@ -57,6 +57,9 @@ which the main thread parses faster than the browser can copy a large object tre
 - The renderer keeps the design in an offscreen image. Edits redraw only changed areas; a
   pan moves the image and draws only the new edges; a zoom redraws what is in view. Editor
   marks are drawn on top every frame in screen pixels.
+- The properties panel (`ui/properties`) edits the selected layers. Every change is one
+  Command; while a number is being dragged or typed it shows a preview and commits
+  after a short pause, so one undo takes back one edit.
 - Spectrum's toasts animate with a page view transition, during which the browser ignores
   clicks. Transitions are set to finish at once (`pageReset.css`) so no click on the canvas
   is lost after a toast.

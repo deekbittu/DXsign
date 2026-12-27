@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Phase 1, milestone 1B: shapes and properties
+
+- New tools: ellipse (O), polygon, star, line (L) and arrow (Shift+L). Lines snap to 45°
+  with Shift.
+- With the frame tool on, the properties panel lists frame sizes for phones, tablets,
+  desktops, paper and social posts.
+- The properties panel edits position, size, rotation, corner radius, points, opacity
+  and blend mode; fills (solid, linear and radial gradients, images); strokes (inside,
+  center or outside, arrow ends on lines); drop and inner shadows, layer blur and
+  background blur. Every change can be undone.
+- File format version 3 (see FORMAT.md). Older files are upgraded when opened.
+- A harmless browser notice ("ResizeObserver loop") was shown as an unexpected problem.
+  It is no longer reported.
+
 ### Fixed
 
 - Dialogs and menus closed while still fading in or out are now freed from memory. React

@@ -20,7 +20,7 @@ editor. The exact rules are published as a JSON Schema in
 
 | Property        | Type          | Meaning                                                  |
 | --------------- | ------------- | -------------------------------------------------------- |
-| `formatVersion` | number        | Format version. The current version is `2`.              |
+| `formatVersion` | number        | Format version. The current version is `3`.              |
 | `type`          | text          | `"design"` for design files, `"board"` for whiteboards.  |
 | `id`            | text          | The document's ID, for example `"doc_V1StGXR8Z5jdHi6B"`. |
 | `name`          | text          | The document's name.                                     |
@@ -46,27 +46,41 @@ back to front, with `childIds`. A layer's parent must be a page or a frame.
 
 ### Every layer
 
-| Property   | Type       | Meaning                                                           |
-| ---------- | ---------- | ----------------------------------------------------------------- |
-| `id`       | text       | Layer ID, starting with `node_`. Must match its key.              |
-| `type`     | text       | `"frame"` or `"rectangle"` (more types arrive later in Phase 1).  |
-| `name`     | text       | Layer name shown in the layers panel.                             |
-| `parentId` | text       | ID of the page or frame that contains it.                         |
-| `x`, `y`   | number     | Position of the top-left corner, relative to the parent frame     |
-|            |            | (or to the page for top-level layers), before rotation.           |
-| `width`    | number     | Width, 0 or more.                                                 |
-| `height`   | number     | Height, 0 or more.                                                |
-| `rotation` | number     | Degrees clockwise around the center (DXH Studio saves -180–180).  |
-| `visible`  | true/false | Hidden layers are not drawn and can't be clicked.                 |
-| `locked`   | true/false | Locked layers are drawn but can't be selected on the canvas.      |
-| `opacity`  | number     | 0 (invisible) to 1 (solid). Applies to the layer and its content. |
+| Property    | Type       | Meaning                                                           |
+| ----------- | ---------- | ----------------------------------------------------------------- |
+| `id`        | text       | Layer ID, starting with `node_`. Must match its key.              |
+| `type`      | text       | `frame`, `rectangle`, `ellipse`, `polygon`, `star` or `line`.     |
+| `name`      | text       | Layer name shown in the layers panel.                             |
+| `parentId`  | text       | ID of the page or frame that contains it.                         |
+| `x`, `y`    | number     | Position of the top-left corner, relative to the parent frame     |
+|             |            | (or to the page for top-level layers), before rotation.           |
+| `width`     | number     | Width, 0 or more.                                                 |
+| `height`    | number     | Height, 0 or more.                                                |
+| `rotation`  | number     | Degrees clockwise around the center (DXH Studio saves -180–180).  |
+| `visible`   | true/false | Hidden layers are not drawn and can't be clicked.                 |
+| `locked`    | true/false | Locked layers are drawn but can't be selected on the canvas.      |
+| `opacity`   | number     | 0 (invisible) to 1 (solid). Applies to the layer and its content. |
+| `blendMode` | text       | How the layer mixes with what is under it (see below).            |
+| `fills`     | list       | Fills, drawn bottom to top.                                       |
+| `strokes`   | list       | Strokes (outlines), drawn bottom to top over the fills.           |
+| `effects`   | list       | Shadows and blurs.                                                |
 
-### Rectangle (`"type": "rectangle"`)
+`blendMode` is one of `normal`, `darken`, `multiply`, `color-burn`, `lighten`, `screen`,
+`color-dodge`, `overlay`, `soft-light`, `hard-light`, `difference`, `exclusion`, `hue`,
+`saturation`, `color` or `luminosity`.
 
-| Property       | Type          | Meaning                             |
-| -------------- | ------------- | ----------------------------------- |
-| `fills`        | list of fills | Drawn bottom to top.                |
-| `cornerRadius` | number        | Rounds all four corners, 0 or more. |
+### Shapes
+
+| Type        | Extra properties                                                       |
+| ----------- | ---------------------------------------------------------------------- |
+| `rectangle` | `cornerRadius`: rounds all four corners, 0 or more.                    |
+| `ellipse`   | None. The ellipse fills the layer's box.                               |
+| `polygon`   | `pointCount` (3 or more corners), `cornerRadius`.                      |
+| `star`      | `pointCount` (3 or more points), `innerRadius` (0 to 1, how deep the   |
+|             | notches go), `cornerRadius`.                                           |
+| `line`      | `startCap`, `endCap`: `"none"` or `"arrow"`. A line runs from its left |
+|             | edge to its right edge along the middle, so `width` is its length, its |
+|             | `height` is 0 and `rotation` turns it. It is drawn by its strokes.     |
 
 ### Frame (`"type": "frame"`)
 
@@ -80,12 +94,31 @@ Everything a rectangle has, plus:
 
 ### Fills
 
-| Property  | Type       | Meaning                                 |
-| --------- | ---------- | --------------------------------------- |
-| `type`    | text       | `"solid"` (gradients and images later). |
-| `color`   | text       | Hex color such as `"#0e9f9a"`.          |
-| `opacity` | number     | 0 to 1.                                 |
-| `visible` | true/false | Hidden fills are kept but not drawn.    |
+Every fill has `type`, `opacity` (0 to 1) and `visible` (hidden fills are kept but not
+drawn).
+
+| Type               | Extra properties                                                 |
+| ------------------ | ---------------------------------------------------------------- |
+| `solid`            | `color`: hex color such as `"#0e9f9a"`.                          |
+| `linear`, `radial` | `stops`: list of `{ "position": 0 to 1, "color", "opacity" }`.   |
+|                    | `from`, `to`: `{ "x", "y" }` from 0 to 1 across the layer's box. |
+|                    | A radial gradient is centered on `from` and reaches `to`.        |
+| `image`            | `assetId`: the image in `assets`. `scaleMode`: `fill` (cover,    |
+|                    | cropped), `fit` (whole image), `stretch` or `tile`.              |
+
+### Strokes
+
+`{ "color", "opacity", "visible", "weight", "align" }`. `weight` is the width in pixels,
+and `align` is `inside`, `center` or `outside` the layer's edge (lines are always centered).
+
+### Effects
+
+| Type                            | Properties                                                   |
+| ------------------------------- | ------------------------------------------------------------ |
+| `drop-shadow`, `inner-shadow`   | `color`, `opacity`, `x`, `y` (offset), `blur`, `spread`,     |
+|                                 | `visible`.                                                   |
+| `layer-blur`, `background-blur` | `radius`, `visible`. A background blur blurs what is behind  |
+|                                 | the layer, so it shows when the layer's fill is see-through. |
 
 ### Layout grids
 
@@ -109,7 +142,7 @@ Each asset has either `data` or `path`, never both.
 
 ```json
 {
-  "formatVersion": 2,
+  "formatVersion": 3,
   "type": "design",
   "id": "doc_V1StGXR8Z5jdHi6B",
   "name": "Poster",
@@ -128,7 +161,21 @@ Each asset has either `data` or `path`, never both.
       "visible": true,
       "locked": false,
       "opacity": 1,
+      "blendMode": "normal",
       "fills": [{ "type": "solid", "color": "#ffffff", "opacity": 1, "visible": true }],
+      "strokes": [],
+      "effects": [
+        {
+          "type": "drop-shadow",
+          "color": "#000000",
+          "opacity": 0.25,
+          "x": 0,
+          "y": 4,
+          "blur": 4,
+          "spread": 0,
+          "visible": true
+        }
+      ],
       "cornerRadius": 8,
       "clipContent": true,
       "childIds": ["node_badge"],
@@ -147,7 +194,24 @@ Each asset has either `data` or `path`, never both.
       "visible": true,
       "locked": false,
       "opacity": 1,
-      "fills": [{ "type": "solid", "color": "#0e9f9a", "opacity": 1, "visible": true }],
+      "blendMode": "normal",
+      "fills": [
+        {
+          "type": "linear",
+          "stops": [
+            { "position": 0, "color": "#0e9f9a", "opacity": 1 },
+            { "position": 1, "color": "#0b6f6c", "opacity": 1 }
+          ],
+          "from": { "x": 0, "y": 0.5 },
+          "to": { "x": 1, "y": 0.5 },
+          "opacity": 1,
+          "visible": true
+        }
+      ],
+      "strokes": [
+        { "color": "#ffffff", "opacity": 1, "visible": true, "weight": 1, "align": "inside" }
+      ],
+      "effects": [],
       "cornerRadius": 16
     }
   },
@@ -166,3 +230,6 @@ again. A file from a newer DXH Studio is not opened (DXH-FILE-004) so nothing in
 | 1       | First version.                                                               |
 | 2       | Frames and rectangles with position, size, rotation, fills and layout grids. |
 |         | Version 1 layers open as frames (if they were frames) or rectangles at 0, 0. |
+| 3       | Ellipse, polygon, star and line layers; gradient and image fills; strokes;   |
+|         | shadows and blurs; blend modes. Version 2 layers get `blendMode: "normal"`   |
+|         | and no strokes or effects.                                                   |

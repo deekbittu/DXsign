@@ -17,5 +17,13 @@ document and never changes it.
     Editor marks (selection, handles, guides, grids, frame names) are drawn on top each
     frame. `dispose()` releases the surface and the WebGL context.
 - `draw/` draws layers. Children of a frame share one clip instead of one clip per layer.
+  For each layer, in order: background blur, then (only when needed) one layer for
+  opacity, blend mode and layer blur, then drop shadows, fills (solid, gradient, image),
+  inner shadows and strokes. Inside and outside strokes are drawn twice as wide under a
+  clip. Shape outlines (`shapePath.ts`, LRU of 16,384) and decoded images
+  (`imageCache.ts`, LRU of 64) are cached; both are freed when they leave the cache and
+  when the renderer is disposed.
+- `scene/paintOutset.ts` works out how far strokes, shadows and blurs reach past a
+  layer's box, so the spatial index and dirty areas include them.
 - `overlays/` draws editor marks in screen pixels, so they stay sharp at any zoom.
-- `lruCache.ts` is a small cache with a size limit, used for parsed colors.
+- `lruCache.ts` is a small cache with a size limit, used for parsed colors, shape outlines and images.

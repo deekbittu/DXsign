@@ -15,8 +15,10 @@ The editing surface: the canvas, the tools and the view.
     move, drag a handle to resize (Shift keeps the ratio, Alt resizes from the center),
     drag just outside a corner to rotate (Shift snaps to 15°), drag on empty canvas to
     select with a box;
-  - frame and rectangle tools: drag to draw, click for 100 × 100; drawing inside a frame
-    puts the new layer in it;
+  - frame, rectangle, ellipse, polygon and star tools: drag to draw, click for 100 × 100;
+    drawing inside a frame puts the new layer in it;
+  - line and arrow tools: drag from start to end (Shift snaps to 45°), click for a
+    100-pixel line;
   - hand tool, Space, the middle button and the wheel pan; Ctrl/Cmd + wheel zooms.
     While dragging, a preview document is shown; one Command is run when the drag ends, so
     undo takes it back in one step.
@@ -25,4 +27,5 @@ The editing surface: the canvas, the tools and the view.
 - `shortcuts/` is the keyboard shortcut table, matched by key position so it works with
   any keyboard layout. The shortcuts dialog (milestone 1C) will list the same table.
 - `rulers/` draws the rulers with the selection's extent highlighted.
-- `actions/` holds zoom and selection actions shared by shortcuts and menus.
+- `actions/` holds zoom, selection and frame-preset actions shared by shortcuts, menus
+  and panels. `framePresets.ts` lists frame sizes, named by size only.
