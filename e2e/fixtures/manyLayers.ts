@@ -11,7 +11,16 @@ const LAYER_COLORS = ['#0e9f9a', '#e2725b', '#4f6bed', '#f2b84b'] as const;
 const PAGE_ID = 'page_many';
 export const MANY_LAYERS_COUNT = FRAME_COLUMNS * FRAME_ROWS * LAYERS_PER_SIDE * LAYERS_PER_SIDE;
 
-const base = { rotation: 0, visible: true, locked: false, opacity: 1, cornerRadius: 0 };
+const base = {
+  rotation: 0,
+  visible: true,
+  locked: false,
+  opacity: 1,
+  cornerRadius: 0,
+  blendMode: 'normal',
+  strokes: [],
+  effects: [],
+};
 const solid = (color: string) => [{ type: 'solid', color, opacity: 1, visible: true }];
 
 function frameLayers(frameId: string, nodes: Record<string, unknown>): string[] {
@@ -58,7 +67,7 @@ export function buildManyLayersDocument(): string {
     };
   }
   return JSON.stringify({
-    formatVersion: 2,
+    formatVersion: 3,
     type: 'design',
     id: 'doc_many',
     name: 'Many layers',

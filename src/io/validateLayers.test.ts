@@ -15,7 +15,7 @@ describe('layer validation', () => {
     const { document, loose } = sampleDesign();
     const broken = {
       ...document,
-      nodes: { ...document.nodes, [loose.id]: { ...loose, type: 'ellipse' } },
+      nodes: { ...document.nodes, [loose.id]: { ...loose, type: 'hexagon' } },
     };
     expect(validateDxhSchema(broken)).toMatchObject({
       kind: 'wrong-value',

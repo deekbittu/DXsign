@@ -18,6 +18,8 @@ import { expandRect, rectCorners, rectFromPoints, type Rect } from '../document/
 import { pageToScreen, visiblePageRect, type Camera } from '../editor/camera/camera';
 import { planContentUpdate, type ContentView } from './contentPlan';
 import { drawContent } from './draw/drawContent';
+import { ImageCache } from './draw/imageCache';
+import { ShapePaths } from './draw/shapePath';
 import { drawOverlays } from './overlays/drawOverlays';
 import type { OverlayState } from './overlays/overlayTypes';
 import { LABEL_FONT_SIZE } from './overlays/screenPainter';
@@ -59,6 +61,8 @@ export class CanvasRenderer {
   private readonly contentPaint: Paint;
   private readonly paint: Paint;
   private readonly font: Font;
+  private readonly paths: ShapePaths;
+  private readonly images: ImageCache;
 
   constructor(
     private readonly canvasKit: CanvasKit,
@@ -71,6 +75,8 @@ export class CanvasRenderer {
     this.contentPaint = new canvasKit.Paint();
     this.contentPaint.setAntiAlias(true);
     this.font = new canvasKit.Font(uiTypeface, LABEL_FONT_SIZE);
+    this.paths = new ShapePaths(canvasKit);
+    this.images = new ImageCache(canvasKit);
   }
 
   /** Matches the drawing buffer to the canvas size on screen, then redraws. */
@@ -101,6 +107,8 @@ export class CanvasRenderer {
     this.paint.delete();
     this.contentPaint.delete();
     this.font.delete();
+    this.paths.dispose();
+    this.images.dispose();
     currentScene.clear();
     if (!this.gpu) return;
     this.gpu.grContext.releaseResourcesAndAbandonContext();
@@ -197,7 +205,15 @@ export class CanvasRenderer {
     canvas.translate(camera.offsetX, camera.offsetY);
     canvas.scale(camera.zoom, camera.zoom);
     const drawArea = isPartial ? expandRect(area, DIRTY_MARGIN_PX / camera.zoom) : area;
-    drawContent(this.canvasKit, canvas, this.contentPaint, currentScene, drawArea);
+    const context = {
+      canvasKit: this.canvasKit,
+      canvas,
+      paint: this.contentPaint,
+      paths: this.paths,
+      images: this.images,
+      assets: input.document.assets,
+    };
+    drawContent(context, currentScene, drawArea);
     canvas.restore();
   }
 

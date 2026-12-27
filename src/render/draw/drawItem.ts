@@ -1,67 +1,109 @@
-// Draws one layer (frame or rectangle) with its fills, corner radius and opacity. The
-// canvas is already set up for page coordinates; the layer's own matrix is applied here.
-import type { Canvas, CanvasKit, Paint } from 'canvaskit-wasm';
-import type { Matrix } from '../../document/geometry/matrix';
-import type { Paint as FillPaint } from '../../document/nodes/nodeTypes';
-import { LruCache } from '../lruCache';
+// Draws one layer: drop shadows, fills, inner shadows, then strokes. When the layer is
+// see-through, uses a blend mode or is blurred, it is drawn into its own layer first so
+// overlapping fills and strokes don't show through each other. The canvas is already set
+// up for page coordinates; the layer's own matrix is applied here.
+import type { BlendMode as SkBlendMode, CanvasKit, Paint } from 'canvaskit-wasm';
+import type { BlendMode, BlurEffect, DxhNode } from '../../document/nodes/nodeTypes';
 import type { SceneItem } from '../scene/sceneIndex';
+import type { DrawContext } from './drawContext';
+import { drawFills } from './drawFills';
+import { clipOutline } from './drawOutline';
+import { drawShadows } from './drawShadows';
+import { drawStrokes } from './drawStrokes';
+import { toSkMatrix } from './paintColor';
 
-/** Index of the alpha value in a CanvasKit color (red, green, blue, alpha). */
-const ALPHA_CHANNEL = 3;
-/** Distinct colors kept parsed; a design rarely uses more. */
-const COLOR_CACHE_SIZE = 512;
-const parsedColors = new LruCache<string, Float32Array>(COLOR_CACHE_SIZE);
+export { setPaintColor, toSkMatrix } from './paintColor';
 
-/** Converts our [a, b, c, d, e, f] matrix to CanvasKit's 3 × 3 row-major form. */
-export function toSkMatrix(matrix: Matrix): number[] {
-  const [a, b, c, d, e, f] = matrix;
-  return [a, c, e, b, d, f, 0, 0, 1];
+const BLUR_TO_SIGMA = 0.5;
+
+function skBlendMode(canvasKit: CanvasKit, mode: BlendMode): SkBlendMode {
+  const modes = canvasKit.BlendMode;
+  const table: Record<BlendMode, SkBlendMode> = {
+    normal: modes.SrcOver,
+    darken: modes.Darken,
+    multiply: modes.Multiply,
+    'color-burn': modes.ColorBurn,
+    lighten: modes.Lighten,
+    screen: modes.Screen,
+    'color-dodge': modes.ColorDodge,
+    overlay: modes.Overlay,
+    'soft-light': modes.SoftLight,
+    'hard-light': modes.HardLight,
+    difference: modes.Difference,
+    exclusion: modes.Exclusion,
+    hue: modes.Hue,
+    saturation: modes.Saturation,
+    color: modes.Color,
+    luminosity: modes.Luminosity,
+  };
+  return table[mode];
 }
 
-export function setPaintColor(
-  canvasKit: CanvasKit,
-  paint: Paint,
-  hex: string,
-  alpha: number,
-): void {
-  let parsed = parsedColors.get(hex);
-  if (!parsed) {
-    parsed = canvasKit.parseColorString(hex);
-    parsedColors.set(hex, parsed);
+function blurOf(node: DxhNode, type: BlurEffect['type']): number {
+  let radius = 0;
+  for (const effect of node.effects) {
+    if (effect.type === type && effect.visible) radius = Math.max(radius, effect.radius);
   }
-  const color = Float32Array.from(parsed);
-  color[ALPHA_CHANNEL] = alpha;
-  paint.setColor(color);
+  return radius;
 }
 
-function drawFill(
-  canvasKit: CanvasKit,
-  canvas: Canvas,
-  paint: Paint,
-  item: SceneItem,
-  fill: FillPaint,
-  opacity: number,
-): void {
-  if (!fill.visible) return;
-  paint.setStyle(canvasKit.PaintStyle.Fill);
-  setPaintColor(canvasKit, paint, fill.color, fill.opacity * opacity);
-  const rect = canvasKit.XYWHRect(0, 0, item.node.width, item.node.height);
-  const radius = Math.min(item.node.cornerRadius, item.node.width / 2, item.node.height / 2);
-  if (radius > 0) canvas.drawRRect(canvasKit.RRectXY(rect, radius, radius), paint);
-  else canvas.drawRect(rect, paint);
+/** Blurs what is already drawn behind the layer, inside its outline. */
+function blurBackground(context: DrawContext, node: DxhNode): void {
+  const radius = blurOf(node, 'background-blur');
+  if (radius <= 0 || node.type === 'line') return;
+  const { canvasKit, canvas } = context;
+  const sigma = radius * BLUR_TO_SIGMA;
+  const filter = canvasKit.ImageFilter.MakeBlur(sigma, sigma, canvasKit.TileMode.Clamp, null);
+  canvas.save();
+  clipOutline(context, node, canvasKit.ClipOp.Intersect);
+  canvas.saveLayer(undefined, null, filter);
+  canvas.restore();
+  canvas.restore();
+  filter.delete();
+}
+
+function needsOwnLayer(node: DxhNode, opacity: number): boolean {
+  return opacity < 1 || node.blendMode !== 'normal' || blurOf(node, 'layer-blur') > 0;
+}
+
+/** Opens a layer with the node's opacity, blend mode and blur. Returns its paint. */
+function openLayer(context: DrawContext, node: DxhNode, opacity: number): Paint {
+  const { canvasKit, canvas } = context;
+  const layerPaint = new canvasKit.Paint();
+  layerPaint.setAlphaf(opacity);
+  layerPaint.setBlendMode(skBlendMode(canvasKit, node.blendMode));
+  const sigma = blurOf(node, 'layer-blur') * BLUR_TO_SIGMA;
+  if (sigma > 0) {
+    const filter = canvasKit.ImageFilter.MakeBlur(sigma, sigma, canvasKit.TileMode.Decal, null);
+    layerPaint.setImageFilter(filter);
+    filter.delete();
+  }
+  canvas.saveLayer(layerPaint);
+  return layerPaint;
+}
+
+function drawLayerContent(context: DrawContext, node: DxhNode, opacity: number): void {
+  drawShadows(context, node, 'drop-shadow', opacity);
+  drawFills(context, node, opacity);
+  drawShadows(context, node, 'inner-shadow', opacity);
+  drawStrokes(context, node, opacity);
 }
 
 /** `inheritedOpacity` is the product of the opacities of the frames around the layer. */
-export function drawItem(
-  canvasKit: CanvasKit,
-  canvas: Canvas,
-  paint: Paint,
-  item: SceneItem,
-  inheritedOpacity: number,
-): void {
+export function drawItem(context: DrawContext, item: SceneItem, inheritedOpacity: number): void {
+  const { canvas } = context;
+  const { node } = item;
   canvas.save();
   canvas.concat(toSkMatrix(item.matrix));
-  const opacity = inheritedOpacity * item.node.opacity;
-  for (const fill of item.node.fills) drawFill(canvasKit, canvas, paint, item, fill, opacity);
+  blurBackground(context, node);
+  const opacity = inheritedOpacity * node.opacity;
+  if (needsOwnLayer(node, opacity)) {
+    const layerPaint = openLayer(context, node, opacity);
+    drawLayerContent(context, node, 1);
+    canvas.restore();
+    layerPaint.delete();
+  } else {
+    drawLayerContent(context, node, 1);
+  }
   canvas.restore();
 }

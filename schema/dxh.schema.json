@@ -13,7 +13,7 @@
     },
     "formatVersion": {
       "description": "Version of the .dxh format. Older versions are upgraded when opened.",
-      "const": 2
+      "const": 3
     },
     "type": {
       "description": "\"design\" for design files, \"board\" for whiteboards.",
@@ -89,6 +89,18 @@
         },
         {
           "$ref": "#/$defs/rectangleNode"
+        },
+        {
+          "$ref": "#/$defs/ellipseNode"
+        },
+        {
+          "$ref": "#/$defs/polygonNode"
+        },
+        {
+          "$ref": "#/$defs/starNode"
+        },
+        {
+          "$ref": "#/$defs/lineNode"
         }
       ]
     },
@@ -140,24 +152,23 @@
       "maximum": 1
     },
     "paint": {
-      "description": "How a fill is painted. Phase 1 adds gradients and images.",
+      "description": "How a fill is painted: a solid color, a gradient or an image.",
       "type": "object",
-      "required": ["type", "color", "opacity", "visible"],
-      "additionalProperties": false,
-      "properties": {
-        "type": {
-          "const": "solid"
+      "required": ["type"],
+      "discriminator": {
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/solidPaint"
         },
-        "color": {
-          "$ref": "#/$defs/color"
+        {
+          "$ref": "#/$defs/gradientPaint"
         },
-        "opacity": {
-          "$ref": "#/$defs/unitInterval"
-        },
-        "visible": {
-          "type": "boolean"
+        {
+          "$ref": "#/$defs/imagePaint"
         }
-      }
+      ]
     },
     "layoutGrid": {
       "description": "A column, row or square grid shown on a frame to help line things up.",
@@ -233,7 +244,10 @@
         "visible",
         "locked",
         "opacity",
+        "blendMode",
         "fills",
+        "strokes",
+        "effects",
         "cornerRadius"
       ],
       "additionalProperties": false,
@@ -288,6 +302,41 @@
             "$ref": "#/$defs/paint"
           }
         },
+        "blendMode": {
+          "description": "How the layer mixes with what is behind it.",
+          "enum": [
+            "normal",
+            "darken",
+            "multiply",
+            "color-burn",
+            "lighten",
+            "screen",
+            "color-dodge",
+            "overlay",
+            "soft-light",
+            "hard-light",
+            "difference",
+            "exclusion",
+            "hue",
+            "saturation",
+            "color",
+            "luminosity"
+          ]
+        },
+        "strokes": {
+          "description": "Strokes from bottom to top.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stroke"
+          }
+        },
+        "effects": {
+          "description": "Shadows and blurs.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
         "cornerRadius": {
           "type": "number",
           "minimum": 0
@@ -309,7 +358,10 @@
         "visible",
         "locked",
         "opacity",
+        "blendMode",
         "fills",
+        "strokes",
+        "effects",
         "cornerRadius",
         "clipContent",
         "childIds",
@@ -367,6 +419,41 @@
             "$ref": "#/$defs/paint"
           }
         },
+        "blendMode": {
+          "description": "How the layer mixes with what is behind it.",
+          "enum": [
+            "normal",
+            "darken",
+            "multiply",
+            "color-burn",
+            "lighten",
+            "screen",
+            "color-dodge",
+            "overlay",
+            "soft-light",
+            "hard-light",
+            "difference",
+            "exclusion",
+            "hue",
+            "saturation",
+            "color",
+            "luminosity"
+          ]
+        },
+        "strokes": {
+          "description": "Strokes from bottom to top.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stroke"
+          }
+        },
+        "effects": {
+          "description": "Shadows and blurs.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
         "cornerRadius": {
           "type": "number",
           "minimum": 0
@@ -388,6 +475,662 @@
           "items": {
             "$ref": "#/$defs/layoutGrid"
           }
+        }
+      }
+    },
+    "solidPaint": {
+      "type": "object",
+      "required": ["type", "color", "opacity", "visible"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "solid"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "opacity": {
+          "$ref": "#/$defs/unitInterval"
+        },
+        "visible": {
+          "type": "boolean"
+        }
+      }
+    },
+    "unitPoint": {
+      "description": "A point in the layer's box: 0,0 is the top-left corner and 1,1 the bottom-right.",
+      "type": "object",
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      }
+    },
+    "gradientPaint": {
+      "description": "Linear: colors change from \"from\" to \"to\". Radial: \"from\" is the center, \"to\" a point on the edge.",
+      "type": "object",
+      "required": ["type", "stops", "from", "to", "opacity", "visible"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": ["linear", "radial"]
+        },
+        "stops": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["position", "color", "opacity"],
+            "additionalProperties": false,
+            "properties": {
+              "position": {
+                "$ref": "#/$defs/unitInterval"
+              },
+              "color": {
+                "$ref": "#/$defs/color"
+              },
+              "opacity": {
+                "$ref": "#/$defs/unitInterval"
+              }
+            }
+          }
+        },
+        "from": {
+          "$ref": "#/$defs/unitPoint"
+        },
+        "to": {
+          "$ref": "#/$defs/unitPoint"
+        },
+        "opacity": {
+          "$ref": "#/$defs/unitInterval"
+        },
+        "visible": {
+          "type": "boolean"
+        }
+      }
+    },
+    "imagePaint": {
+      "type": "object",
+      "required": ["type", "assetId", "scaleMode", "opacity", "visible"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "image"
+        },
+        "assetId": {
+          "type": "string",
+          "pattern": "^asset_[A-Za-z0-9_-]+$"
+        },
+        "scaleMode": {
+          "enum": ["fill", "fit", "stretch", "tile"]
+        },
+        "opacity": {
+          "$ref": "#/$defs/unitInterval"
+        },
+        "visible": {
+          "type": "boolean"
+        }
+      }
+    },
+    "stroke": {
+      "type": "object",
+      "required": ["color", "opacity", "visible", "weight", "align"],
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "opacity": {
+          "$ref": "#/$defs/unitInterval"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "align": {
+          "enum": ["inside", "center", "outside"]
+        }
+      }
+    },
+    "shadowEffect": {
+      "type": "object",
+      "required": ["type", "color", "opacity", "x", "y", "blur", "spread", "visible"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": ["drop-shadow", "inner-shadow"]
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "opacity": {
+          "$ref": "#/$defs/unitInterval"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "blur": {
+          "type": "number",
+          "minimum": 0
+        },
+        "spread": {
+          "type": "number"
+        },
+        "visible": {
+          "type": "boolean"
+        }
+      }
+    },
+    "blurEffect": {
+      "type": "object",
+      "required": ["type", "radius", "visible"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": ["layer-blur", "background-blur"]
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "visible": {
+          "type": "boolean"
+        }
+      }
+    },
+    "effect": {
+      "description": "A shadow or blur.",
+      "type": "object",
+      "required": ["type"],
+      "oneOf": [
+        {
+          "$ref": "#/$defs/shadowEffect"
+        },
+        {
+          "$ref": "#/$defs/blurEffect"
+        }
+      ]
+    },
+    "ellipseNode": {
+      "description": "An ellipse that fills the layer's box.",
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name",
+        "parentId",
+        "x",
+        "y",
+        "width",
+        "height",
+        "rotation",
+        "visible",
+        "locked",
+        "opacity",
+        "blendMode",
+        "fills",
+        "strokes",
+        "effects"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "ellipse"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^node_[A-Za-z0-9_-]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "parentId": {
+          "description": "ID of the page or frame that contains this layer.",
+          "type": "string"
+        },
+        "x": {
+          "description": "Left edge, in the parent's coordinates, before rotation.",
+          "type": "number"
+        },
+        "y": {
+          "description": "Top edge, in the parent's coordinates, before rotation.",
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rotation": {
+          "description": "Degrees, clockwise, around the layer's center.",
+          "type": "number"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "opacity": {
+          "$ref": "#/$defs/unitInterval"
+        },
+        "fills": {
+          "description": "Fills from bottom to top.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/paint"
+          }
+        },
+        "blendMode": {
+          "description": "How the layer mixes with what is behind it.",
+          "enum": [
+            "normal",
+            "darken",
+            "multiply",
+            "color-burn",
+            "lighten",
+            "screen",
+            "color-dodge",
+            "overlay",
+            "soft-light",
+            "hard-light",
+            "difference",
+            "exclusion",
+            "hue",
+            "saturation",
+            "color",
+            "luminosity"
+          ]
+        },
+        "strokes": {
+          "description": "Strokes from bottom to top.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stroke"
+          }
+        },
+        "effects": {
+          "description": "Shadows and blurs.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        }
+      }
+    },
+    "polygonNode": {
+      "description": "A regular polygon that fits the box, first point at the top.",
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name",
+        "parentId",
+        "x",
+        "y",
+        "width",
+        "height",
+        "rotation",
+        "visible",
+        "locked",
+        "opacity",
+        "blendMode",
+        "fills",
+        "strokes",
+        "effects",
+        "pointCount",
+        "cornerRadius"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "polygon"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^node_[A-Za-z0-9_-]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "parentId": {
+          "description": "ID of the page or frame that contains this layer.",
+          "type": "string"
+        },
+        "x": {
+          "description": "Left edge, in the parent's coordinates, before rotation.",
+          "type": "number"
+        },
+        "y": {
+          "description": "Top edge, in the parent's coordinates, before rotation.",
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rotation": {
+          "description": "Degrees, clockwise, around the layer's center.",
+          "type": "number"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "opacity": {
+          "$ref": "#/$defs/unitInterval"
+        },
+        "fills": {
+          "description": "Fills from bottom to top.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/paint"
+          }
+        },
+        "blendMode": {
+          "description": "How the layer mixes with what is behind it.",
+          "enum": [
+            "normal",
+            "darken",
+            "multiply",
+            "color-burn",
+            "lighten",
+            "screen",
+            "color-dodge",
+            "overlay",
+            "soft-light",
+            "hard-light",
+            "difference",
+            "exclusion",
+            "hue",
+            "saturation",
+            "color",
+            "luminosity"
+          ]
+        },
+        "strokes": {
+          "description": "Strokes from bottom to top.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stroke"
+          }
+        },
+        "effects": {
+          "description": "Shadows and blurs.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "pointCount": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "starNode": {
+      "description": "A star that fits the box. innerRadius is the inner points' distance as a share of the outer one.",
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name",
+        "parentId",
+        "x",
+        "y",
+        "width",
+        "height",
+        "rotation",
+        "visible",
+        "locked",
+        "opacity",
+        "blendMode",
+        "fills",
+        "strokes",
+        "effects",
+        "pointCount",
+        "innerRadius",
+        "cornerRadius"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "star"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^node_[A-Za-z0-9_-]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "parentId": {
+          "description": "ID of the page or frame that contains this layer.",
+          "type": "string"
+        },
+        "x": {
+          "description": "Left edge, in the parent's coordinates, before rotation.",
+          "type": "number"
+        },
+        "y": {
+          "description": "Top edge, in the parent's coordinates, before rotation.",
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rotation": {
+          "description": "Degrees, clockwise, around the layer's center.",
+          "type": "number"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "opacity": {
+          "$ref": "#/$defs/unitInterval"
+        },
+        "fills": {
+          "description": "Fills from bottom to top.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/paint"
+          }
+        },
+        "blendMode": {
+          "description": "How the layer mixes with what is behind it.",
+          "enum": [
+            "normal",
+            "darken",
+            "multiply",
+            "color-burn",
+            "lighten",
+            "screen",
+            "color-dodge",
+            "overlay",
+            "soft-light",
+            "hard-light",
+            "difference",
+            "exclusion",
+            "hue",
+            "saturation",
+            "color",
+            "luminosity"
+          ]
+        },
+        "strokes": {
+          "description": "Strokes from bottom to top.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stroke"
+          }
+        },
+        "effects": {
+          "description": "Shadows and blurs.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "pointCount": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "innerRadius": {
+          "$ref": "#/$defs/unitInterval"
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "lineNode": {
+      "description": "A straight line across the middle of its box, from left to right. Height is 0.",
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name",
+        "parentId",
+        "x",
+        "y",
+        "width",
+        "height",
+        "rotation",
+        "visible",
+        "locked",
+        "opacity",
+        "blendMode",
+        "fills",
+        "strokes",
+        "effects",
+        "startCap",
+        "endCap"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "line"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^node_[A-Za-z0-9_-]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "parentId": {
+          "description": "ID of the page or frame that contains this layer.",
+          "type": "string"
+        },
+        "x": {
+          "description": "Left edge, in the parent's coordinates, before rotation.",
+          "type": "number"
+        },
+        "y": {
+          "description": "Top edge, in the parent's coordinates, before rotation.",
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rotation": {
+          "description": "Degrees, clockwise, around the layer's center.",
+          "type": "number"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "opacity": {
+          "$ref": "#/$defs/unitInterval"
+        },
+        "fills": {
+          "description": "Fills from bottom to top.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/paint"
+          }
+        },
+        "blendMode": {
+          "description": "How the layer mixes with what is behind it.",
+          "enum": [
+            "normal",
+            "darken",
+            "multiply",
+            "color-burn",
+            "lighten",
+            "screen",
+            "color-dodge",
+            "overlay",
+            "soft-light",
+            "hard-light",
+            "difference",
+            "exclusion",
+            "hue",
+            "saturation",
+            "color",
+            "luminosity"
+          ]
+        },
+        "strokes": {
+          "description": "Strokes from bottom to top.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stroke"
+          }
+        },
+        "effects": {
+          "description": "Shadows and blurs.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "startCap": {
+          "enum": ["none", "arrow"]
+        },
+        "endCap": {
+          "enum": ["none", "arrow"]
         }
       }
     }

@@ -3,7 +3,7 @@
 import type { Canvas } from 'canvaskit-wasm';
 import type { Rect } from '../../document/geometry/rect';
 import type { LayoutGrid } from '../../document/nodes/nodeTypes';
-import { setPaintColor, toSkMatrix } from '../draw/drawItem';
+import { setPaintColor, toSkMatrix } from '../draw/paintColor';
 import type { OverlayColors } from '../canvasColors';
 import type { SceneItem } from '../scene/sceneIndex';
 import { drawScreenLine, strokeStyle, toScreen, type ScreenPainter } from './screenPainter';

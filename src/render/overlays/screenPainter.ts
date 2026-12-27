@@ -3,7 +3,7 @@
 import type { Canvas, CanvasKit, Font, Paint } from 'canvaskit-wasm';
 import type { Point } from '../../document/geometry/matrix';
 import { pageToScreen, type Camera } from '../../editor/camera/camera';
-import { setPaintColor } from '../draw/drawItem';
+import { setPaintColor } from '../draw/paintColor';
 
 export const LABEL_FONT_SIZE = 11;
 

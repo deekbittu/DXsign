@@ -1,18 +1,11 @@
 // Layer types and the values they share. Positions are in the parent's coordinates (the
 // page, or the frame the layer sits in); rotation is in degrees, clockwise, around the
 // layer's center. Colors are "#rrggbb" with a separate opacity, so files stay readable.
+import type { Effect, Paint, Stroke } from './paintTypes';
+
+export type * from './paintTypes';
 
 export type NodeId = string;
-
-export interface SolidPaint {
-  readonly type: 'solid';
-  readonly color: string;
-  /** 0 to 1. */
-  readonly opacity: number;
-  readonly visible: boolean;
-}
-
-export type Paint = SolidPaint;
 
 export interface ColumnsOrRowsGrid {
   readonly type: 'columns' | 'rows';
@@ -34,6 +27,27 @@ export interface SquareGrid {
 
 export type LayoutGrid = ColumnsOrRowsGrid | SquareGrid;
 
+export const BLEND_MODES = [
+  'normal',
+  'darken',
+  'multiply',
+  'color-burn',
+  'lighten',
+  'screen',
+  'color-dodge',
+  'overlay',
+  'soft-light',
+  'hard-light',
+  'difference',
+  'exclusion',
+  'hue',
+  'saturation',
+  'color',
+  'luminosity',
+] as const;
+
+export type BlendMode = (typeof BLEND_MODES)[number];
+
 /** Fields every layer has. */
 export interface NodeBase {
   readonly id: NodeId;
@@ -49,17 +63,50 @@ export interface NodeBase {
   readonly locked: boolean;
   /** 0 to 1. */
   readonly opacity: number;
+  readonly blendMode: BlendMode;
+  /** Fills from bottom to top. */
+  readonly fills: readonly Paint[];
+  readonly strokes: readonly Stroke[];
+  readonly effects: readonly Effect[];
 }
 
 export interface RectangleNode extends NodeBase {
   readonly type: 'rectangle';
-  readonly fills: readonly Paint[];
   readonly cornerRadius: number;
+}
+
+export interface EllipseNode extends NodeBase {
+  readonly type: 'ellipse';
+}
+
+/** A regular polygon that fits the layer's box, first point at the top. */
+export interface PolygonNode extends NodeBase {
+  readonly type: 'polygon';
+  /** 3 or more. */
+  readonly pointCount: number;
+  readonly cornerRadius: number;
+}
+
+export interface StarNode extends NodeBase {
+  readonly type: 'star';
+  /** 3 or more. */
+  readonly pointCount: number;
+  /** Inner points' distance from the center, as a share of the outer one (0 to 1). */
+  readonly innerRadius: number;
+  readonly cornerRadius: number;
+}
+
+export type LineCap = 'none' | 'arrow';
+
+/** A straight line from the left middle of its box to the right middle; height is 0. */
+export interface LineNode extends NodeBase {
+  readonly type: 'line';
+  readonly startCap: LineCap;
+  readonly endCap: LineCap;
 }
 
 export interface FrameNode extends NodeBase {
   readonly type: 'frame';
-  readonly fills: readonly Paint[];
   readonly cornerRadius: number;
   /** Hide the parts of child layers that fall outside the frame. */
   readonly clipContent: boolean;
@@ -68,12 +115,29 @@ export interface FrameNode extends NodeBase {
   readonly layoutGrids: readonly LayoutGrid[];
 }
 
-export type DxhNode = RectangleNode | FrameNode;
+export type ShapeNode = RectangleNode | EllipseNode | PolygonNode | StarNode | LineNode;
+export type DxhNode = ShapeNode | FrameNode;
 export type NodeType = DxhNode['type'];
+
+export const NODE_TYPES: readonly NodeType[] = [
+  'frame',
+  'rectangle',
+  'ellipse',
+  'polygon',
+  'star',
+  'line',
+];
 
 /** Layers that can contain other layers. */
 export type ContainerNode = FrameNode;
 
 export function isContainer(node: DxhNode): node is ContainerNode {
   return node.type === 'frame';
+}
+
+/** Layer types with a corner radius. */
+export function hasCornerRadius(
+  node: DxhNode,
+): node is RectangleNode | FrameNode | PolygonNode | StarNode {
+  return 'cornerRadius' in node;
 }

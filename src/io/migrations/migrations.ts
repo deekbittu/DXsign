@@ -2,12 +2,14 @@
 // Each format version change adds one migration from version N to N + 1.
 import { CURRENT_FORMAT_VERSION } from '../../document/documentModel';
 import { migrateV1ToV2 } from './migrateV1ToV2';
+import { migrateV2ToV3 } from './migrateV2ToV3';
 
 export type Migration = (document: Record<string, unknown>) => Record<string, unknown>;
 
 /** Key: the version a migration upgrades from. */
 export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: (document) => migrateV1ToV2(document),
+  2: (document) => migrateV2ToV3(document),
 };
 
 export type MigrationResult =

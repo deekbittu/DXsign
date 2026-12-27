@@ -146,6 +146,11 @@ export const messages = {
     defaultNames: {
       frame: 'Frame',
       rectangle: 'Rectangle',
+      ellipse: 'Ellipse',
+      polygon: 'Polygon',
+      star: 'Star',
+      line: 'Line',
+      arrow: 'Arrow',
     },
   },
   tools: {

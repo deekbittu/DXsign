@@ -15,7 +15,16 @@ const BYTES_PER_LAYER = 480;
 const PAGE_ID = 'page_perf';
 const BASE64_BLOCK = 4;
 
-const common = { rotation: 0, visible: true, locked: false, opacity: 1, cornerRadius: 4 };
+const common = {
+  rotation: 0,
+  visible: true,
+  locked: false,
+  opacity: 1,
+  cornerRadius: 4,
+  blendMode: 'normal',
+  strokes: [],
+  effects: [],
+};
 const fill = (color: string) => [{ type: 'solid', color, opacity: 1, visible: true }];
 
 interface LayerSet {
@@ -68,7 +77,7 @@ export function buildLargeDocument(targetBytes: number): string {
   for (let frame = 0; frame < FRAME_COUNT; frame += 1) addFrame(set, frame, layersPerFrame);
   const imageLength = Math.floor((targetBytes * IMAGE_SHARE) / BASE64_BLOCK) * BASE64_BLOCK;
   const document = {
-    formatVersion: 2,
+    formatVersion: 3,
     type: 'design',
     id: 'doc_perf',
     name: 'Large design',

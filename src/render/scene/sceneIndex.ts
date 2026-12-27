@@ -5,14 +5,18 @@ import RBush from 'rbush';
 import type { DxhDocument } from '../../document/documentModel';
 import { multiply, IDENTITY_MATRIX, type Matrix } from '../../document/geometry/matrix';
 import { boundsWithMatrix, localMatrix } from '../../document/geometry/nodeTransform';
-import type { Rect } from '../../document/geometry/rect';
+import { expandRect, type Rect } from '../../document/geometry/rect';
+import { paintOutset } from './paintOutset';
 import { childIdsOf } from '../../document/nodes/nodeTree';
 import { isContainer, type DxhNode, type NodeId } from '../../document/nodes/nodeTypes';
 
 export interface SceneItem {
   readonly node: DxhNode;
   readonly matrix: Matrix;
+  /** The layer's box on the page. */
   readonly bounds: Rect;
+  /** Everything the layer draws, including strokes, shadows and blurs. */
+  readonly paintBounds: Rect;
   /** Position in drawing order: higher draws later (on top). */
   readonly order: number;
   /** Clipping frames this layer sits in, outermost first. */
@@ -28,7 +32,7 @@ interface IndexEntry {
 }
 
 function toEntry(item: SceneItem): IndexEntry {
-  const { x, y, width, height } = item.bounds;
+  const { x, y, width, height } = item.paintBounds;
   return { minX: x, minY: y, maxX: x + width, maxY: y + height, id: item.node.id };
 }
 
@@ -46,7 +50,16 @@ export function buildSceneItems(document: DxhDocument, pageId: string): Map<Node
       if (!node?.visible) continue;
       const matrix = multiply(parent.matrix, localMatrix(node));
       const bounds = boundsWithMatrix(matrix, node);
-      items.set(id, { node, matrix, bounds, order: items.size, clipIds: parent.clipIds });
+      const outset = paintOutset(node);
+      const paintBounds = outset > 0 ? expandRect(bounds, outset) : bounds;
+      items.set(id, {
+        node,
+        matrix,
+        bounds,
+        paintBounds,
+        order: items.size,
+        clipIds: parent.clipIds,
+      });
       if (isContainer(node)) {
         const clipIds = node.clipContent ? [...parent.clipIds, id] : parent.clipIds;
         visit(node.childIds, { matrix, clipIds });
@@ -146,7 +159,7 @@ export class SceneIndex {
     for (const [id, before] of this.items) {
       const after = next.get(id);
       if (after && !itemChanged(before, after)) continue;
-      dirty.push(before.bounds);
+      dirty.push(before.paintBounds);
       const entry = this.entries.get(id);
       if (entry) this.tree.remove(entry);
       this.entries.delete(id);
@@ -154,7 +167,7 @@ export class SceneIndex {
     for (const [id, after] of next) {
       const before = this.items.get(id);
       if (before && !itemChanged(before, after)) continue;
-      dirty.push(after.bounds);
+      dirty.push(after.paintBounds);
       const entry = toEntry(after);
       this.entries.set(id, entry);
       this.tree.insert(entry);

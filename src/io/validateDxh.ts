@@ -2,6 +2,7 @@
 // and returns the first problem with its field path.
 import Ajv2020, { type ErrorObject } from 'ajv/dist/2020';
 import dxhSchema from '../../schema/dxh.schema.json';
+import { NODE_TYPES } from '../document/nodes/nodeTypes';
 import type { JsonPath } from './locateJsonPath';
 import { pointerToPath } from './locateJsonPath';
 
@@ -23,7 +24,7 @@ export interface SchemaProblem {
   readonly detail: string;
 }
 
-const LAYER_TYPES = ['frame', 'rectangle'] as const;
+const LAYER_TYPES = NODE_TYPES;
 
 // strictRequired is off because the asset "oneOf" lists required fields defined one level up.
 const ajv = new Ajv2020({

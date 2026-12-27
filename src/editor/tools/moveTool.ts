@@ -13,6 +13,13 @@ import { startRotateSession } from './rotateSession';
 import type { PointerInfo, Tool, ToolSession } from './toolTypes';
 
 const ROTATE_CURSOR = 'alias';
+/** How far from a thin shape, in screen pixels, a click still picks it. */
+const HIT_TOLERANCE_PX = 4;
+
+function layerAt(info: PointerInfo) {
+  const tolerance = HIT_TOLERANCE_PX / useEditorStore.getState().camera.zoom;
+  return hitTestPoint(currentDocument(), syncedScene(), info.page, info.commandKey, tolerance);
+}
 
 function frameHitAt(info: PointerInfo) {
   const { selectedIds, camera } = useEditorStore.getState();
@@ -24,7 +31,7 @@ function frameHitAt(info: PointerInfo) {
 
 function selectFromClick(info: PointerInfo): readonly string[] | null {
   const editor = useEditorStore.getState();
-  const node = hitTestPoint(currentDocument(), syncedScene(), info.page, info.commandKey);
+  const node = layerAt(info);
   if (!node) return null;
   const isSelected = editor.selectedIds.includes(node.id);
   if (info.shiftKey) {
@@ -47,7 +54,7 @@ export const moveTool: Tool = {
         ? ROTATE_CURSOR
         : resizeCursor(frameHit.hit.handle, frameHit.frame.rotation);
     }
-    const node = hitTestPoint(currentDocument(), syncedScene(), info.page, info.commandKey);
+    const node = layerAt(info);
     useEditorStore.getState().setHovered(node?.id ?? null);
     return 'default';
   },

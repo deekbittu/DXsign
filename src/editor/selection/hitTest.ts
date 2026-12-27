@@ -6,6 +6,7 @@ import { applyToPoint, invert, type Point } from '../../document/geometry/matrix
 import type { Rect } from '../../document/geometry/rect';
 import { rectContainsPoint, rectsIntersect } from '../../document/geometry/rect';
 import type { DxhNode, NodeId } from '../../document/nodes/nodeTypes';
+import { shapeContainsPoint } from '../../document/geometry/shapeHitTest';
 import type { SceneIndex, SceneItem } from '../../render/scene/sceneIndex';
 
 function containsPoint(item: SceneItem, point: Point): boolean {
@@ -43,17 +44,27 @@ export function selectableAncestor(document: DxhDocument, node: DxhNode): DxhNod
   return current;
 }
 
+function shapeHit(item: SceneItem, point: Point, tolerance: number): boolean {
+  return shapeContainsPoint(item.node, applyToPoint(invert(item.matrix), point), tolerance);
+}
+
+/** `tolerance` is extra reach in page units, so thin lines stay easy to click. */
 export function hitTestPoint(
   document: DxhDocument,
   scene: SceneIndex,
   point: Point,
   pickDeepest: boolean,
+  tolerance = 0,
 ): DxhNode | null {
-  const candidates = scene.query({ x: point.x, y: point.y, width: 0, height: 0 }).reverse();
-  for (const item of candidates) {
-    if (item.node.locked || !containsPoint(item, point) || isClippedAway(scene, item, point)) {
-      continue;
-    }
+  const area = {
+    x: point.x - tolerance,
+    y: point.y - tolerance,
+    width: tolerance * 2,
+    height: tolerance * 2,
+  };
+  for (const item of scene.query(area).reverse()) {
+    if (item.node.locked || !shapeHit(item, point, tolerance)) continue;
+    if (isClippedAway(scene, item, point)) continue;
     return pickDeepest ? item.node : selectableAncestor(document, item.node);
   }
   return null;
