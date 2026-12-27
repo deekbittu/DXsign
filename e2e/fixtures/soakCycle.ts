@@ -1,11 +1,19 @@
 // One round of everyday use for the soak test: rename, save, autosave, switch theme, open
 // every settings tab, close the design and reopen it from recent files.
+//
+// Elements are found by attribute and text, not with getByRole and a name: to work out an
+// accessible name, Playwright reads `ariaLabelledByElements`, and Chrome then caches the
+// referenced elements in a way that keeps closed dialogs and menus alive. Over hundreds of
+// rounds that looked like a leak in DXH Studio on some GitHub runs.
 import { expect, type Page } from '@playwright/test';
 
 const SETTINGS_TABS = ['Appearance', 'Storage', 'Error log'] as const;
 
+const button = (page: Page, text: string) =>
+  page.locator(`button[aria-label="${text}"], button:has-text("${text}")`).first();
+
 async function renameAndSave(page: Page, round: number): Promise<void> {
-  const nameField = page.getByRole('textbox', { name: 'Document name' });
+  const nameField = page.locator('input[aria-label="Document name"]');
   await nameField.fill(`Soak design ${String(round)}`);
   await nameField.press('Enter');
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
@@ -14,26 +22,24 @@ async function renameAndSave(page: Page, round: number): Promise<void> {
 }
 
 async function visitSettings(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Open settings' }).click();
-  const dialog = page.getByRole('dialog');
-  for (const tab of SETTINGS_TABS) await dialog.getByRole('tab', { name: tab }).click();
+  await button(page, 'Open settings').click();
+  const dialog = page.locator('[role="dialog"]');
+  for (const tab of SETTINGS_TABS) await dialog.locator(`[role="tab"]:has-text("${tab}")`).click();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 }
 
 async function toggleTheme(page: Page): Promise<void> {
-  const toLight = page.getByRole('button', { name: 'Switch to light theme' });
-  const target = (await toLight.isVisible())
-    ? toLight
-    : page.getByRole('button', { name: 'Switch to dark theme' });
+  const toLight = button(page, 'Switch to light theme');
+  const target = (await toLight.isVisible()) ? toLight : button(page, 'Switch to dark theme');
   await target.click();
 }
 
 async function closeAndReopen(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'File' }).click();
-  await page.getByRole('menuitem', { name: 'Close design' }).click();
-  await page.getByRole('button', { name: 'Soak.dxh', exact: true }).click();
-  await expect(page.getByRole('textbox', { name: 'Document name' })).toBeVisible();
+  await button(page, 'File').click();
+  await page.locator('[role="menuitem"]:has-text("Close design")').click();
+  await page.locator('button:has-text("Soak.dxh")').first().click();
+  await expect(page.locator('input[aria-label="Document name"]')).toBeVisible();
 }
 
 export async function runSoakCycle(page: Page, round: number): Promise<void> {

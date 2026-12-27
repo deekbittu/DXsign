@@ -7,7 +7,8 @@
 - The 20-minute soak test passed on some GitHub runs and failed on others. The cause was
   the test's own measuring tool (Chrome DevTools kept every removed element it had
   counted, and Playwright made Chrome keep closed dialogs), not DXH Studio. Each count now
-  uses a fresh DevTools session, and the soak avoids the Chrome cache Playwright triggers.
+  uses a fresh DevTools session, and the soak finds buttons without the lookup that
+  triggers that Chrome cache.
 
 ### Phase 1, milestone 1A: canvas and selection
 
