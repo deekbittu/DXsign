@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- Dialogs and menus closed while still fading in or out are now freed from memory. React
+  Aria kept them until their animation ended, which Chrome did not always report.
+
 ### Soak test fix
 
 - The 20-minute soak test passed on some GitHub runs and failed on others. The cause was

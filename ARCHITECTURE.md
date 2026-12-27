@@ -95,7 +95,10 @@ locator also picks a single element, because a strict-mode retry on two overlapp
 dialogs makes Playwright build selectors that read the same property. Because other
 Playwright paths can still fill that cache, the final check counts detached elements from
 a heap snapshot and treats paths through the cache as weak (`e2e/fixtures/heapSnapshot.ts`);
-a planted leak still fails it.
+a planted leak still fails it. One real retention was found this way: React Aria keeps
+elements that were mid-transition in a module map, and Chrome does not always end the
+transition of an overlay removed mid-fade. `ui/overlays/transitionCleanup.ts` sends
+`transitioncancel` to such elements so closed dialogs are freed.
 
 Headless test browsers draw without a GPU, so the canvas speed test only fails below 10 fps
 there and reports the measured frame rate. Run `npm run test:speed` with

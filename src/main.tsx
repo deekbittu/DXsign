@@ -5,6 +5,7 @@ import { App } from './App';
 import { installGlobalErrorHandlers } from './ui/feedback/installGlobalErrorHandlers';
 import { startOfflineSupport } from './ui/feedback/offlineSupport';
 import { getProblemReporter, showProblemToast } from './ui/feedback/problems';
+import { installTransitionCleanup } from './ui/overlays/transitionCleanup';
 import { syncColorSchemePreference } from './ui/theme/themePreference';
 import './ui/theme/pageReset.css';
 
@@ -14,6 +15,7 @@ function mountApp() {
   installGlobalErrorHandlers(window, getProblemReporter(), showProblemToast);
   void syncColorSchemePreference();
   startOfflineSupport();
+  installTransitionCleanup(document);
   const rootElement = document.getElementById(ROOT_ELEMENT_ID);
   if (!rootElement) {
     throw new Error(`Missing #${ROOT_ELEMENT_ID} element in index.html`);

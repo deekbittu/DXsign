@@ -16,3 +16,4 @@ Everything the user sees around the canvas.
 - `empty/` holds the standard empty state (illustration, one sentence, next step) and its
   line illustrations.
 - `feedback/` explains problems; see its README.
+- `overlays/` holds overlay helpers, such as freeing dialogs that closed mid-animation.
