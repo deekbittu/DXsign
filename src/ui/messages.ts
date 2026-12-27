@@ -108,6 +108,7 @@ export const messages = {
       hideShow: 'Hide or show selection',
       lock: 'Lock selection',
       flatten: 'Flatten selection',
+      editPoints: 'Edit points of a path',
       nudge: 'Move 1 pixel (any arrow key)',
       nudgeLarge: 'Move 10 pixels (any arrow key)',
       zoomIn: 'Zoom in',
@@ -256,6 +257,7 @@ export const messages = {
     removeMask: 'Remove mask',
     drawPath: 'Draw path',
     editPoints: 'Edit points',
+    deletePoint: 'Delete point',
   },
   layers: {
     defaultNames: {

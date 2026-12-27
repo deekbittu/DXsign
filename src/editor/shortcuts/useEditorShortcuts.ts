@@ -1,10 +1,12 @@
 // Listens for editor shortcuts while the editor is open. Keys typed into text fields,
 // menus and dialogs are left alone. Holding the space bar pans like the hand tool. Enter,
-// Escape or another tool finishes a path the pen is drawing.
+// Escape or another tool finishes a path the pen is drawing; they also end point editing.
 import { useEffect } from 'react';
 import { useEditorStore } from '../editorStore';
 import { finishPen } from '../tools/penTool';
+import { deleteSelectedPoint } from '../tools/pointEditTool';
 import { usePenStore } from '../vector/penState';
+import { usePointEditStore } from '../vector/pointEditState';
 import { findShortcut } from './editorShortcuts';
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -26,8 +28,22 @@ function handlePenKey(event: KeyboardEvent): boolean {
   return true;
 }
 
+/** Keys while a vector is open for point editing: Delete removes a point, Enter or Escape ends. */
+function handlePointEditKey(event: KeyboardEvent): boolean {
+  if (!usePointEditStore.getState().layerId) return false;
+  if (event.key === 'Enter' || event.key === 'Escape') {
+    usePointEditStore.getState().stop();
+  } else if (event.key === 'Delete' || event.key === 'Backspace') {
+    deleteSelectedPoint();
+  } else {
+    return false;
+  }
+  event.preventDefault();
+  return true;
+}
+
 function onKeyDown(event: KeyboardEvent): void {
-  if (isTypingTarget(event.target) || handlePenKey(event)) return;
+  if (isTypingTarget(event.target) || handlePenKey(event) || handlePointEditKey(event)) return;
   if (event.code === 'Space') {
     event.preventDefault();
     if (!event.repeat) useEditorStore.getState().setSpacePanning(true);
@@ -54,6 +70,9 @@ export function useEditorShortcuts(): void {
     window.addEventListener('blur', onBlur);
     const stopWatchingTool = useEditorStore.subscribe((state, previous) => {
       if (previous.tool === 'pen' && state.tool !== 'pen') finishPen();
+      const { layerId, stop } = usePointEditStore.getState();
+      const stillEditing = state.tool === 'move' && state.selectedIds.length === 1;
+      if (layerId && (!stillEditing || state.selectedIds[0] !== layerId)) stop();
     });
     return () => {
       stopWatchingTool();

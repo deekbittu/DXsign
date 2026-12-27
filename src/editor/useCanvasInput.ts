@@ -5,6 +5,7 @@ import { useEffect, type RefObject } from 'react';
 import { panBy, screenToPage, zoomAt } from './camera/camera';
 import { useEditorStore } from './editorStore';
 import { handTool } from './tools/handTool';
+import { startPointEditing } from './tools/pointEditTool';
 import { TOOLS } from './tools/toolRegistry';
 import type { PointerInfo, ToolSession } from './tools/toolTypes';
 
@@ -97,6 +98,13 @@ function pointerListeners(canvas: HTMLCanvasElement, holder: SessionHolder): Lis
     { target: canvas, type: 'pointerdown', handler: onDown },
     { target: canvas, type: 'pointermove', handler: onMove },
     { target: canvas, type: 'pointerup', handler: onUp },
+    {
+      target: canvas,
+      type: 'dblclick',
+      handler: () => {
+        if (useEditorStore.getState().tool === 'move') startPointEditing();
+      },
+    },
     {
       target: canvas,
       type: 'pointercancel',

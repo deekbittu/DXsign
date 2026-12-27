@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Phase 1, milestone 1D: vectors
+
+- Pen tool (P): click to place corner points, drag to pull out curve handles. Click the
+  first point to close the path; Enter, Escape or another tool finishes it open.
+- Pencil tool (Shift+P): draw freehand. The stroke is simplified and smoothed into a few
+  curved points.
+- Point editing: double-click a path (or select it and press Enter) to show its points.
+  Drag a point to move it, select a point to show its handles and drag them to reshape
+  the curve, and press Delete to remove a point. Escape or Enter ends editing.
+- Union, subtract, intersect and exclude (Edit menu) combine two or more selected
+  layers into one vector layer. Subtract takes the upper layers away from the bottom one.
+- Flatten (Ctrl/Cmd+E) turns shapes, lines and groups into one editable vector layer.
+- Use as mask (Edit menu): the bottom selected layer becomes a mask, and the layers above
+  it show only inside its shape. Selecting the mask and choosing the command again turns
+  it off.
+- File format version 5 (see FORMAT.md).
+
 ### Phase 1, milestone 1C: layers, pages and editing
 
 - The layers panel shows the pages of the design and the layers of the current page as

@@ -50,7 +50,8 @@ frame or a group.
 | Property    | Type       | Meaning                                                              |
 | ----------- | ---------- | -------------------------------------------------------------------- |
 | `id`        | text       | Layer ID, starting with `node_`. Must match its key.                 |
-| `type`      | text       | `frame`, `group`, `rectangle`, `ellipse`, `polygon`, `star`, `line`. |
+| `type`      | text       | `frame`, `group`, `rectangle`, `ellipse`, `polygon`, `star`, `line`, |
+|             |            | `vector`.                                                            |
 | `name`      | text       | Layer name shown in the layers panel.                                |
 | `parentId`  | text       | ID of the page or frame that contains it.                            |
 | `x`, `y`    | number     | Position of the top-left corner, relative to the parent frame        |
@@ -65,6 +66,8 @@ frame or a group.
 | `fills`     | list       | Fills, drawn bottom to top.                                          |
 | `strokes`   | list       | Strokes (outlines), drawn bottom to top over the fills.              |
 | `effects`   | list       | Shadows and blurs.                                                   |
+| `isMask`    | true/false | Optional. When true, the layer is not drawn; layers above it in the  |
+|             |            | same parent show only inside its shape. Missing means false.         |
 
 `blendMode` is one of `normal`, `darken`, `multiply`, `color-burn`, `lighten`, `screen`,
 `color-dodge`, `overlay`, `soft-light`, `hard-light`, `difference`, `exclusion`, `hue`,
@@ -82,6 +85,31 @@ frame or a group.
 | `line`      | `startCap`, `endCap`: `"none"` or `"arrow"`. A line runs from its left |
 |             | edge to its right edge along the middle, so `width` is its length, its |
 |             | `height` is 0 and `rotation` turns it. It is drawn by its strokes.     |
+
+### Vector (`"type": "vector"`)
+
+Everything a shape has (fills, strokes, effects), plus:
+
+| Property   | Type | Meaning                                                     |
+| ---------- | ---- | ----------------------------------------------------------- |
+| `paths`    | list | Paths, each `{ "points": [...], "closed": true/false }`.    |
+| `fillRule` | text | `nonzero` or `evenodd`: how overlapping paths fill (holes). |
+
+Each point is `{ "x", "y" }` with optional `handleIn` and `handleOut` (each `{ "x", "y" }`).
+Points and handles are in the layer's own box: 0, 0 is its top-left corner and the box is
+`width` × `height`. A point without handles is a sharp corner; a segment between two
+points is curved when either end has a handle (a cubic Bézier curve through `handleOut`
+of the first point and `handleIn` of the next). A closed path joins its last point back
+to its first. Open paths are not filled and their strokes are always centered. Resizing
+the layer scales its points. DXH Studio keeps the box tight around the paths when points
+are edited.
+
+### Masks
+
+A layer with `"isMask": true` hides itself and clips every layer above it in the same
+parent (the page, a frame or a group) to its shape. DXH Studio's Use as mask command
+puts the selected layers in a group named "Mask group" and marks the bottom one as the
+mask, so the mask only affects that group.
 
 ### Frame (`"type": "frame"`)
 
@@ -247,3 +275,4 @@ again. A file from a newer DXH Studio is not opened (DXH-FILE-004) so nothing in
 |         | shadows and blurs; blend modes. Version 2 layers get `blendMode: "normal"`   |
 |         | and no strokes or effects.                                                   |
 | 4       | Group layers. Version 3 files have no groups and open unchanged.             |
+| 5       | Vector layers and masks (`isMask`). Version 4 files open unchanged.          |

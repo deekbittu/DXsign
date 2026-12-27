@@ -1,7 +1,7 @@
 // End-to-end check of milestone 1D: drawing paths with the pen and pencil, combining
 // shapes with boolean operations, flattening, and masks.
 import { expect, test, type Page } from '@playwright/test';
-import { drag, savedLayers, startDesign } from './fixtures/designSession';
+import { clickEmptyCanvas, drag, savedLayers, startDesign } from './fixtures/designSession';
 
 async function chooseFromEditMenu(page: Page, item: string) {
   await page.getByRole('button', { name: 'Edit' }).click();
@@ -44,13 +44,17 @@ test('unites, subtracts and flattens shapes from the Edit menu', async ({ page }
   expect(layers).toHaveLength(1);
   expect(layers[0]).toMatchObject({ type: 'vector', width: 150, height: 150 });
 
+  await clickEmptyCanvas(page);
   await page.keyboard.press('Control+z');
+  await expect(page.getByRole('row', { name: 'Rectangle' })).toBeVisible();
   await page.keyboard.press('Control+a');
   await chooseFromEditMenu(page, 'Subtract selection');
   layers = await savedLayers(page);
   expect(layers[0]).toMatchObject({ type: 'vector', width: 100, height: 100 });
 
+  await clickEmptyCanvas(page);
   await page.keyboard.press('Control+z');
+  await expect(page.getByRole('row', { name: 'Rectangle' })).toBeVisible();
   await page.keyboard.press('Control+a');
   await page.keyboard.press('Control+e');
   layers = await savedLayers(page);
@@ -70,4 +74,24 @@ test('uses the bottom layer as a mask for the layers above it', async ({ page })
   const ellipse = layers.find((layer) => layer.type === 'ellipse');
   expect(ellipse?.isMask).toBe(true);
   expect(layers.find((layer) => layer.type === 'rectangle')?.parentId).toBe(ellipse?.parentId);
+});
+
+test('edits the points of a path: drag a point, delete a point', async ({ page }) => {
+  const center = await startDesign(page);
+  await page.keyboard.press('p');
+  await page.mouse.click(center.x - 100, center.y);
+  await page.mouse.click(center.x, center.y - 100);
+  await page.mouse.click(center.x + 100, center.y);
+  await page.keyboard.press('Enter');
+  await page.mouse.dblclick(center.x - 50, center.y - 50);
+  await drag(page, [center.x, center.y - 100], [center.x, center.y - 150]);
+  const [path] = (await savedLayers(page)).filter((layer) => layer.type === 'vector');
+  expect(path).toMatchObject({ height: 150 });
+  await page.mouse.click(center.x + 100, center.y);
+  await page.keyboard.press('Delete');
+  await page.keyboard.press('Escape');
+  const [edited] = await savedLayers(page);
+  const points = (edited.paths as { points: object[] }[] | undefined)?.[0]?.points;
+  expect(points).toHaveLength(2);
+  expect(edited).toMatchObject({ width: 100, height: 150 });
 });

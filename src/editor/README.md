@@ -19,6 +19,10 @@ The editing surface: the canvas, the tools and the view.
     drawing inside a frame puts the new layer in it;
   - line and arrow tools: drag from start to end (Shift snaps to 45°), click for a
     100-pixel line;
+  - pen tool: click for corners, drag for curves, click the first point to close;
+    pencil tool: freehand strokes, simplified and smoothed (`vector/`);
+  - point editing (move tool, after a double-click or Enter on a vector): drag points
+    and handles, Delete removes a point (`tools/pointEditTool.ts`);
   - hand tool, Space, the middle button and the wheel pan; Ctrl/Cmd + wheel zooms.
     While dragging, a preview document is shown; one Command is run when the drag ends, so
     undo takes it back in one step.
@@ -30,6 +34,9 @@ The editing surface: the canvas, the tools and the view.
 - `rulers/` draws the rulers with the selection's extent highlighted.
 - `clipboard/` turns layers into clipboard text and back (new IDs, same place on the
   page, images included).
+- `vector/` holds the pen's state, pencil smoothing, point editing helpers, and the
+  outlines used by boolean operations and flatten.
 - `actions/` holds zoom, selection, clipboard, layer (group, order, hide, lock, rename),
+  vector (boolean operations, flatten, masks),
   page and frame-preset actions shared by shortcuts, menus
   and panels. `framePresets.ts` lists frame sizes, named by size only.

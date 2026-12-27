@@ -64,6 +64,13 @@ which the main thread parses faster than the browser can copy a large object tre
   that change layers refit the groups around them (`document/nodes/groupFit.ts`), and
   changes that touch many places at once are recorded as a diff (`editCommand.ts`), so
   undo stays exact.
+- Vector layers keep their paths in their own box, so moving or rotating them never
+  touches the points; resizing scales the points, and editing points refits the box
+  (`document/nodes/vectorFit.ts`). Boolean operations and flatten turn layers into
+  outlines and combine them with CanvasKit's path operations, on the main thread for
+  now (they take milliseconds for typical shapes).
+- A mask layer adds its ID to the clip list of the layers above it in the scene index, so
+  the renderer clips them to its outline the same way frames clip their children.
 - The layers panel is a virtualized React Aria tree that shares the editor's selection.
   It reads the saved document, not the drag preview, so dragging on the canvas doesn't
   rebuild it every frame.

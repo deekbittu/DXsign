@@ -23,6 +23,7 @@ import {
   selectAll,
 } from '../actions/selectionActions';
 import { flattenSelection } from '../actions/vectorActions';
+import { startPointEditing } from '../tools/pointEditTool';
 import { zoomIn, zoomOut, zoomTo100, zoomToFit, zoomToSelection } from '../actions/viewActions';
 import { useEditorStore, type ToolId } from '../editorStore';
 import { useShortcutDialogStore } from './shortcutDialogStore';
@@ -150,6 +151,14 @@ const ARRANGE: readonly Shortcut[] = [
   },
   { id: 'lock', group: 'arrange', combos: [key('KeyL', true, true)], run: lockSelection },
   { id: 'flatten', group: 'arrange', combos: [key('KeyE', true)], run: later(flattenSelection) },
+  {
+    id: 'editPoints',
+    group: 'arrange',
+    combos: [key('Enter')],
+    run: () => {
+      startPointEditing();
+    },
+  },
   { id: 'nudge', group: 'arrange', combos: [key('ArrowLeft')], run: nudge(-NUDGE_SMALL, 0) },
   {
     id: 'nudgeLarge',

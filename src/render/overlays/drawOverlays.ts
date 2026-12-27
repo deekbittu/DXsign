@@ -1,5 +1,6 @@
 // Draws every editor mark on top of the design, in screen pixels: grids, hover, frame
-// names, smart guides, the selection box and the selection rectangle.
+// names, smart guides, the selection box (or a path's points while they are edited) and
+// the selection rectangle.
 import type { DxhDocument } from '../../document/documentModel';
 import { childIdsOf } from '../../document/nodes/nodeTree';
 import { selectionFrame } from '../../editor/selection/selectionFrame';
@@ -8,6 +9,7 @@ import { visiblePageRect, type ViewportSize } from '../../editor/camera/camera';
 import { drawLayoutGrids, drawPixelGrid } from './drawGrids';
 import { drawFrameLabels, drawGuides } from './drawGuides';
 import { drawHover, drawMarquee, drawSelectionFrame } from './drawSelection';
+import { drawVectorPoints } from './drawVectorPoints';
 import type { OverlayState } from './overlayTypes';
 import type { ScreenPainter } from './screenPainter';
 
@@ -32,7 +34,11 @@ export function drawOverlays(
   );
   drawFrameLabels(painter, scene, topLevelFrames, selected, colors);
   drawGuides(painter, overlay.guides, colors);
-  const frame = selectionFrame(scene, overlay.selectedIds);
-  if (frame) drawSelectionFrame(painter, frame, colors);
+  if (overlay.pointEdit) {
+    drawVectorPoints(painter, scene, overlay.pointEdit, colors);
+  } else {
+    const frame = selectionFrame(scene, overlay.selectedIds);
+    if (frame) drawSelectionFrame(painter, frame, colors);
+  }
   if (overlay.marquee) drawMarquee(painter, overlay.marquee, colors);
 }

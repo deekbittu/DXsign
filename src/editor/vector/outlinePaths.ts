@@ -4,7 +4,7 @@ import type { CanvasKit, Path, PathOp } from 'canvaskit-wasm';
 import { applyToPoint } from '../../document/geometry/matrix';
 import { localMatrix } from '../../document/geometry/nodeTransform';
 import { mapPaths, parseSvgPath } from '../../document/geometry/vectorGeometry';
-import type { DxhNode, VectorPath } from '../../document/nodes/nodeTypes';
+import type { DxhNode, FillRule, VectorPath } from '../../document/nodes/nodeTypes';
 import { addOutline, addVectorPaths } from '../../render/draw/shapePath';
 
 export type BooleanOperation = 'union' | 'subtract' | 'intersect' | 'exclude';
@@ -66,6 +66,12 @@ function reduceWith(canvasKit: CanvasKit, paths: Path[], op: PathOp): Path | nul
   return result;
 }
 
+/** Paths with the fill rule they need. */
+export interface VectorShape {
+  readonly paths: VectorPath[];
+  readonly fillRule: FillRule;
+}
+
 /**
  * Combines outlines (bottom layer first). Subtract takes every upper layer away from the
  * bottom one, as design tools usually do. Returns null when nothing is left.
@@ -74,7 +80,7 @@ export function combineOutlines(
   canvasKit: CanvasKit,
   outlines: readonly (readonly VectorPath[])[],
   operation: BooleanOperation,
-): VectorPath[] | null {
+): VectorShape | null {
   const paths = outlines.map((outline) => toSkPath(canvasKit, outline));
   let result: Path | null;
   if (operation === 'subtract') {
@@ -87,6 +93,10 @@ export function combineOutlines(
   } else {
     result = reduceWith(canvasKit, paths, skOperation(canvasKit, operation));
   }
-  const combined = withPath(result, (path) => parseSvgPath(path.toSVGString()));
-  return combined && combined.length > 0 ? combined : null;
+  // Exclude leaves overlapping contours that only fill correctly under the even-odd rule.
+  const combined = withPath(result, (path) => ({
+    paths: parseSvgPath(path.toSVGString()),
+    fillRule: path.getFillType() === canvasKit.FillType.EvenOdd ? 'evenodd' : 'nonzero',
+  })) satisfies VectorShape | null;
+  return combined && combined.paths.length > 0 ? combined : null;
 }
