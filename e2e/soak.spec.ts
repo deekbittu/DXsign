@@ -124,7 +124,22 @@ async function logPageSummary(page: Page): Promise<void> {
   process.stdout.write(`[soak] page text at the end:\n${visibleText}\n`);
 }
 
+/**
+ * Playwright reads `ariaLabelledByElements` to work out button and dialog names. Chrome then
+ * caches the referenced elements per document and keeps closed dialogs alive, which the
+ * soak would count as a leak of DXH Studio (seen on GitHub runs). Hiding the property makes
+ * Playwright read the same names from the `aria-labelledby` attribute instead.
+ */
+async function avoidAriaElementCache(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    for (const property of ['ariaLabelledByElements', 'ariaDescribedByElements']) {
+      Object.defineProperty(Element.prototype, property, { configurable: true, get: () => null });
+    }
+  });
+}
+
 async function startDesign(page: Page): Promise<void> {
+  await avoidAriaElementCache(page);
   await installTestFilePickers(page);
   await page.goto('/');
   await page.evaluate(() => {

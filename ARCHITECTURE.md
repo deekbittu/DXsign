@@ -87,7 +87,9 @@ still held by the app (`DOM.getDetachedDomNodes`). Chrome's raw node counter is 
 too, but it also counts elements waiting to be swept, so it is not used as a pass mark.
 Each detached-element query uses a fresh DevTools session that is closed right after:
 DevTools keeps every element it has reported alive while its session is open, which made
-the count grow on its own on slower machines (the inconsistent GitHub results in Phase 0).
+the count grow on its own on slower machines (the inconsistent GitHub results in Phase 0). The soak
+also hides `ariaLabelledByElements` from Playwright: reading it makes Chrome cache the
+referenced elements and keep closed dialogs alive, which looked like a leak in the app.
 
 Headless test browsers draw without a GPU, so the canvas speed test only fails below 10 fps
 there and reports the measured frame rate. Run `npm run test:speed` with
