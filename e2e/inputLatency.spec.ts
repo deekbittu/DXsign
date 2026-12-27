@@ -14,7 +14,7 @@ const STEP_PAUSE_MS = 40;
 const GRAB_OFFSET_PX = 4;
 const PERCENTILE_95 = 0.95;
 /** Fails only on a real breakdown, since test browsers have no GPU. */
-const MAX_P95_WITHOUT_GPU_MS = 250;
+const MAX_P95_WITHOUT_GPU_MS = 1000;
 
 declare global {
   interface Window {

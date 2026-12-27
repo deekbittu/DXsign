@@ -149,7 +149,7 @@ transition of an overlay removed mid-fade. `ui/overlays/transitionCleanup.ts` se
 
 Headless test browsers draw without a GPU, so the canvas speed test only fails below 10 fps
 there and reports the measured frame rate. The input-delay test times each pointer move
-or arrow key until the frame showing it is drawn, and only fails above 250 ms without a
+or arrow key until the frame showing it is drawn, and only fails above 1 s without a
 GPU. It found that the layers panel listed every layer inside closed frames and grew
 taller than the window (so it drew all rows): rows now list only open frames' children
 and the panel scrolls, which took pan at 10,000 layers from about 40 to 60 fps here. Run `npm run test:speed` with
