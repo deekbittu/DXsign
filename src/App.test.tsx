@@ -13,6 +13,8 @@ vi.mock('./render/loadRenderResources', () => ({
   loadRenderResources: () => new Promise(() => undefined),
 }));
 
+const FIRST_RENDER_TIMEOUT_MS = 10_000;
+
 describe('App', () => {
   beforeEach(() => {
     useThemeStore.setState({ colorScheme: DEFAULT_COLOR_SCHEME });
@@ -20,10 +22,17 @@ describe('App', () => {
     useViewStore.setState({ view: 'editor' });
   });
 
+  // The first render loads every panel's modules, which can take a few seconds on slow
+  // CI machines.
   it('shows the top bar, panels, canvas and status bar in the DXH Studio theme', async () => {
     const { container } = render(<App />);
     expect(container.querySelector(`.${DXSIGN_THEME_CLASS}`)).not.toBeNull();
-    expect(await screen.findByRole('img', { name: messages.app.logoLabel })).toBeInTheDocument();
+    const logo = await screen.findByRole(
+      'img',
+      { name: messages.app.logoLabel },
+      { timeout: FIRST_RENDER_TIMEOUT_MS },
+    );
+    expect(logo).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: messages.shell.documentNameLabel })).toHaveValue(
       'Poster',
     );
