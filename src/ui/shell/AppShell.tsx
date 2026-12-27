@@ -17,7 +17,8 @@ export function AppShell() {
     <Grid
       areas={['top top top', 'layers canvas properties', 'status status status']}
       columns={[SIDE_PANEL_WIDTH, '1fr', SIDE_PANEL_WIDTH]}
-      rows={['size-600', '1fr', 'size-400']}
+      // minmax(0, …) keeps a long layers list from stretching the middle row past the window.
+      rows={['size-600', 'minmax(0, 1fr)', 'size-400']}
       height="100vh"
     >
       <CrashBoundary area="Top bar">

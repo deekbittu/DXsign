@@ -37,6 +37,7 @@ function renderRow(row: LayerRow) {
     <TreeItem
       id={row.id}
       textValue={row.node.name}
+      hasChildItems={row.hasChildren}
       className="dxh-layer-item"
       onAction={() => {
         useLayerRenameStore.getState().setRenaming(row.id);
@@ -103,8 +104,8 @@ export function LayerTree() {
     editorPageId !== null && document.pages.some((page) => page.id === editorPageId)
       ? editorPageId
       : (document.pages[0]?.id ?? '');
-  const rows = useMemo(() => layerRows(document, pageId), [document, pageId]);
   const [expanded, setExpanded] = useExpandedLayers(selectedIds);
+  const rows = useMemo(() => layerRows(document, pageId, expanded), [document, pageId, expanded]);
   const dragAndDropHooks = useLayerDragAndDrop();
   return (
     <Virtualizer layout={ListLayout} layoutOptions={{ rowSize: ROW_HEIGHT }}>

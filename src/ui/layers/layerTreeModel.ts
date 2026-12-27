@@ -8,23 +8,39 @@ import { isContainer, type DxhNode, type NodeId } from '../../document/nodes/nod
 export interface LayerRow {
   readonly id: NodeId;
   readonly node: DxhNode;
-  /** Child rows, front-most first; undefined for layers that can't hold others. */
+  /** True for frames and groups that hold layers, so the row shows an open/close arrow. */
+  readonly hasChildren: boolean;
+  /**
+   * Child rows, front-most first, only for open rows: listing the layers inside closed
+   * frames would make the panel rebuild thousands of hidden rows on every change.
+   */
   readonly children: readonly LayerRow[] | undefined;
 }
 
-function rowsOf(document: DxhDocument, ids: readonly NodeId[]): LayerRow[] {
+function rowsOf(
+  document: DxhDocument,
+  ids: readonly NodeId[],
+  expanded: ReadonlySet<unknown>,
+): LayerRow[] {
   const rows: LayerRow[] = [];
   for (let index = ids.length - 1; index >= 0; index -= 1) {
     const node = document.nodes[ids[index] ?? ''];
     if (!node) continue;
-    const children = isContainer(node) ? rowsOf(document, node.childIds) : undefined;
-    rows.push({ id: node.id, node, children });
+    const hasChildren = isContainer(node) && node.childIds.length > 0;
+    const children =
+      hasChildren && expanded.has(node.id) ? rowsOf(document, node.childIds, expanded) : undefined;
+    rows.push({ id: node.id, node, hasChildren, children });
   }
   return rows;
 }
 
-export function layerRows(document: DxhDocument, pageId: string): LayerRow[] {
-  return rowsOf(document, childIdsOf(document, pageId));
+/** The page's rows, with the children of the rows in `expanded` listed under them. */
+export function layerRows(
+  document: DxhDocument,
+  pageId: string,
+  expanded: ReadonlySet<unknown>,
+): LayerRow[] {
+  return rowsOf(document, childIdsOf(document, pageId), expanded);
 }
 
 export type DropPosition = 'before' | 'after' | 'on';

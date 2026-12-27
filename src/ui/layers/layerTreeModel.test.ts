@@ -6,10 +6,18 @@ import { ancestorIds, dropPlace, layerRows } from './layerTreeModel';
 describe('layer tree model', () => {
   it('lists the front-most layer first, with frame children nested', () => {
     const { document, pageId, frame, inner, loose } = sampleDesign();
-    const rows = layerRows(document, pageId);
+    const rows = layerRows(document, pageId, new Set([frame.id]));
     expect(rows.map((row) => row.id)).toEqual([loose.id, frame.id]);
     expect(rows[1]?.children?.map((row) => row.id)).toEqual([inner.id]);
     expect(rows[0]?.children).toBeUndefined();
+    expect(rows[0]?.hasChildren).toBe(false);
+  });
+
+  it('leaves out the layers inside closed frames', () => {
+    const { document, pageId } = sampleDesign();
+    const frameRow = layerRows(document, pageId, new Set())[1];
+    expect(frameRow?.hasChildren).toBe(true);
+    expect(frameRow?.children).toBeUndefined();
   });
 
   it('maps drops above, below and onto layers', () => {

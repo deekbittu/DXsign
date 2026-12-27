@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Phase 1, milestone 1I: verification
+
+- New input-delay test: drags a frame and nudges 100 frames in a 10,000-layer design and
+  reports how long each move takes to appear (`npm run test:speed`).
+- Faster with big designs: the layers panel no longer builds rows for layers inside
+  closed frames, and it scrolls instead of stretching the window. Panning 10,000 layers
+  went from about 40 to 60 fps in the test browser, and a 50 MB file opens in 0.9 s
+  instead of 1.6 s.
+
 ### Phase 1, milestone 1H: import and export
 
 - Export: the new Export section at the bottom of the properties panel lists a layer's

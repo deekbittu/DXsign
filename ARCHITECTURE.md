@@ -125,6 +125,7 @@ which the main thread parses faster than the browser can copy a large object tre
 | Browser      | `npm run test:e2e`   | All pass (includes the performance tests)                 |
 | Performance  | `npm run test:perf`  | Ready in under 2 s; a 50 MB `.dxh` opens in under 3 s     |
 | Canvas speed | `npm run test:speed` | 10,000 layers: pan and zoom at 60 fps on a real GPU       |
+| Input delay  | `npm run test:speed` | 10,000 layers: a drag or key shows within 2 frames (GPU)  |
 | Soak, CI     | `npm run soak`       | 20 min: no errors, heap growth under 15 MB, DOM size flat |
 | Soak, local  | `npm run soak:local` | Same checks over 8 hours; report in `soak-results/`       |
 
@@ -147,7 +148,11 @@ transition of an overlay removed mid-fade. `ui/overlays/transitionCleanup.ts` se
 `transitioncancel` to such elements so closed dialogs are freed.
 
 Headless test browsers draw without a GPU, so the canvas speed test only fails below 10 fps
-there and reports the measured frame rate. Run `npm run test:speed` with
+there and reports the measured frame rate. The input-delay test times each pointer move
+or arrow key until the frame showing it is drawn, and only fails above 250 ms without a
+GPU. It found that the layers panel listed every layer inside closed frames and grew
+taller than the window (so it drew all rows): rows now list only open frames' children
+and the panel scrolls, which took pan at 10,000 layers from about 40 to 60 fps here. Run `npm run test:speed` with
 `DXSIGN_CHROME_PATH` pointing to an installed Chrome on a computer with a GPU to check the
 60 fps target.
 
