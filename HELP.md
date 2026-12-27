@@ -4,6 +4,49 @@ Every error message in DXH Studio shows a short code, such as `DXH-APP-001`. Sea
 for the code to see what causes it and how to fix it. Settings → Error log lists recent
 problems with their codes and a "Copy details" button.
 
+## Using DXH Studio
+
+DXH Studio runs in your browser and works offline. Your work is autosaved in the browser;
+press Ctrl+S (Cmd+S on a Mac) to save it to a `.dxh` file. Press Ctrl+/ to see every
+keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
+
+### Drawing
+
+- Tools: Move (V), Hand (H), Frame (F), Rectangle (R), Oval (O), Line (L), Arrow
+  (Shift+L), Pen (P), Pencil (Shift+P) and Text (T). Polygon and Star are in the toolbar.
+- Drag to draw. Hold Shift to keep the shape square, and Alt to draw from the center.
+- Frames hold other layers and can clip them. Pick a frame size preset in the properties
+  panel, by size.
+- Double-click a vector (or press Enter) to edit its points. Union, subtract, intersect and
+  exclude are in the properties panel; Ctrl+E flattens a shape into one vector.
+
+### Changing layers
+
+- The properties panel on the right changes the selected layers: position and size,
+  fills (solid, gradient or image), strokes, shadows, blurs, blend mode and text.
+- The layers panel on the left lists the page's layers, front-most first. Drag rows to
+  reorder them, use the eye and lock buttons, and double-click a name to rename it.
+- Ctrl+G groups, Ctrl+Shift+G ungroups, Ctrl+D duplicates, Ctrl+Z undoes (up to 500
+  steps) and Ctrl+Shift+Z redoes.
+- Alt+A, Alt+D, Alt+W and Alt+S align left, right, top and bottom; Alt+H and Alt+V center.
+  Shift+A wraps the selection in an Auto Layout frame that places its layers in a row or
+  column.
+
+### Components, styles and variables
+
+- "Create component" (Ctrl+Alt+K) turns a layer into a component. Copies of it (instances)
+  follow changes to the component, and keep the changes you make to them.
+- The Assets tab in the left panel lists the design's components, color and text styles,
+  and variables.
+
+### Import and export
+
+- File > Import (Ctrl+Shift+K), or drop files on the canvas: PNG, JPG, WebP, SVG and PDF.
+  If something looks different from the original, an import report lists it.
+- Paste SVG code or a copied image straight onto the canvas.
+- The Export section at the bottom of the properties panel exports the selected layer as
+  PNG or JPG (1x to 4x), SVG or PDF. Edit > Copy as SVG (Ctrl+Alt+C) copies it as SVG.
+
 ## Error codes
 
 ### DXH-APP-001: DXH Studio ran into a problem it didn’t expect

@@ -10,6 +10,9 @@
   closed frames, and it scrolls instead of stretching the window. Panning 10,000 layers
   went from about 40 to 60 fps in the test browser, and a 50 MB file opens in 0.9 s
   instead of 1.6 s.
+- The soak test now also draws, types, moves, undoes, exports and deletes layers in every
+  round.
+- HELP.md starts with a short guide to drawing, layers, components, import and export.
 
 ### Phase 1, milestone 1H: import and export
 

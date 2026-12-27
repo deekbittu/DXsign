@@ -1,5 +1,6 @@
-// One round of everyday use for the soak test: rename, save, autosave, switch theme, open
-// every settings tab, close the design and reopen it from recent files.
+// One round of everyday use for the soak test: draw, type, move, undo, export and delete
+// layers on the canvas, rename, save, autosave, switch theme, open every settings tab, close
+// the design and reopen it from recent files.
 //
 // Elements are found by attribute and text, not with getByRole and a name: to work out an
 // accessible name, Playwright reads `ariaLabelledByElements`, and Chrome then caches the
@@ -11,9 +12,47 @@
 import { expect, type Page } from '@playwright/test';
 
 const SETTINGS_TABS = ['Appearance', 'Storage', 'Error log'] as const;
+const SHAPE_SIZE = 80;
+const TEXT_OFFSET = 120;
+const NUDGES = 3;
+const DRAG_STEPS = 6;
+/** Export writes a file, so it runs every few rounds to keep rounds short. */
+const EXPORT_EVERY = 5;
 
 const button = (page: Page, text: string) =>
   page.locator(`button[aria-label="${text}"], button:has-text("${text}")`).first();
+
+async function drawShape(page: Page, tool: string, from: { x: number; y: number }) {
+  await page.keyboard.press(tool);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + SHAPE_SIZE, from.y + SHAPE_SIZE, { steps: DRAG_STEPS });
+  await page.mouse.up();
+}
+
+/** Draws a rectangle, an oval and a text, moves and undoes, exports, then deletes all. */
+async function editCanvas(page: Page, round: number): Promise<void> {
+  const box = await page.locator('[aria-label="Design canvas"]').first().boundingBox();
+  if (!box) throw new Error('The canvas has no size');
+  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await drawShape(page, 'r', { x: center.x - SHAPE_SIZE * 2, y: center.y - SHAPE_SIZE });
+  if (round % EXPORT_EVERY === 0) {
+    await button(page, 'Export Rectangle').click();
+    await expect(page.getByText('Exported 1 file.').first()).toBeVisible();
+  }
+  await drawShape(page, 'o', { x: center.x, y: center.y - SHAPE_SIZE });
+  for (let nudge = 0; nudge < NUDGES; nudge += 1) await page.keyboard.press('Shift+ArrowRight');
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+Shift+z');
+  await page.keyboard.press('t');
+  await page.mouse.click(center.x - SHAPE_SIZE * 2, center.y + TEXT_OFFSET);
+  await page.keyboard.type(`Round ${String(round)}`);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Delete');
+  await expect(page.getByText('This page has no layers yet.').first()).toBeVisible();
+}
 
 async function renameAndSave(page: Page, round: number): Promise<void> {
   const nameField = page.locator('input[aria-label="Document name"]').first();
@@ -48,6 +87,7 @@ async function closeAndReopen(page: Page): Promise<void> {
 }
 
 export async function runSoakCycle(page: Page, round: number): Promise<void> {
+  await editCanvas(page, round);
   await renameAndSave(page, round);
   await toggleTheme(page);
   await visitSettings(page);
