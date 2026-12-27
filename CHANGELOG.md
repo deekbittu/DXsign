@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Phase 1, milestone 1G: components, styles and variables
+
+- Components: Ctrl+Alt+K (or Create component) makes a component from a frame or from
+  the selection. Insert instances from the new Assets panel (next to Layers). Changes to
+  the component show in every instance; changes made to an instance are kept as its own
+  until Reset changes. Detach turns an instance back into plain layers.
+- Component properties: select a layer inside a component to let instances show or
+  hide it, or change its text. Instances get a checkbox or text field for each.
+- Variants: select components and choose Combine as variants. Instances get a picker
+  for each variant property (names like "Size=Large, State=Hover").
+- Styles: Create style in the Fill, Text or Effects section saves the look; pick it for
+  other layers. Editing a style changes every layer that uses it; editing a linked layer
+  by hand detaches it. Rename and delete styles in Assets.
+- Variables: add color and number variables and modes (such as light and dark) in
+  Assets. Link fill, stroke, opacity, corner radius, size, gap or padding to a variable
+  in the Variables section, and pick a frame's mode to switch everything inside it.
+- File format version 8 (see FORMAT.md).
+
 ### Phase 1, milestone 1F: layout
 
 - Align and distribute: buttons at the top of the properties panel, or Alt+A, D, W, S

@@ -3,6 +3,7 @@
 import { Flex, Grid, View } from '@adobe/react-spectrum';
 import type { DxhNode, Effect, EffectType, ShadowEffect } from '../../document/nodes/nodeTypes';
 import { convertEffect, newEffect } from '../../document/nodes/paintDefaults';
+import { StylePicker } from './StylePicker';
 import { messages } from '../messages';
 import { ColorProp, Note, NumberProp, PickerProp, PropertySection, RowActions } from './fields';
 import { removeAt, updateAt } from './listEdits';
@@ -131,6 +132,7 @@ export function EffectsSection({ nodes }: { readonly nodes: readonly DxhNode[] }
         commitChange(label, (node) => ({ effects: [...node.effects, newEffect()] }));
       }}
     >
+      <StylePicker type="effect" nodes={nodes} />
       {effects.length === 0 ? <Note>{text.emptyEffects}</Note> : null}
       {effects.map((effect, index) => (
         <EffectRow key={index} effect={effect} index={index} />

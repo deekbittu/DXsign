@@ -15,6 +15,7 @@ import { messages } from '../messages';
 import { ChoiceGroup } from './ChoiceGroup';
 import { NumberProp, PropertySection } from './fields';
 import { commitChange, sharedValue } from './selectionEdits';
+import { StylePicker } from './StylePicker';
 import { TextFontFields } from './TextFontFields';
 import { addFontFile, addLocalFonts } from './textFontActions';
 
@@ -108,6 +109,7 @@ function LayoutFields({ nodes }: { readonly nodes: readonly TextNode[] }) {
 export function TextSection({ nodes }: { readonly nodes: readonly TextNode[] }) {
   return (
     <PropertySection title={messages.properties.sections.text}>
+      <StylePicker type="text" nodes={nodes} />
       <TextFontFields nodes={nodes} />
       <SpacingFields nodes={nodes} />
       <LayoutFields nodes={nodes} />

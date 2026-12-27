@@ -53,4 +53,5 @@ export type ShortcutId =
   | 'alignBottom'
   | 'distributeHorizontal'
   | 'distributeVertical'
-  | 'autoLayout';
+  | 'autoLayout'
+  | 'createComponent';

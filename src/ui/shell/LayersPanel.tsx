@@ -1,6 +1,7 @@
-// Left panel: the pages list, then the layers of the current page as a tree. Shows an
-// empty state while the page has no layers.
-import { Flex, Heading, View } from '@adobe/react-spectrum';
+// Left panel: the pages list, then either the layers of the current page as a tree (with
+// an empty state while the page has none) or the Assets panel.
+import { Flex, View } from '@adobe/react-spectrum';
+import { useState } from 'react';
 import { selectDocument, useDocumentStore } from '../../document/documentStore';
 import { useEditorStore } from '../../editor/editorStore';
 import { currentPageId } from '../../editor/tools/editorContext';
@@ -8,7 +9,11 @@ import { EmptyState } from '../empty/EmptyState';
 import { LayersIllustration } from '../empty/illustrations';
 import { LayerTree } from '../layers/LayerTree';
 import { PagesSection } from '../layers/PagesSection';
+import { AssetsPanel } from '../library/AssetsPanel';
+import { ChoiceGroup } from '../properties/ChoiceGroup';
 import { messages } from '../messages';
+
+const TABS = { layers: messages.library.layersTab, assets: messages.library.assetsTab };
 
 function usePageHasLayers(): boolean {
   useEditorStore((state) => state.currentPageId);
@@ -21,20 +26,21 @@ function usePageHasLayers(): boolean {
 
 export function LayersPanel() {
   const hasLayers = usePageHasLayers();
+  const [tab, setTab] = useState<keyof typeof TABS>('layers');
   return (
     <View gridArea="layers" backgroundColor="gray-75" borderEndWidth="thin" borderColor="default">
       <Flex direction="column" height="100%">
         <PagesSection />
-        <Heading
-          level={2}
-          margin={0}
-          marginStart="size-150"
-          marginY="size-100"
-          UNSAFE_className="dxh-panel-title"
-        >
-          {messages.shell.layersTitle}
-        </Heading>
-        <View flex={1} minHeight={0} paddingX="size-50">
+        <View marginStart="size-100" marginY="size-50">
+          <ChoiceGroup
+            label={messages.library.title}
+            value={tab}
+            choices={TABS}
+            onChange={setTab}
+          />
+        </View>
+        {tab === 'assets' ? <AssetsPanel /> : null}
+        <View flex={1} minHeight={0} paddingX="size-50" isHidden={tab === 'assets'}>
           {hasLayers ? (
             <LayerTree />
           ) : (

@@ -20,7 +20,7 @@ editor. The exact rules are published as a JSON Schema in
 
 | Property        | Type          | Meaning                                                  |
 | --------------- | ------------- | -------------------------------------------------------- |
-| `formatVersion` | number        | Format version. The current version is `7`.              |
+| `formatVersion` | number        | Format version. The current version is `8`.              |
 | `type`          | text          | `"design"` for design files, `"board"` for whiteboards.  |
 | `id`            | text          | The document's ID, for example `"doc_V1StGXR8Z5jdHi6B"`. |
 | `name`          | text          | The document's name.                                     |
@@ -206,6 +206,35 @@ Columns and rows: `{ "type": "columns" or "rows", "count", "gutter", "margin", "
 "opacity", "visible" }`. Square grid: `{ "type": "grid", "size", "color", "opacity",
 "visible" }`. Sizes are in pixels.
 
+## Styles, variables and components
+
+`styles` maps style IDs to named styles: `{ "id", "name", "type": "fill", "paints" }`,
+`{ ..., "type": "text", "text": { "fontFamily", "fontWeight", "italic", "fontSize",
+"lineHeight", "letterSpacing" } }` or `{ ..., "type": "effect", "effects" }`.
+
+`variables` is `{ "modes": [{ "id", "name" }], "variables": { id: { "id", "name", "type":
+"color" or "number", "values": { modeId: value } } } }`. The first mode is the default.
+
+Layers may add:
+
+| Property         | Meaning                                                                       |
+| ---------------- | ----------------------------------------------------------------------------- |
+| `styleIds`       | `{ "fill", "text", "effect" }`: styles the layer uses.                        |
+| `bindings`       | `{ "fill", "stroke", "opacity", "cornerRadius", "width", "height", "gap",     |
+|                  | "padding" }`: variables that drive those fields (fill and stroke mean the     |
+|                  | first fill's or stroke's color).                                              |
+| `variableModeId` | Frames only: the mode for the frame and everything in it.                     |
+| `component`      | Frames only: `{ "properties": [...] }` marks a component. Each property is    |
+|                  | `{ "id", "name", "type": "boolean" or "text", "defaultValue", "targetIds" }`. |
+| `componentSet`   | Frames only: `true` for a frame holding variants named like                   |
+|                  | `"Size=Large, State=Hover"`.                                                  |
+| `instance`       | Frames only: `{ "componentId", "overrides", "propertyValues" }`.              |
+| `sourceId`       | In an instance: the component layer this layer copies.                        |
+
+Linked values are always copied into the layers' own fields, and an instance's layers are
+saved as full copies (with IDs made from the instance ID and the component layer's ID).
+A reader that ignores styles, variables and components still draws the design correctly.
+
 ## Assets
 
 | Property   | Type | Meaning                                                                    |
@@ -317,3 +346,5 @@ again. A file from a newer DXH Studio is not opened (DXH-FILE-004) so nothing in
 | 5       | Vector layers and masks (`isMask`). Version 4 files open unchanged.          |
 | 6       | Text layers. Version 5 files open unchanged.                                 |
 | 7       | Constraints, layout sizing and Auto Layout. Version 6 files open unchanged.  |
+| 8       | Styles, variables and components. Version 7 files get empty `styles` and a   |
+|         | `variables` set with one Default mode.                                       |

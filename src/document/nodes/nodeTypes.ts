@@ -1,6 +1,7 @@
 // Layer types and the values they share. Positions are in the parent's coordinates (the
 // page, or the frame the layer sits in); rotation is in degrees, clockwise, around the
 // layer's center. Colors are "#rrggbb" with a separate opacity, so files stay readable.
+import type { ModeId, StyleLinks, VariableBindings } from '../library/libraryTypes';
 import type { Effect, Paint, Stroke } from './paintTypes';
 
 export type * from './paintTypes';
@@ -86,6 +87,29 @@ export interface AutoLayout {
   readonly counterAlign: 'start' | 'center' | 'end';
 }
 
+/** A property people set on each instance: show a layer, or change a text. */
+export interface ComponentProperty {
+  readonly id: string;
+  readonly name: string;
+  readonly type: 'boolean' | 'text';
+  readonly defaultValue: boolean | string;
+  /** The component's layers it drives (visibility for boolean, characters for text). */
+  readonly targetIds: readonly NodeId[];
+}
+
+export interface ComponentInfo {
+  readonly properties: readonly ComponentProperty[];
+}
+
+/** Changed fields of one mirrored layer, keyed by the component layer's ID. */
+export type InstanceOverrides = Readonly<Record<NodeId, Readonly<Record<string, unknown>>>>;
+
+export interface InstanceInfo {
+  readonly componentId: NodeId;
+  readonly overrides: InstanceOverrides;
+  readonly propertyValues: Readonly<Record<string, boolean | string>>;
+}
+
 /** Fields every layer has. */
 export interface NodeBase {
   readonly id: NodeId;
@@ -111,6 +135,12 @@ export interface NodeBase {
   readonly constraints?: Constraints;
   /** Missing means fixed on both axes. */
   readonly layoutSizing?: LayoutSizing;
+  /** Styles this layer uses; their values are copied into the layer's own fields. */
+  readonly styleIds?: StyleLinks;
+  /** Variables driving some of this layer's fields; resolved values are copied in. */
+  readonly bindings?: VariableBindings;
+  /** In an instance: the component layer this layer mirrors. */
+  readonly sourceId?: NodeId;
 }
 
 export interface RectangleNode extends NodeBase {
@@ -158,6 +188,14 @@ export interface FrameNode extends NodeBase {
   readonly layoutGrids: readonly LayoutGrid[];
   /** Present when the frame arranges its children itself. */
   readonly autoLayout?: AutoLayout;
+  /** Variable mode for this frame and everything in it (missing: the parent's). */
+  readonly variableModeId?: ModeId;
+  /** Present when this frame is a component that instances copy. */
+  readonly component?: ComponentInfo;
+  /** Present when this frame holds variants of one component, side by side. */
+  readonly componentSet?: true;
+  /** Present when this frame is an instance of a component. */
+  readonly instance?: InstanceInfo;
 }
 
 /** A point of a vector path. Handles are absolute positions; a missing handle means a sharp corner. */

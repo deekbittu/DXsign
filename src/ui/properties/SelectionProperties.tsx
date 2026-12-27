@@ -7,6 +7,7 @@ import type { DxhNode } from '../../document/nodes/nodeTypes';
 import { messages } from '../messages';
 import { AlignSection } from './AlignSection';
 import { AutoLayoutSection } from './AutoLayoutSection';
+import { ComponentSection } from './ComponentSection';
 import { ConstraintsSection } from './ConstraintsSection';
 import { EffectsSection } from './EffectsSection';
 import { Note, PropertySection } from './fields';
@@ -15,6 +16,7 @@ import { LayerSection } from './LayerSection';
 import { StrokesSection } from './StrokesSection';
 import { TextSection } from './TextSection';
 import { TransformSection } from './TransformSection';
+import { VariablesSection } from './VariablesSection';
 
 export function SelectionProperties({ nodes }: { readonly nodes: readonly DxhNode[] }) {
   const hasFills = nodes.some((node) => node.type !== 'line');
@@ -31,6 +33,7 @@ export function SelectionProperties({ nodes }: { readonly nodes: readonly DxhNod
           <Note>{messages.properties.multipleSelected(nodes.length)}</Note>
         </PropertySection>
       ) : null}
+      <ComponentSection nodes={nodes} />
       <AlignSection nodes={nodes} />
       <TransformSection nodes={nodes} />
       <ConstraintsSection items={placed} />
@@ -42,6 +45,7 @@ export function SelectionProperties({ nodes }: { readonly nodes: readonly DxhNod
           {hasFills ? <FillsSection nodes={nodes} /> : null}
           <StrokesSection nodes={nodes} />
           <EffectsSection nodes={nodes} />
+          <VariablesSection nodes={nodes} />
         </>
       )}
     </>

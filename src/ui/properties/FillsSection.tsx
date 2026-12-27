@@ -6,6 +6,7 @@ import { messages } from '../messages';
 import { Note, PropertySection } from './fields';
 import { FillRow, type PaintEditor } from './FillRow';
 import { removeAt, updateAt } from './listEdits';
+import { StylePicker } from './StylePicker';
 import { commitChange, previewChange, type NodeChange } from './selectionEdits';
 
 const text = messages.properties;
@@ -40,6 +41,7 @@ export function FillsSection({ nodes }: { readonly nodes: readonly DxhNode[] }) 
         commitChange(label, (node) => ({ fills: [...node.fills, newFill()] }));
       }}
     >
+      <StylePicker type="fill" nodes={nodes} />
       {fills.length === 0 ? <Note>{text.emptyFills}</Note> : null}
       {order.map((index) => {
         const paint = fills[index];

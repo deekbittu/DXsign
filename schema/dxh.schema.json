@@ -4,7 +4,17 @@
   "title": "DXH Studio document (.dxh)",
   "description": "A DXH Studio design or board file. See FORMAT.md for a full explanation.",
   "type": "object",
-  "required": ["formatVersion", "type", "id", "name", "pages", "nodes", "assets"],
+  "required": [
+    "formatVersion",
+    "type",
+    "id",
+    "name",
+    "pages",
+    "nodes",
+    "assets",
+    "styles",
+    "variables"
+  ],
   "additionalProperties": false,
   "properties": {
     "$schema": {
@@ -13,7 +23,7 @@
     },
     "formatVersion": {
       "description": "Version of the .dxh format. Older versions are upgraded when opened.",
-      "const": 7
+      "const": 8
     },
     "type": {
       "description": "\"design\" for design files, \"board\" for whiteboards.",
@@ -50,6 +60,16 @@
       "additionalProperties": {
         "$ref": "#/$defs/asset"
       }
+    },
+    "styles": {
+      "description": "Styles by ID.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/style"
+      }
+    },
+    "variables": {
+      "$ref": "#/$defs/variableSet"
     }
   },
   "$defs": {
@@ -359,6 +379,57 @@
         },
         "layoutSizing": {
           "$ref": "#/$defs/layoutSizing"
+        },
+        "styleIds": {
+          "description": "Styles this layer uses, by style type.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            }
+          }
+        },
+        "bindings": {
+          "description": "Variables driving layer fields; their values are copied into the fields.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "opacity": {
+              "type": "string"
+            },
+            "cornerRadius": {
+              "type": "string"
+            },
+            "width": {
+              "type": "string"
+            },
+            "height": {
+              "type": "string"
+            },
+            "gap": {
+              "type": "string"
+            },
+            "padding": {
+              "type": "string"
+            }
+          }
+        },
+        "sourceId": {
+          "description": "In an instance: the component layer this layer copies.",
+          "type": "string"
         }
       }
     },
@@ -507,6 +578,124 @@
         },
         "autoLayout": {
           "$ref": "#/$defs/autoLayout"
+        },
+        "styleIds": {
+          "description": "Styles this layer uses, by style type.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            }
+          }
+        },
+        "bindings": {
+          "description": "Variables driving layer fields; their values are copied into the fields.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "opacity": {
+              "type": "string"
+            },
+            "cornerRadius": {
+              "type": "string"
+            },
+            "width": {
+              "type": "string"
+            },
+            "height": {
+              "type": "string"
+            },
+            "gap": {
+              "type": "string"
+            },
+            "padding": {
+              "type": "string"
+            }
+          }
+        },
+        "sourceId": {
+          "description": "In an instance: the component layer this layer copies.",
+          "type": "string"
+        },
+        "variableModeId": {
+          "type": "string",
+          "description": "Variable mode for this frame and its contents."
+        },
+        "component": {
+          "description": "This frame is a component.",
+          "type": "object",
+          "required": ["properties"],
+          "additionalProperties": false,
+          "properties": {
+            "properties": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "name", "type", "defaultValue", "targetIds"],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": ["boolean", "text"]
+                  },
+                  "defaultValue": {
+                    "type": ["boolean", "string"]
+                  },
+                  "targetIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "componentSet": {
+          "const": true,
+          "description": "This frame holds variants of one component."
+        },
+        "instance": {
+          "description": "This frame is an instance of a component; its layers are copies.",
+          "type": "object",
+          "required": ["componentId", "overrides", "propertyValues"],
+          "additionalProperties": false,
+          "properties": {
+            "componentId": {
+              "type": "string"
+            },
+            "overrides": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object"
+              }
+            },
+            "propertyValues": {
+              "type": "object",
+              "additionalProperties": {
+                "type": ["boolean", "string"]
+              }
+            }
+          }
         }
       }
     },
@@ -811,6 +1000,57 @@
         },
         "layoutSizing": {
           "$ref": "#/$defs/layoutSizing"
+        },
+        "styleIds": {
+          "description": "Styles this layer uses, by style type.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            }
+          }
+        },
+        "bindings": {
+          "description": "Variables driving layer fields; their values are copied into the fields.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "opacity": {
+              "type": "string"
+            },
+            "cornerRadius": {
+              "type": "string"
+            },
+            "width": {
+              "type": "string"
+            },
+            "height": {
+              "type": "string"
+            },
+            "gap": {
+              "type": "string"
+            },
+            "padding": {
+              "type": "string"
+            }
+          }
+        },
+        "sourceId": {
+          "description": "In an instance: the component layer this layer copies.",
+          "type": "string"
         }
       }
     },
@@ -941,6 +1181,57 @@
         },
         "layoutSizing": {
           "$ref": "#/$defs/layoutSizing"
+        },
+        "styleIds": {
+          "description": "Styles this layer uses, by style type.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            }
+          }
+        },
+        "bindings": {
+          "description": "Variables driving layer fields; their values are copied into the fields.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "opacity": {
+              "type": "string"
+            },
+            "cornerRadius": {
+              "type": "string"
+            },
+            "width": {
+              "type": "string"
+            },
+            "height": {
+              "type": "string"
+            },
+            "gap": {
+              "type": "string"
+            },
+            "padding": {
+              "type": "string"
+            }
+          }
+        },
+        "sourceId": {
+          "description": "In an instance: the component layer this layer copies.",
+          "type": "string"
         }
       }
     },
@@ -1075,6 +1366,57 @@
         },
         "layoutSizing": {
           "$ref": "#/$defs/layoutSizing"
+        },
+        "styleIds": {
+          "description": "Styles this layer uses, by style type.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            }
+          }
+        },
+        "bindings": {
+          "description": "Variables driving layer fields; their values are copied into the fields.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "opacity": {
+              "type": "string"
+            },
+            "cornerRadius": {
+              "type": "string"
+            },
+            "width": {
+              "type": "string"
+            },
+            "height": {
+              "type": "string"
+            },
+            "gap": {
+              "type": "string"
+            },
+            "padding": {
+              "type": "string"
+            }
+          }
+        },
+        "sourceId": {
+          "description": "In an instance: the component layer this layer copies.",
+          "type": "string"
         }
       }
     },
@@ -1203,6 +1545,57 @@
         },
         "layoutSizing": {
           "$ref": "#/$defs/layoutSizing"
+        },
+        "styleIds": {
+          "description": "Styles this layer uses, by style type.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            }
+          }
+        },
+        "bindings": {
+          "description": "Variables driving layer fields; their values are copied into the fields.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "opacity": {
+              "type": "string"
+            },
+            "cornerRadius": {
+              "type": "string"
+            },
+            "width": {
+              "type": "string"
+            },
+            "height": {
+              "type": "string"
+            },
+            "gap": {
+              "type": "string"
+            },
+            "padding": {
+              "type": "string"
+            }
+          }
+        },
+        "sourceId": {
+          "description": "In an instance: the component layer this layer copies.",
+          "type": "string"
         }
       }
     },
@@ -1332,6 +1725,57 @@
         },
         "layoutSizing": {
           "$ref": "#/$defs/layoutSizing"
+        },
+        "styleIds": {
+          "description": "Styles this layer uses, by style type.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            }
+          }
+        },
+        "bindings": {
+          "description": "Variables driving layer fields; their values are copied into the fields.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "opacity": {
+              "type": "string"
+            },
+            "cornerRadius": {
+              "type": "string"
+            },
+            "width": {
+              "type": "string"
+            },
+            "height": {
+              "type": "string"
+            },
+            "gap": {
+              "type": "string"
+            },
+            "padding": {
+              "type": "string"
+            }
+          }
+        },
+        "sourceId": {
+          "description": "In an instance: the component layer this layer copies.",
+          "type": "string"
         }
       }
     },
@@ -1519,6 +1963,57 @@
         },
         "layoutSizing": {
           "$ref": "#/$defs/layoutSizing"
+        },
+        "styleIds": {
+          "description": "Styles this layer uses, by style type.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            }
+          }
+        },
+        "bindings": {
+          "description": "Variables driving layer fields; their values are copied into the fields.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "opacity": {
+              "type": "string"
+            },
+            "cornerRadius": {
+              "type": "string"
+            },
+            "width": {
+              "type": "string"
+            },
+            "height": {
+              "type": "string"
+            },
+            "gap": {
+              "type": "string"
+            },
+            "padding": {
+              "type": "string"
+            }
+          }
+        },
+        "sourceId": {
+          "description": "In an instance: the component layer this layer copies.",
+          "type": "string"
         }
       }
     },
@@ -1684,6 +2179,57 @@
         },
         "layoutSizing": {
           "$ref": "#/$defs/layoutSizing"
+        },
+        "styleIds": {
+          "description": "Styles this layer uses, by style type.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            }
+          }
+        },
+        "bindings": {
+          "description": "Variables driving layer fields; their values are copied into the fields.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "opacity": {
+              "type": "string"
+            },
+            "cornerRadius": {
+              "type": "string"
+            },
+            "width": {
+              "type": "string"
+            },
+            "height": {
+              "type": "string"
+            },
+            "gap": {
+              "type": "string"
+            },
+            "padding": {
+              "type": "string"
+            }
+          }
+        },
+        "sourceId": {
+          "description": "In an instance: the component layer this layer copies.",
+          "type": "string"
         }
       }
     },
@@ -1759,6 +2305,165 @@
         },
         "counterAlign": {
           "enum": ["start", "center", "end"]
+        }
+      }
+    },
+    "textStyleValue": {
+      "type": "object",
+      "required": ["fontFamily", "fontWeight", "italic", "fontSize", "lineHeight", "letterSpacing"],
+      "additionalProperties": false,
+      "properties": {
+        "fontFamily": {
+          "type": "string"
+        },
+        "fontWeight": {
+          "type": "number"
+        },
+        "italic": {
+          "type": "boolean"
+        },
+        "fontSize": {
+          "type": "number"
+        },
+        "lineHeight": {
+          "type": ["number", "null"]
+        },
+        "letterSpacing": {
+          "type": "number"
+        }
+      }
+    },
+    "fillStyle": {
+      "type": "object",
+      "required": ["id", "name", "type", "paints"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^style_[A-Za-z0-9_-]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "const": "fill"
+        },
+        "paints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/paint"
+          }
+        }
+      }
+    },
+    "textStyle": {
+      "type": "object",
+      "required": ["id", "name", "type", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^style_[A-Za-z0-9_-]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "const": "text"
+        },
+        "text": {
+          "$ref": "#/$defs/textStyleValue"
+        }
+      }
+    },
+    "effectStyle": {
+      "type": "object",
+      "required": ["id", "name", "type", "effects"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^style_[A-Za-z0-9_-]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "const": "effect"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        }
+      }
+    },
+    "style": {
+      "description": "A named fill, text setting or effect list that layers link to.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/fillStyle"
+        },
+        {
+          "$ref": "#/$defs/textStyle"
+        },
+        {
+          "$ref": "#/$defs/effectStyle"
+        }
+      ]
+    },
+    "variable": {
+      "type": "object",
+      "required": ["id", "name", "type", "values"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^var_[A-Za-z0-9_-]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "enum": ["color", "number"]
+        },
+        "values": {
+          "description": "One value per mode ID: a hex color or a number.",
+          "type": "object",
+          "additionalProperties": {
+            "type": ["string", "number"]
+          }
+        }
+      }
+    },
+    "variableSet": {
+      "type": "object",
+      "required": ["modes", "variables"],
+      "additionalProperties": false,
+      "properties": {
+        "modes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "variables": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/variable"
+          }
         }
       }
     }

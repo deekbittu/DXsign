@@ -20,3 +20,6 @@ The DXH Studio document and the only way to change it.
   pages). `nodes/groupFit.ts` keeps groups fitted to their children.
 - `layout/` holds align, distribute, constraints and Auto Layout. Every edit command runs
   `layout/settleLayout.ts`, so frames keep their children laid out (see its README).
+- `library/` holds styles and variables (types, commands, and the sync that copies their
+  values into layers). `components/` holds components, instances and variants.
+  `settleDocument.ts` runs library sync, instance sync and layout after every edit.

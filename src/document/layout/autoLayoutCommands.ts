@@ -79,28 +79,35 @@ export function addAutoLayoutCommand(frameId: NodeId): Command {
   });
 }
 
+/** Wraps sibling layers in a new frame without a fill, fitted around them. */
+export function wrapInFrame(
+  document: DxhDocument,
+  ids: readonly NodeId[],
+  frameId: NodeId,
+): DxhDocument {
+  const grouped = groupLayers(document, siblingsInOrder(document, ids), frameId);
+  const group = grouped.nodes[frameId];
+  if (group?.type !== 'group') return document;
+  const { parentId, x, y, width, height } = group;
+  const frame: FrameNode = {
+    ...createFrame({ parentId, x, y, width, height }),
+    id: frameId,
+    fills: [],
+    clipContent: false,
+    childIds: group.childIds,
+  };
+  return { ...grouped, nodes: { ...grouped.nodes, [frameId]: frame } };
+}
+
 /** Wraps sibling layers in a new hugging Auto Layout frame without a fill. */
 export function wrapInAutoLayoutCommand(ids: readonly NodeId[], frameId: NodeId): Command {
   return editCommand(messages.commands.addAutoLayout, (document) => {
     const members = siblingsInOrder(document, ids);
     const layout = guessAutoLayout(members.flatMap((id) => document.nodes[id] ?? []));
-    const grouped = groupLayers(document, members, frameId);
-    const group = grouped.nodes[frameId];
-    if (group?.type !== 'group') return document;
-    const frame: FrameNode = {
-      ...createFrame({
-        parentId: group.parentId,
-        x: group.x,
-        y: group.y,
-        width: group.width,
-        height: group.height,
-      }),
-      id: frameId,
-      fills: [],
-      clipContent: false,
-      childIds: group.childIds,
-    };
-    return withLayout(grouped, frame, layout, HUG);
+    const wrapped = wrapInFrame(document, members, frameId);
+    const frame = wrapped.nodes[frameId];
+    if (frame?.type !== 'frame') return document;
+    return withLayout(wrapped, frame, layout, HUG);
   });
 }
 

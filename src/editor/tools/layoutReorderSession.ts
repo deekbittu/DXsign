@@ -6,7 +6,7 @@ import { moveLayers } from '../../document/commands/layerCommands';
 import type { DxhDocument } from '../../document/documentModel';
 import { applyToPoint, invert, type Point } from '../../document/geometry/matrix';
 import { pageMatrix } from '../../document/geometry/nodeTransform';
-import { settleLayout } from '../../document/layout/settleLayout';
+import { settleDocument } from '../../document/settleDocument';
 import type { FrameNode, NodeId } from '../../document/nodes/nodeTypes';
 import { messages } from '../../ui/messages';
 import { currentDocument, runCommand, showPreview } from './editorContext';
@@ -65,7 +65,7 @@ export function startLayoutReorderSession(
     move(info) {
       if (index === null && !hasDragged(start.screen, info.screen)) return;
       index = dropIndex(document, frame, staying, applyToPoint(pageToFrame, info.page));
-      showPreview(settleLayout(document, reorder(document, index)));
+      showPreview(settleDocument(document, reorder(document, index)));
     },
     end() {
       if (index === null || index === startIndex) {

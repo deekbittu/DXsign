@@ -1,6 +1,7 @@
-// Keyboard shortcuts for align, distribute and Auto Layout. Align uses Alt with a letter
+// Keyboard shortcuts for align, distribute, Auto Layout and Create component. Align uses Alt with a letter
 // (A left, D right, W top, S bottom, H and V centers), as many design tools do.
 import { addAutoLayout, alignSelection, distributeSelection } from '../actions/layoutActions';
+import { createComponentFromSelection } from '../actions/libraryActions';
 import type { AlignEdge, DistributeAxis } from '../../document/layout/align';
 import type { KeyCombo, Shortcut } from './editorShortcuts';
 import type { ShortcutId } from './shortcutNames';
@@ -43,5 +44,11 @@ export const LAYOUT_SHORTCUTS: readonly Shortcut[] = [
     group: 'layout',
     combos: [{ code: 'KeyA', shift: true }],
     run: addAutoLayout,
+  },
+  {
+    id: 'createComponent',
+    group: 'arrange',
+    combos: [{ code: 'KeyK', command: true, alt: true }],
+    run: createComponentFromSelection,
   },
 ];
