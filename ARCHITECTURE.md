@@ -60,6 +60,13 @@ which the main thread parses faster than the browser can copy a large object tre
 - The properties panel (`ui/properties`) edits the selected layers. Every change is one
   Command; while a number is being dragged or typed it shows a preview and commits
   after a short pause, so one undo takes back one edit.
+- Groups have no look of their own; their box always fits their children. Commands
+  that change layers refit the groups around them (`document/nodes/groupFit.ts`), and
+  changes that touch many places at once are recorded as a diff (`editCommand.ts`), so
+  undo stays exact.
+- The layers panel is a virtualized React Aria tree that shares the editor's selection.
+  It reads the saved document, not the drag preview, so dragging on the canvas doesn't
+  rebuild it every frame.
 - Spectrum's toasts animate with a page view transition, during which the browser ignores
   clicks. Transitions are set to finish at once (`pageReset.css`) so no click on the canvas
   is lost after a toast.

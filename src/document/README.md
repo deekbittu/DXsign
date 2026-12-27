@@ -14,3 +14,7 @@ The DXH Studio document and the only way to change it.
   revision number used to detect unsaved changes.
 - `documentStore.ts` is the Zustand store the UI uses: `execute`, `undo`, `redo`, and
   `loadDocument` for new or opened files.
+
+- `commands/editCommand.ts` makes a command from a plain edit function and remembers only
+  what changed, for edits that touch many places (group, move between parents, paste,
+  pages). `nodes/groupFit.ts` keeps groups fitted to their children.

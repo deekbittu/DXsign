@@ -17,3 +17,7 @@ Everything the user sees around the canvas.
   line illustrations.
 - `feedback/` explains problems; see its README.
 - `overlays/` holds overlay helpers, such as freeing dialogs that closed mid-animation.
+
+- `layers/` is the left panel: pages list and layer tree; see its README.
+- `dialogs/` holds dialogs opened from anywhere, such as keyboard shortcuts.
+- `files/EditMenu.tsx` is the Edit menu (undo and redo, clipboard, grouping, order).

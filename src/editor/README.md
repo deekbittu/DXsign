@@ -25,7 +25,11 @@ The editing surface: the canvas, the tools and the view.
 - `snapping/` finds smart guides (edges and centers of nearby layers within 5 screen
   pixels). `selection/` finds the layer under the pointer and the selection handles.
 - `shortcuts/` is the keyboard shortcut table, matched by key position so it works with
-  any keyboard layout. The shortcuts dialog (milestone 1C) will list the same table.
+  any keyboard layout. The shortcuts dialog and the Edit menu read the same table, with
+  labels written the way Windows, Linux or macOS writes them.
 - `rulers/` draws the rulers with the selection's extent highlighted.
-- `actions/` holds zoom, selection and frame-preset actions shared by shortcuts, menus
+- `clipboard/` turns layers into clipboard text and back (new IDs, same place on the
+  page, images included).
+- `actions/` holds zoom, selection, clipboard, layer (group, order, hide, lock, rename),
+  page and frame-preset actions shared by shortcuts, menus
   and panels. `framePresets.ts` lists frame sizes, named by size only.

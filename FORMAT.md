@@ -20,7 +20,7 @@ editor. The exact rules are published as a JSON Schema in
 
 | Property        | Type          | Meaning                                                  |
 | --------------- | ------------- | -------------------------------------------------------- |
-| `formatVersion` | number        | Format version. The current version is `3`.              |
+| `formatVersion` | number        | Format version. The current version is `4`.              |
 | `type`          | text          | `"design"` for design files, `"board"` for whiteboards.  |
 | `id`            | text          | The document's ID, for example `"doc_V1StGXR8Z5jdHi6B"`. |
 | `name`          | text          | The document's name.                                     |
@@ -40,30 +40,31 @@ An optional `"$schema"` property may point to the schema file so editors can che
 
 ## Layers (`nodes`)
 
-Layers are kept in one flat object instead of being nested. Each layer says which page or
-frame contains it with `parentId`, and pages and frames list their children in order,
-back to front, with `childIds`. A layer's parent must be a page or a frame.
+Layers are kept in one flat object instead of being nested. Each layer says which page,
+frame or group contains it with `parentId`, and pages, frames and groups list their
+children in order, back to front, with `childIds`. A layer's parent must be a page, a
+frame or a group.
 
 ### Every layer
 
-| Property    | Type       | Meaning                                                           |
-| ----------- | ---------- | ----------------------------------------------------------------- |
-| `id`        | text       | Layer ID, starting with `node_`. Must match its key.              |
-| `type`      | text       | `frame`, `rectangle`, `ellipse`, `polygon`, `star` or `line`.     |
-| `name`      | text       | Layer name shown in the layers panel.                             |
-| `parentId`  | text       | ID of the page or frame that contains it.                         |
-| `x`, `y`    | number     | Position of the top-left corner, relative to the parent frame     |
-|             |            | (or to the page for top-level layers), before rotation.           |
-| `width`     | number     | Width, 0 or more.                                                 |
-| `height`    | number     | Height, 0 or more.                                                |
-| `rotation`  | number     | Degrees clockwise around the center (DXH Studio saves -180–180).  |
-| `visible`   | true/false | Hidden layers are not drawn and can't be clicked.                 |
-| `locked`    | true/false | Locked layers are drawn but can't be selected on the canvas.      |
-| `opacity`   | number     | 0 (invisible) to 1 (solid). Applies to the layer and its content. |
-| `blendMode` | text       | How the layer mixes with what is under it (see below).            |
-| `fills`     | list       | Fills, drawn bottom to top.                                       |
-| `strokes`   | list       | Strokes (outlines), drawn bottom to top over the fills.           |
-| `effects`   | list       | Shadows and blurs.                                                |
+| Property    | Type       | Meaning                                                              |
+| ----------- | ---------- | -------------------------------------------------------------------- |
+| `id`        | text       | Layer ID, starting with `node_`. Must match its key.                 |
+| `type`      | text       | `frame`, `group`, `rectangle`, `ellipse`, `polygon`, `star`, `line`. |
+| `name`      | text       | Layer name shown in the layers panel.                                |
+| `parentId`  | text       | ID of the page or frame that contains it.                            |
+| `x`, `y`    | number     | Position of the top-left corner, relative to the parent frame        |
+|             |            | (or to the page for top-level layers), before rotation.              |
+| `width`     | number     | Width, 0 or more.                                                    |
+| `height`    | number     | Height, 0 or more.                                                   |
+| `rotation`  | number     | Degrees clockwise around the center (DXH Studio saves -180–180).     |
+| `visible`   | true/false | Hidden layers are not drawn and can't be clicked.                    |
+| `locked`    | true/false | Locked layers are drawn but can't be selected on the canvas.         |
+| `opacity`   | number     | 0 (invisible) to 1 (solid). Applies to the layer and its content.    |
+| `blendMode` | text       | How the layer mixes with what is under it (see below).               |
+| `fills`     | list       | Fills, drawn bottom to top.                                          |
+| `strokes`   | list       | Strokes (outlines), drawn bottom to top over the fills.              |
+| `effects`   | list       | Shadows and blurs.                                                   |
 
 `blendMode` is one of `normal`, `darken`, `multiply`, `color-burn`, `lighten`, `screen`,
 `color-dodge`, `overlay`, `soft-light`, `hard-light`, `difference`, `exclusion`, `hue`,
@@ -91,6 +92,18 @@ Everything a rectangle has, plus:
 | `clipContent` | true/false           | Hides the parts of child layers outside the frame. |
 | `childIds`    | list of IDs          | Layers inside the frame, from back to front.       |
 | `layoutGrids` | list of layout grids | Column, row or square guides drawn over the frame. |
+
+### Group (`"type": "group"`)
+
+| Property   | Type        | Meaning                                  |
+| ---------- | ----------- | ---------------------------------------- |
+| `childIds` | list of IDs | Layers in the group, from back to front. |
+
+A group holds layers together so they move, resize and hide as one. Its box always fits
+its children exactly: DXH Studio refits it whenever a child changes, and removes a group
+that becomes empty. Children's positions are relative to the group's top-left corner. A
+group draws nothing itself: its `fills`, `strokes` and `effects` are empty lists, and its
+`opacity` applies to everything inside it.
 
 ### Fills
 
@@ -142,7 +155,7 @@ Each asset has either `data` or `path`, never both.
 
 ```json
 {
-  "formatVersion": 3,
+  "formatVersion": 4,
   "type": "design",
   "id": "doc_V1StGXR8Z5jdHi6B",
   "name": "Poster",
@@ -233,3 +246,4 @@ again. A file from a newer DXH Studio is not opened (DXH-FILE-004) so nothing in
 | 3       | Ellipse, polygon, star and line layers; gradient and image fills; strokes;   |
 |         | shadows and blurs; blend modes. Version 2 layers get `blendMode: "normal"`   |
 |         | and no strokes or effects.                                                   |
+| 4       | Group layers. Version 3 files have no groups and open unchanged.             |

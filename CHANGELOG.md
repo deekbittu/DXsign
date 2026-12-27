@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Phase 1, milestone 1C: layers, pages and editing
+
+- The layers panel shows the pages of the design and the layers of the current page as
+  a tree, front-most first. Click to select (Shift and Ctrl/Cmd add), double-click to
+  rename, use the eye and lock buttons to hide or lock, and drag rows to reorder layers
+  or move them into a frame or group. Long pages stay fast because only visible rows are
+  drawn.
+- Pages: add, rename, delete and switch. Each page remembers where the view was.
+- Groups (Ctrl/Cmd+G, ungroup with Ctrl/Cmd+Shift+G). A group's box always fits its
+  layers; resizing a group scales them.
+- Copy, cut, paste and duplicate (Ctrl/Cmd+C, X, V, D). Copies also go to the system
+  clipboard, so they can be pasted into another DXH Studio window.
+- Bring forward, send backward, bring to front, send to back (Ctrl/Cmd+] and [, with
+  Shift for front and back). Hide or show the selection (Ctrl/Cmd+Shift+H) and lock it
+  (Ctrl/Cmd+Shift+L).
+- New Edit menu. Undo and Redo name the change they take back, such as "Undo paste".
+- Keyboard shortcuts dialog (Ctrl/Cmd+/ or Edit > Keyboard shortcuts).
+- File format version 4 (see FORMAT.md).
+
 ### Phase 1, milestone 1B: shapes and properties
 
 - New tools: ellipse (O), polygon, star, line (L) and arrow (Shift+L). Lines snap to 45°
