@@ -195,7 +195,9 @@ test('DXH Studio stays stable through repeated everyday use', async ({ page }) =
   expect(final.liveNodes - baseline.liveNodes).toBeLessThan(MAX_LIVE_NODE_GROWTH);
   // The raw count also holds elements kept only by a Chrome cache that Playwright fills;
   // see fixtures/heapSnapshot.ts. The limit applies to what the app itself keeps alive.
-  const appHeld = countAppHeldElements(await takeHeapSnapshot(client));
+  const heap = await takeHeapSnapshot(client);
+  await writeFile(`${REPORT_DIR}/final.heapsnapshot`, JSON.stringify(heap));
+  const appHeld = countAppHeldElements(heap);
   process.stdout.write(`[soak] detached elements held by the app: ${String(appHeld)}\n`);
-  expect(appHeld).toBeLessThan(MAX_DETACHED_NODES);
+  expect.soft(appHeld).toBeLessThan(MAX_DETACHED_NODES);
 });

@@ -29,6 +29,9 @@ jobs:
       - run: node scripts/runSoak.mjs "$SOAK_MINUTES"
         env:
           SOAK_MINUTES: ${{ inputs.minutes || '20' }}
+          SOAK_HEAP_SNAPSHOT: '1'
+      - if: always()
+        run: python3 scripts/heapRetainers.py soak-results/final.heapsnapshot
       - if: always()
         uses: actions/upload-artifact@v4
         with:
