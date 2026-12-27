@@ -12,6 +12,7 @@ import { pressPointEdit } from './pointEditTool';
 import { isEditingText } from '../text/textEditing';
 import { pressWhileEditingText } from '../text/textPointer';
 import { usePointEditStore } from '../vector/pointEditState';
+import { startLayoutReorderSession, sharedAutoLayoutParent } from './layoutReorderSession';
 import { startMoveSession } from './moveSession';
 import { startResizeSession } from './resizeSession';
 import { startRotateSession } from './rotateSession';
@@ -81,7 +82,12 @@ export const moveTool: Tool = {
     if (frameHit?.hit.kind === 'rotate')
       return startRotateSession(selectedIds, frameHit.frame, info);
     const dragIds = selectFromClick(info);
-    if (dragIds) return startMoveSession(dragIds, info);
+    if (dragIds) {
+      const layoutFrame = sharedAutoLayoutParent(currentDocument(), dragIds);
+      return layoutFrame
+        ? startLayoutReorderSession(dragIds, layoutFrame, info)
+        : startMoveSession(dragIds, info);
+    }
     if (!info.shiftKey) useEditorStore.getState().select([]);
     return startMarqueeSession(info, info.shiftKey ? useEditorStore.getState().selectedIds : []);
   },

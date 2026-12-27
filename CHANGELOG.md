@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Phase 1, milestone 1F: layout
+
+- Align and distribute: buttons at the top of the properties panel, or Alt+A, D, W, S
+  (left, right, top, bottom), Alt+H and Alt+V (centers), Alt+Shift+H and Alt+Shift+V
+  (distribute). One layer aligns to its frame; several align to each other.
+- Constraints: layers in a frame can stay pinned left, right, to both sides, centered or
+  scale when the frame is resized (Constraints and resizing section).
+- Auto Layout: Shift+A wraps the selection in a frame that places its layers in a row or
+  column, guessing direction and gap from where they are. Set direction, wrap, gap,
+  padding and alignment in the Auto Layout section. Width and height can be fixed, hug
+  contents or fill the frame. Drag a layer inside an Auto Layout frame to reorder it.
+- File format version 7 (see FORMAT.md).
+
 ### Phase 1, milestone 1E: text and fonts
 
 - Text tool (T): click and type for a line that grows as you type, or drag a box for

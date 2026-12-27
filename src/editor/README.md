@@ -14,7 +14,8 @@ The editing surface: the canvas, the tools and the view.
   - move tool: select, Shift-click to add, Ctrl/Cmd-click for the deepest layer, drag to
     move, drag a handle to resize (Shift keeps the ratio, Alt resizes from the center),
     drag just outside a corner to rotate (Shift snaps to 15°), drag on empty canvas to
-    select with a box;
+    select with a box; dragging layers inside an Auto Layout frame reorders them
+    (`tools/layoutReorderSession.ts`);
   - frame, rectangle, ellipse, polygon and star tools: drag to draw, click for 100 × 100;
     drawing inside a frame puts the new layer in it;
   - line and arrow tools: drag from start to end (Shift snaps to 45°), click for a

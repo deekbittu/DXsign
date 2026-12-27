@@ -1,5 +1,5 @@
 // IDs and groups of the editor shortcuts. Their names for people are in messages.shortcuts.
-export const SHORTCUT_GROUPS = ['tools', 'edit', 'arrange', 'view'] as const;
+export const SHORTCUT_GROUPS = ['tools', 'edit', 'arrange', 'layout', 'view'] as const;
 
 /** "hidden" shortcuts work but are not listed separately in the dialog. */
 export type ShortcutGroup = (typeof SHORTCUT_GROUPS)[number] | 'hidden';
@@ -44,4 +44,13 @@ export type ShortcutId =
   | 'rulers'
   | 'layoutGrids'
   | 'pixelGrid'
-  | 'shortcuts';
+  | 'shortcuts'
+  | 'alignLeft'
+  | 'alignCenterX'
+  | 'alignRight'
+  | 'alignTop'
+  | 'alignCenterY'
+  | 'alignBottom'
+  | 'distributeHorizontal'
+  | 'distributeVertical'
+  | 'autoLayout';

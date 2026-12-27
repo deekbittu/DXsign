@@ -128,7 +128,7 @@ export function ColorProp({ label, value, onChange }: ColorPropProps) {
 interface SectionProps {
   readonly title: string;
   readonly addLabel?: string;
-  readonly onAdd?: () => void;
+  readonly onAdd?: (() => void) | undefined;
   readonly children: ReactNode;
 }
 

@@ -5,6 +5,7 @@
 // the same document, so new IDs are made before the command is created.
 import type { DxhAsset, DxhDocument, DxhPage } from '../documentModel';
 import type { DxhNode, NodeId } from '../nodes/nodeTypes';
+import { settleLayout } from '../layout/settleLayout';
 import type { Command } from './command';
 
 export type DocumentEdit = (document: DxhDocument) => DxhDocument;
@@ -56,7 +57,7 @@ export function editCommand(label: string, edit: DocumentEdit): Command {
   return {
     label,
     do: (document) => {
-      const after = edit(document);
+      const after = settleLayout(document, edit(document));
       changes = diffDocuments(document, after);
       return after;
     },

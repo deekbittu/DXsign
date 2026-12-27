@@ -6,6 +6,8 @@ import type { DxhDocument } from '../documentModel';
 import type { DxhNode, NodeId } from '../nodes/nodeTypes';
 import { syncGroups } from '../nodes/groupFit';
 import { fitTextNode } from '../nodes/textFit';
+import { settleLayout } from '../layout/settleLayout';
+import { fitLayoutSizing } from '../layout/layoutSizing';
 import type { Command } from './command';
 import { editCommand } from './editCommand';
 
@@ -17,14 +19,16 @@ function applyChanges(document: DxhDocument, changes: NodeChanges): DxhDocument 
     const node = nodes[id];
     if (!node) continue;
     const next = { ...node, ...change } as DxhNode;
-    nodes[id] = next.type === 'text' ? fitTextNode(next, change) : next;
+    const sized = fitLayoutSizing(next, change, nodes[next.parentId]);
+    nodes[id] = sized.type === 'text' ? fitTextNode(sized, change) : sized;
   }
   return { ...document, nodes };
 }
 
 /** Applies changes to a document without making a command, for live previews while dragging. */
 export function previewNodeChanges(document: DxhDocument, changes: NodeChanges): DxhDocument {
-  return syncGroups(document, applyChanges(document, changes), Object.keys(changes));
+  const ids = Object.keys(changes);
+  return settleLayout(document, syncGroups(document, applyChanges(document, changes), ids), ids);
 }
 
 export function updateNodesCommand(label: string, changes: NodeChanges): Command {

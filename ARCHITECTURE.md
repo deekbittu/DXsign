@@ -79,6 +79,12 @@ which the main thread parses faster than the browser can copy a large object tre
   a missing family is drawn in IBM Plex Sans. The document layer can't load fonts, so
   the renderer registers a measurer (`document/nodes/textFit.ts`) that commands use to
   keep auto-sized text boxes fitting their text.
+- Layout lives in `document/layout`. Every `editCommand` (and every drag preview) runs
+  `settleLayout` on the layers the edit touched: resized plain frames move their children
+  by constraints, and Auto Layout frames touched by the edit place their children again,
+  deepest first, rippling up through hug frames. It is pure and gives the same result if
+  run twice, so undo stays exact. Auto Layout children are saved with their laid-out
+  boxes, so the renderer and file readers need no layout code.
 - The layers panel is a virtualized React Aria tree that shares the editor's selection.
   It reads the saved document, not the drag preview, so dragging on the canvas doesn't
   rebuild it every frame.

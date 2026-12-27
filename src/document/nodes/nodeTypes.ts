@@ -48,6 +48,44 @@ export const BLEND_MODES = [
 
 export type BlendMode = (typeof BLEND_MODES)[number];
 
+/** How a layer follows its frame when the frame is resized (missing: left and top). */
+export interface Constraints {
+  readonly horizontal: 'left' | 'right' | 'left-right' | 'center' | 'scale';
+  readonly vertical: 'top' | 'bottom' | 'top-bottom' | 'center' | 'scale';
+}
+
+/**
+ * Sizing on each axis: fixed keeps the size, hug fits an Auto Layout frame to its
+ * content, fill stretches a layer in an Auto Layout frame to share the free space.
+ */
+export type LayoutSizingMode = 'fixed' | 'hug' | 'fill';
+
+export interface LayoutSizing {
+  readonly horizontal: LayoutSizingMode;
+  readonly vertical: LayoutSizingMode;
+}
+
+export interface Padding {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
+/** Places a frame's children in a row or column, like CSS flexbox. */
+export interface AutoLayout {
+  readonly direction: 'horizontal' | 'vertical';
+  /** Space between children. */
+  readonly gap: number;
+  readonly padding: Padding;
+  /** Horizontal layouts only: start a new row when children don't fit. */
+  readonly wrap: boolean;
+  /** Along the direction. */
+  readonly primaryAlign: 'start' | 'center' | 'end' | 'space-between';
+  /** Across the direction. */
+  readonly counterAlign: 'start' | 'center' | 'end';
+}
+
 /** Fields every layer has. */
 export interface NodeBase {
   readonly id: NodeId;
@@ -70,6 +108,9 @@ export interface NodeBase {
   readonly effects: readonly Effect[];
   /** When true, this layer is a mask: layers above it in the same parent show only inside it. */
   readonly isMask?: boolean;
+  readonly constraints?: Constraints;
+  /** Missing means fixed on both axes. */
+  readonly layoutSizing?: LayoutSizing;
 }
 
 export interface RectangleNode extends NodeBase {
@@ -115,6 +156,8 @@ export interface FrameNode extends NodeBase {
   /** Child layers, back to front. */
   readonly childIds: readonly NodeId[];
   readonly layoutGrids: readonly LayoutGrid[];
+  /** Present when the frame arranges its children itself. */
+  readonly autoLayout?: AutoLayout;
 }
 
 /** A point of a vector path. Handles are absolute positions; a missing handle means a sharp corner. */

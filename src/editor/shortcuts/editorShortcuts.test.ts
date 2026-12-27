@@ -18,8 +18,12 @@ describe('editor shortcuts', () => {
     expect(findShortcut(key('KeyR', { shiftKey: true }))).toBeDefined();
   });
 
-  it('ignores keys with Alt and unknown keys', () => {
-    expect(findShortcut(key('KeyV', { altKey: true }))).toBeUndefined();
+  it('tells Alt combinations apart, and ignores unknown keys', () => {
+    expect(findShortcut(key('KeyV', { altKey: true }))?.id).toBe('alignCenterY');
+    expect(findShortcut(key('KeyV', { altKey: true, shiftKey: true }))?.id).toBe(
+      'distributeVertical',
+    );
+    expect(findShortcut(key('KeyV', { altKey: true, ctrlKey: true }))).toBeUndefined();
     expect(findShortcut(key('KeyQ'))).toBeUndefined();
   });
 });

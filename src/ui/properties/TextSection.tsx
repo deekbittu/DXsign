@@ -1,15 +1,7 @@
 // The Text section for selected text layers: font, size, line height, letter spacing,
 // alignment and how the box sizes, plus buttons to add fonts. Each change is one undo step,
 // and auto-sized boxes are measured again.
-import {
-  ActionButton,
-  ActionGroup,
-  Flex,
-  Grid,
-  Item,
-  NumberField,
-  Text,
-} from '@adobe/react-spectrum';
+import { ActionButton, Flex, Grid, NumberField } from '@adobe/react-spectrum';
 import AlignBottom from '@spectrum-icons/workflow/AlignBottom';
 import AlignMiddle from '@spectrum-icons/workflow/AlignMiddle';
 import AlignTop from '@spectrum-icons/workflow/AlignTop';
@@ -17,10 +9,10 @@ import TextAlignCenter from '@spectrum-icons/workflow/TextAlignCenter';
 import TextAlignJustify from '@spectrum-icons/workflow/TextAlignJustify';
 import TextAlignLeft from '@spectrum-icons/workflow/TextAlignLeft';
 import TextAlignRight from '@spectrum-icons/workflow/TextAlignRight';
-import type { ReactElement } from 'react';
 import type { TextNode } from '../../document/nodes/nodeTypes';
 import { canUseLocalFonts } from '../../fonts/addFonts';
 import { messages } from '../messages';
+import { ChoiceGroup } from './ChoiceGroup';
 import { NumberProp, PropertySection } from './fields';
 import { commitChange, sharedValue } from './selectionEdits';
 import { TextFontFields } from './TextFontFields';
@@ -32,48 +24,6 @@ const MIN_FONT_SIZE = 1;
 function commitText(field: string, change: Partial<TextNode>): void {
   commitChange(messages.commands.changeProperty(field), (node) =>
     node.type === 'text' ? change : null,
-  );
-}
-
-interface ChoiceGroupProps<Key extends string> {
-  readonly label: string;
-  readonly value: Key | null;
-  readonly choices: Readonly<Record<Key, string>>;
-  readonly icons?: Readonly<Record<Key, ReactElement>>;
-  readonly onChange: (value: Key) => void;
-}
-
-function ChoiceGroup<Key extends string>({
-  label,
-  value,
-  choices,
-  icons,
-  onChange,
-}: ChoiceGroupProps<Key>) {
-  const keys = Object.keys(choices) as Key[];
-  return (
-    <ActionGroup
-      aria-label={label}
-      selectionMode="single"
-      disallowEmptySelection
-      isQuiet
-      density="compact"
-      buttonLabelBehavior={icons ? 'hide' : 'show'}
-      selectedKeys={value ? [value] : []}
-      onSelectionChange={(selected) => {
-        if (selected === 'all') return;
-        const [key] = [...selected];
-        const match = keys.find((option) => option === key);
-        if (match) onChange(match);
-      }}
-    >
-      {keys.map((key) => (
-        <Item key={key} aria-label={choices[key]}>
-          {icons ? icons[key] : null}
-          <Text>{choices[key]}</Text>
-        </Item>
-      ))}
-    </ActionGroup>
   );
 }
 

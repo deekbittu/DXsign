@@ -26,6 +26,7 @@ import { flattenSelection } from '../actions/vectorActions';
 import { startPointEditing } from '../tools/pointEditTool';
 import { zoomIn, zoomOut, zoomTo100, zoomToFit, zoomToSelection } from '../actions/viewActions';
 import { useEditorStore, type ToolId } from '../editorStore';
+import { LAYOUT_SHORTCUTS } from './layoutShortcuts';
 import { useShortcutDialogStore } from './shortcutDialogStore';
 import type { ShortcutGroup, ShortcutId } from './shortcutNames';
 
@@ -34,6 +35,8 @@ export interface KeyCombo {
   /** Ctrl on Windows and Linux, Cmd on macOS. */
   readonly command?: boolean;
   readonly shift?: boolean;
+  /** Alt on Windows and Linux, Option on macOS. */
+  readonly alt?: boolean;
 }
 
 export interface Shortcut {
@@ -235,6 +238,7 @@ export const EDITOR_SHORTCUTS: readonly Shortcut[] = [
   ...EDIT,
   ...ARRANGE,
   ...MORE_NUDGES,
+  ...LAYOUT_SHORTCUTS,
   ...VIEW,
 ];
 
@@ -243,7 +247,7 @@ export function matchesCombo(event: KeyboardEvent, combo: KeyCombo): boolean {
     event.code === combo.code &&
     (event.ctrlKey || event.metaKey) === (combo.command ?? false) &&
     event.shiftKey === (combo.shift ?? false) &&
-    !event.altKey
+    event.altKey === (combo.alt ?? false)
   );
 }
 

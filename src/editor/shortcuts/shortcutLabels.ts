@@ -30,8 +30,14 @@ function keyName(code: string): string {
 
 export function comboLabel(combo: KeyCombo, isMac = IS_MAC): string {
   const key = keyName(combo.code);
-  if (isMac) return `${combo.shift ? '⇧' : ''}${combo.command ? '⌘' : ''}${key}`;
-  const parts = [combo.command ? 'Ctrl' : '', combo.shift ? 'Shift' : '', key];
+  if (isMac)
+    return `${combo.alt ? '⌥' : ''}${combo.shift ? '⇧' : ''}${combo.command ? '⌘' : ''}${key}`;
+  const parts = [
+    combo.command ? 'Ctrl' : '',
+    combo.alt ? 'Alt' : '',
+    combo.shift ? 'Shift' : '',
+    key,
+  ];
   return parts.filter((part) => part !== '').join('+');
 }
 

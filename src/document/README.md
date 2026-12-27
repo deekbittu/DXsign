@@ -18,3 +18,5 @@ The DXH Studio document and the only way to change it.
 - `commands/editCommand.ts` makes a command from a plain edit function and remembers only
   what changed, for edits that touch many places (group, move between parents, paste,
   pages). `nodes/groupFit.ts` keeps groups fitted to their children.
+- `layout/` holds align, distribute, constraints and Auto Layout. Every edit command runs
+  `layout/settleLayout.ts`, so frames keep their children laid out (see its README).
