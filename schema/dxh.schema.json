@@ -13,7 +13,7 @@
     },
     "formatVersion": {
       "description": "Version of the .dxh format. Older versions are upgraded when opened.",
-      "const": 5
+      "const": 6
     },
     "type": {
       "description": "\"design\" for design files, \"board\" for whiteboards.",
@@ -107,6 +107,9 @@
         },
         {
           "$ref": "#/$defs/vectorNode"
+        },
+        {
+          "$ref": "#/$defs/textNode"
         }
       ]
     },
@@ -1465,6 +1468,165 @@
         "isMask": {
           "type": "boolean",
           "description": "Layers above this one in the same parent show only inside it."
+        }
+      }
+    },
+    "textNode": {
+      "description": "Text in one font and size. Fills color the letters.",
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name",
+        "parentId",
+        "x",
+        "y",
+        "width",
+        "height",
+        "rotation",
+        "visible",
+        "locked",
+        "opacity",
+        "blendMode",
+        "fills",
+        "strokes",
+        "effects",
+        "characters",
+        "fontFamily",
+        "fontWeight",
+        "italic",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "textAlign",
+        "verticalAlign",
+        "sizing"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "text"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^node_[A-Za-z0-9_-]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "parentId": {
+          "description": "ID of the page or frame that contains this layer.",
+          "type": "string"
+        },
+        "x": {
+          "description": "Left edge, in the parent's coordinates, before rotation.",
+          "type": "number"
+        },
+        "y": {
+          "description": "Top edge, in the parent's coordinates, before rotation.",
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rotation": {
+          "description": "Degrees, clockwise, around the layer's center.",
+          "type": "number"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "opacity": {
+          "$ref": "#/$defs/unitInterval"
+        },
+        "fills": {
+          "description": "Fills from bottom to top.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/paint"
+          }
+        },
+        "blendMode": {
+          "description": "How the layer mixes with what is behind it.",
+          "enum": [
+            "normal",
+            "darken",
+            "multiply",
+            "color-burn",
+            "lighten",
+            "screen",
+            "color-dodge",
+            "overlay",
+            "soft-light",
+            "hard-light",
+            "difference",
+            "exclusion",
+            "hue",
+            "saturation",
+            "color",
+            "luminosity"
+          ]
+        },
+        "strokes": {
+          "description": "Strokes from bottom to top.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stroke"
+          }
+        },
+        "effects": {
+          "description": "Shadows and blurs.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "isMask": {
+          "type": "boolean",
+          "description": "Layers above this one in the same parent show only inside it."
+        },
+        "characters": {
+          "type": "string"
+        },
+        "fontFamily": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fontWeight": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "italic": {
+          "type": "boolean"
+        },
+        "fontSize": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "lineHeight": {
+          "description": "Pixels, or null for the font's own line height.",
+          "type": ["number", "null"]
+        },
+        "letterSpacing": {
+          "type": "number"
+        },
+        "textAlign": {
+          "enum": ["left", "center", "right", "justify"]
+        },
+        "verticalAlign": {
+          "enum": ["top", "middle", "bottom"]
+        },
+        "sizing": {
+          "enum": ["auto-width", "auto-height", "fixed"]
         }
       }
     }

@@ -18,6 +18,7 @@ import { expandRect, rectCorners, rectFromPoints, type Rect } from '../document/
 import { pageToScreen, visiblePageRect, type Camera } from '../editor/camera/camera';
 import { planContentUpdate, type ContentView } from './contentPlan';
 import { drawContent } from './draw/drawContent';
+import { clearTextLayouts } from './text/textLayout';
 import { ImageCache } from './draw/imageCache';
 import { ShapePaths } from './draw/shapePath';
 import { drawOverlays } from './overlays/drawOverlays';
@@ -47,6 +48,8 @@ export interface RenderInput {
   readonly camera: Camera;
   readonly backgroundColor: string;
   readonly overlay: OverlayState;
+  /** Goes up when fonts are added; text is then laid out and drawn again. */
+  readonly fontsVersion: number;
 }
 
 export class CanvasRenderer {
@@ -93,6 +96,10 @@ export class CanvasRenderer {
 
   setInput(input: RenderInput): void {
     if (input === this.input) return;
+    if (this.input && this.input.fontsVersion !== input.fontsVersion) {
+      clearTextLayouts();
+      currentScene.clear();
+    }
     this.input = input;
     this.requestRender();
   }

@@ -1,10 +1,11 @@
 // Drop shadows (drawn behind the layer) and inner shadows (drawn on top of its fills,
 // inside its outline). Blur values follow the usual design-tool convention: the blur is
-// twice the Gaussian sigma. Spread grows or shrinks the shadow's outline.
+// twice the Gaussian sigma. Spread grows or shrinks the shadow's outline. Text gets drop
+// shadows from its letters (no spread) and no inner shadows.
 import type { Path } from 'canvaskit-wasm';
-import type { DxhNode, ShadowEffect } from '../../document/nodes/nodeTypes';
+import type { DxhNode, ShadowEffect, TextNode } from '../../document/nodes/nodeTypes';
 import type { DrawContext } from './drawContext';
-import { clipOutline } from './drawOutline';
+import { clipOutline, drawOutline } from './drawOutline';
 import { skColor } from './paintColor';
 
 const BLUR_TO_SIGMA = 0.5;
@@ -36,10 +37,10 @@ function spreadOutline(context: DrawContext, node: DxhNode, spread: number): Pat
   return result;
 }
 
-/** Draws `path` blurred, in the shadow's color, moved by the shadow's offset. */
+/** Draws `path` (or, for text, the letters) blurred, in the shadow's color, offset. */
 function drawBlurred(
   context: DrawContext,
-  path: Path,
+  path: Path | TextNode,
   effect: ShadowEffect,
   opacity: number,
 ): void {
@@ -52,7 +53,8 @@ function drawBlurred(
   paint.setMaskFilter(blur);
   canvas.save();
   canvas.translate(effect.x, effect.y);
-  canvas.drawPath(path, paint);
+  if ('type' in path) drawOutline(context, path, paint);
+  else canvas.drawPath(path, paint);
   canvas.restore();
   paint.setMaskFilter(null);
   blur?.delete();
@@ -64,6 +66,10 @@ function drawDropShadow(
   effect: ShadowEffect,
   opacity: number,
 ): void {
+  if (node.type === 'text') {
+    drawBlurred(context, node, effect, opacity);
+    return;
+  }
   const outline = spreadOutline(context, node, effect.spread);
   if (!outline) return;
   drawBlurred(context, outline, effect, opacity);
@@ -77,7 +83,7 @@ function drawInnerShadow(
   opacity: number,
 ): void {
   const { canvasKit, canvas } = context;
-  if (node.type === 'line') return;
+  if (node.type === 'line' || node.type === 'text') return;
   const hole = spreadOutline(context, node, -effect.spread);
   if (!hole) return;
   const reach = shadowReach(effect) + 1;

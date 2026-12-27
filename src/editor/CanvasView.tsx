@@ -2,11 +2,13 @@
 // passes pointer and keyboard input to the tools, shows rulers, or explains why it can't draw.
 import { useEffect, useRef } from 'react';
 import { Button, View } from '@adobe/react-spectrum';
+import { useFonts } from '../fonts/useFonts';
 import { CANVAS_BACKGROUND_COLORS } from '../render/canvasColors';
 import { ProblemAlert } from '../ui/feedback/ProblemAlert';
 import { messages } from '../ui/messages';
 import { useThemeStore } from '../ui/theme/themeStore';
 import { Rulers } from './rulers/Rulers';
+import { TextEditor } from './text/TextEditor';
 import { useEditorShortcuts } from './shortcuts/useEditorShortcuts';
 import { useCanvasInput } from './useCanvasInput';
 import { useCanvasRenderer } from './useCanvasRenderer';
@@ -48,6 +50,7 @@ export function CanvasView() {
   useCanvasInput(canvasRef, isReady);
   useEditorShortcuts();
   useDocumentView();
+  useFonts(isReady);
 
   useEffect(() => {
     if (status.state === 'ready' && renderInput) status.renderer.setInput(renderInput);
@@ -68,6 +71,7 @@ export function CanvasView() {
         data-state={isReady ? 'ready' : status.state}
         style={fillParent}
       />
+      <TextEditor />
       <Rulers />
       {status.state === 'failed' ? <CanvasProblem details={status.details} /> : null}
     </View>

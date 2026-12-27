@@ -6,6 +6,7 @@ import { moveTool } from './moveTool';
 import { pencilTool } from './pencilTool';
 import { penTool } from './penTool';
 import { shapeTool } from './shapeTool';
+import { textTool } from './textTool';
 import type { Tool } from './toolTypes';
 
 export const TOOLS: Readonly<Record<ToolId, Tool>> = {
@@ -20,4 +21,5 @@ export const TOOLS: Readonly<Record<ToolId, Tool>> = {
   arrow: lineTool(true),
   pen: penTool,
   pencil: pencilTool,
+  text: textTool,
 };

@@ -45,8 +45,12 @@ function drawLineCaps(context: DrawContext, node: LineNode, weight: number): voi
   if (node.startCap === 'arrow') drawArrowhead(context, 0, y, -1, weight);
 }
 
-/** Open vector paths have no inside or outside, so their strokes are always centered. */
+/**
+ * Open vector paths (and letters, which are drawn from glyph runs rather than one outline)
+ * get centered strokes only.
+ */
 export function hasOpenPath(node: DxhNode): boolean {
+  if (node.type === 'text') return true;
   return node.type === 'vector' && node.paths.some((path) => !path.closed);
 }
 

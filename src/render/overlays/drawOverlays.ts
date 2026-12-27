@@ -9,6 +9,7 @@ import { visiblePageRect, type ViewportSize } from '../../editor/camera/camera';
 import { drawLayoutGrids, drawPixelGrid } from './drawGrids';
 import { drawFrameLabels, drawGuides } from './drawGuides';
 import { drawHover, drawMarquee, drawSelectionFrame } from './drawSelection';
+import { drawTextEditing } from './drawTextEditing';
 import { drawVectorPoints } from './drawVectorPoints';
 import type { OverlayState } from './overlayTypes';
 import type { ScreenPainter } from './screenPainter';
@@ -34,7 +35,9 @@ export function drawOverlays(
   );
   drawFrameLabels(painter, scene, topLevelFrames, selected, colors);
   drawGuides(painter, overlay.guides, colors);
-  if (overlay.pointEdit) {
+  if (overlay.textEdit) {
+    drawTextEditing(painter, scene, overlay.textEdit, colors);
+  } else if (overlay.pointEdit) {
     drawVectorPoints(painter, scene, overlay.pointEdit, colors);
   } else {
     const frame = selectionFrame(scene, overlay.selectedIds);

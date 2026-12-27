@@ -9,6 +9,8 @@ import { selectionFrame } from '../selection/selectionFrame';
 import { currentDocument, syncedScene } from './editorContext';
 import { startMarqueeSession } from './marqueeSession';
 import { pressPointEdit } from './pointEditTool';
+import { isEditingText } from '../text/textEditing';
+import { pressWhileEditingText } from '../text/textPointer';
 import { usePointEditStore } from '../vector/pointEditState';
 import { startMoveSession } from './moveSession';
 import { startResizeSession } from './resizeSession';
@@ -51,6 +53,7 @@ function selectFromClick(info: PointerInfo): readonly string[] | null {
 export const moveTool: Tool = {
   hover(info) {
     if (usePointEditStore.getState().layerId) return 'default';
+    if (isEditingText()) return 'text';
     const frameHit = frameHitAt(info);
     if (frameHit) {
       useEditorStore.getState().setHovered(null);
@@ -63,6 +66,10 @@ export const moveTool: Tool = {
     return 'default';
   },
   press(info): ToolSession | null {
+    if (isEditingText()) {
+      const textSession = pressWhileEditingText(info);
+      if (textSession !== undefined) return textSession;
+    }
     if (usePointEditStore.getState().layerId) {
       const pointSession = pressPointEdit(info);
       if (pointSession !== undefined) return pointSession;

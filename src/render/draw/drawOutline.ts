@@ -1,8 +1,9 @@
 // Draws or clips to a layer's outline. Rectangles and ellipses use CanvasKit's direct calls,
 // which are faster than paths when a page has thousands of layers; other shapes use the
-// cached path.
+// cached path. Text draws its letters, and clips to its box.
 import type { ClipOp, Paint } from 'canvaskit-wasm';
-import type { DxhNode } from '../../document/nodes/nodeTypes';
+import type { DxhNode, TextNode } from '../../document/nodes/nodeTypes';
+import { layoutText } from '../text/textLayout';
 import type { DrawContext } from './drawContext';
 
 const HALF = 0.5;
@@ -14,6 +15,7 @@ type SimpleShape =
 
 function simpleShape(node: DxhNode): SimpleShape {
   if (node.type === 'ellipse') return { kind: 'oval' };
+  if (node.type === 'text') return { kind: 'rect', radius: 0 };
   if (node.type === 'rectangle' || node.type === 'frame') {
     const radius = Math.max(0, Math.min(node.cornerRadius, node.width * HALF, node.height * HALF));
     return { kind: 'rect', radius };
@@ -21,8 +23,19 @@ function simpleShape(node: DxhNode): SimpleShape {
   return { kind: 'path' };
 }
 
+/** Draws a text layer's letters with `paint`. Nothing is drawn until fonts are loaded. */
+function drawText(context: DrawContext, node: TextNode, paint: Paint): void {
+  const layout = layoutText(node);
+  if (!layout) return;
+  for (const blob of layout.blobs) context.canvas.drawTextBlob(blob, 0, layout.offsetY, paint);
+}
+
 export function drawOutline(context: DrawContext, node: DxhNode, paint: Paint): void {
   const { canvasKit, canvas } = context;
+  if (node.type === 'text') {
+    drawText(context, node, paint);
+    return;
+  }
   const shape = simpleShape(node);
   const rect = canvasKit.XYWHRect(0, 0, node.width, node.height);
   if (shape.kind === 'oval') canvas.drawOval(rect, paint);

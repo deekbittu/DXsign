@@ -142,6 +142,33 @@ export interface VectorNode extends NodeBase {
   readonly fillRule: FillRule;
 }
 
+/** How a text layer's box follows its text. */
+export type TextSizing = 'auto-width' | 'auto-height' | 'fixed';
+export type TextAlign = 'left' | 'center' | 'right' | 'justify';
+export type TextVerticalAlign = 'top' | 'middle' | 'bottom';
+
+/**
+ * Text in one font and size. Auto width grows the box to fit each line; auto height wraps
+ * at the box's width and grows its height; fixed keeps both and lets text overflow.
+ * Fills color the letters.
+ */
+export interface TextNode extends NodeBase {
+  readonly type: 'text';
+  readonly characters: string;
+  readonly fontFamily: string;
+  /** 100 (thin) to 900 (black); 400 is regular. */
+  readonly fontWeight: number;
+  readonly italic: boolean;
+  readonly fontSize: number;
+  /** Line height in pixels; null uses the font's own line height. */
+  readonly lineHeight: number | null;
+  /** Extra space after each letter, in pixels; may be negative. */
+  readonly letterSpacing: number;
+  readonly textAlign: TextAlign;
+  readonly verticalAlign: TextVerticalAlign;
+  readonly sizing: TextSizing;
+}
+
 /**
  * Holds layers together so they move, resize and hide as one. A group has no look of its
  * own: its box always fits its children, and its opacity and blend mode apply to them.
@@ -152,7 +179,7 @@ export interface GroupNode extends NodeBase {
 }
 
 export type ShapeNode =
-  RectangleNode | EllipseNode | PolygonNode | StarNode | LineNode | VectorNode;
+  RectangleNode | EllipseNode | PolygonNode | StarNode | LineNode | VectorNode | TextNode;
 export type DxhNode = ShapeNode | FrameNode | GroupNode;
 export type NodeType = DxhNode['type'];
 
@@ -165,6 +192,7 @@ export const NODE_TYPES: readonly NodeType[] = [
   'star',
   'line',
   'vector',
+  'text',
 ];
 
 /** Layers that can contain other layers. */

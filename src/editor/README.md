@@ -23,6 +23,8 @@ The editing surface: the canvas, the tools and the view.
     pencil tool: freehand strokes, simplified and smoothed (`vector/`);
   - point editing (move tool, after a double-click or Enter on a vector): drag points
     and handles, Delete removes a point (`tools/pointEditTool.ts`);
+  - text tool (T): click for a line that grows as you type, drag for a box that wraps
+    (`text/`); double-click or Enter edits a text layer;
   - hand tool, Space, the middle button and the wheel pan; Ctrl/Cmd + wheel zooms.
     While dragging, a preview document is shown; one Command is run when the drag ends, so
     undo takes it back in one step.

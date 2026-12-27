@@ -16,6 +16,7 @@ Playwright. All libraries are free and open source (MIT, Apache 2.0, BSD or OFL)
 | `src/platform` | The platform adapter: files, fonts, storage (browser now, Tauri later) |
 | `src/render`   | CanvasKit rendering; reads the document and never changes it           |
 | `src/editor`   | Editor state, camera, tools, snapping, shortcuts and the canvas view   |
+| `src/fonts`    | Bundled, uploaded and local fonts; the missing-font check              |
 | `src/ui`       | App shell, panels, dialogs, theme, and every user-facing message       |
 
 Folders for prototyping, inspect and whiteboard are added in their phases.
@@ -71,6 +72,13 @@ which the main thread parses faster than the browser can copy a large object tre
   now (they take milliseconds for typical shapes).
 - A mask layer adds its ID to the clip list of the layers above it in the scene index, so
   the renderer clips them to its outline the same way frames clip their children.
+- Text is laid out by CanvasKit's paragraph engine (`render/text/textLayout.ts`) and
+  drawn from its glyph runs, so every paint (fills, gradients, images, strokes, drop
+  shadows) works on letters as on shapes. Each font face is registered under its own
+  alias, so a layer always gets the face it names or the nearest weight of its family;
+  a missing family is drawn in IBM Plex Sans. The document layer can't load fonts, so
+  the renderer registers a measurer (`document/nodes/textFit.ts`) that commands use to
+  keep auto-sized text boxes fitting their text.
 - The layers panel is a virtualized React Aria tree that shares the editor's selection.
   It reads the saved document, not the drag preview, so dragging on the canvas doesn't
   rebuild it every frame.

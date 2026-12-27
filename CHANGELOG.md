@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Phase 1, milestone 1E: text and fonts
+
+- Text tool (T): click and type for a line that grows as you type, or drag a box for
+  text that wraps at its width. Double-click a text layer (or press Enter) to edit it;
+  Escape finishes. Click inside the text to move the caret, drag to select.
+- New Text section in the properties panel: font, weight, italic, size, line height
+  (empty means the font's own), letter spacing, horizontal and vertical alignment, and
+  box sizing (auto width, auto height, fixed size). Resizing a text box by hand switches
+  it to wrapping or a fixed size.
+- Fonts: IBM Plex Sans and Mono are built in. Add TTF, OTF or WOFF files with Add font
+  files (they are kept for your next visit), or, in Chrome and Edge, list the fonts on
+  your computer with Use fonts on this computer.
+- Fills, gradients, images, strokes and drop shadows work on text.
+- Opening a design with fonts you don't have shows which are missing and lets you
+  replace them in one step; until then that text is shown in IBM Plex Sans.
+- File format version 6 (see FORMAT.md). New error codes DXH-FONT-001 to 003 (HELP.md).
+
 ### Phase 1, milestone 1D: vectors
 
 - Pen tool (P): click to place corner points, drag to pull out curve handles. Click the

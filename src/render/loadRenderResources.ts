@@ -1,8 +1,13 @@
-// Loads what the renderer needs before it can draw: CanvasKit and the IBM Plex Sans font
-// used for frame names and size labels. Both are bundled, so this works offline.
+// Loads what the renderer needs before it can draw: CanvasKit, the IBM Plex Sans font
+// used for frame names and size labels, and the bundled fonts for text layers. All are
+// bundled, so this works offline.
 import type { CanvasKit, Typeface } from 'canvaskit-wasm';
 import uiFontUrl from '../ui/theme/fonts/IBMPlexSans-Regular.woff2?url';
+import { setTextMeasurer } from '../document/nodes/textFit';
+import { loadBundledFonts } from '../fonts/bundledFonts';
 import { loadCanvasKit } from './loadCanvasKit';
+import { startFontLibrary } from './text/fontLibrary';
+import { measureText } from './text/textLayout';
 
 export interface RenderResources {
   readonly canvasKit: CanvasKit;
@@ -22,6 +27,9 @@ async function loadUiTypeface(canvasKit: CanvasKit): Promise<Typeface> {
 
 async function loadAll(): Promise<RenderResources> {
   const canvasKit = await loadCanvasKit();
+  startFontLibrary(canvasKit);
+  await loadBundledFonts();
+  setTextMeasurer(measureText);
   return { canvasKit, uiTypeface: await loadUiTypeface(canvasKit) };
 }
 

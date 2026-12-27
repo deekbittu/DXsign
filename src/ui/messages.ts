@@ -90,6 +90,7 @@ export const messages = {
       arrow: 'Arrow',
       pen: 'Pen (Enter or Esc finishes the path)',
       pencil: 'Pencil',
+      text: 'Text',
       undo: 'Undo',
       redo: 'Redo',
       copy: 'Copy',
@@ -108,7 +109,7 @@ export const messages = {
       hideShow: 'Hide or show selection',
       lock: 'Lock selection',
       flatten: 'Flatten selection',
-      editPoints: 'Edit points of a path',
+      editPoints: 'Edit text or the points of a path',
       nudge: 'Move 1 pixel (any arrow key)',
       nudgeLarge: 'Move 10 pixels (any arrow key)',
       zoomIn: 'Zoom in',
@@ -226,6 +227,9 @@ export const messages = {
     untitledName: 'Untitled design',
     firstPageName: 'Page 1',
   },
+  text: {
+    fieldLabel: 'Text',
+  },
   commands: {
     renameDocument: 'Rename document',
     addLayer: (name: string) => `Add ${name}`,
@@ -258,6 +262,7 @@ export const messages = {
     drawPath: 'Draw path',
     editPoints: 'Edit points',
     deletePoint: 'Delete point',
+    editText: 'Edit text',
   },
   layers: {
     defaultNames: {
@@ -270,6 +275,7 @@ export const messages = {
       arrow: 'Arrow',
       group: 'Group',
       vector: 'Vector',
+      text: 'Text',
       maskGroup: 'Mask group',
       union: 'Union',
       subtract: 'Subtract',
@@ -285,6 +291,53 @@ export const messages = {
     name: (preset: { group: string; label?: string; width: number; height: number }) =>
       `${preset.label ?? presetGroupNames[preset.group] ?? ''} ${String(preset.width)} × ${String(preset.height)}`,
   },
+  missingFonts: {
+    title: 'Some fonts are missing',
+    explanation:
+      'This design uses fonts that aren’t on this computer. Until you replace them, that text is shown in IBM Plex Sans.',
+    replacementFor: (family: string) => `Replacement for ${family}`,
+    keep: 'Keep for now',
+    replace: 'Replace fonts',
+    replaceCommand: 'Replace missing fonts',
+  },
+  textProperties: {
+    font: 'Font',
+    weight: 'Weight',
+    italic: 'Italic',
+    size: 'Size',
+    lineHeight: 'Line height',
+    auto: 'Auto',
+    letterSpacing: 'Letter spacing',
+    align: 'Text alignment',
+    verticalAlign: 'Vertical alignment',
+    sizing: 'Box sizing',
+    missing: (family: string) => `${family} (missing)`,
+    addFontFiles: 'Add font files…',
+    useLocalFonts: 'Use fonts on this computer',
+    fontFileDescription: 'Font files',
+    localFontsListed: (count: number) =>
+      `Added ${String(count)} font families from this computer to the font list.`,
+    fontsAdded: (count: number) => `Added ${String(count)} fonts.`,
+    alignments: {
+      left: 'Align left',
+      center: 'Align center',
+      right: 'Align right',
+      justify: 'Justify',
+    },
+    verticalAlignments: { top: 'Align top', middle: 'Align middle', bottom: 'Align bottom' },
+    sizings: { 'auto-width': 'Auto width', 'auto-height': 'Auto height', fixed: 'Fixed size' },
+    weights: {
+      100: 'Thin',
+      200: 'Extra light',
+      300: 'Light',
+      400: 'Regular',
+      500: 'Medium',
+      600: 'Semibold',
+      700: 'Bold',
+      800: 'Extra bold',
+      900: 'Black',
+    } as Readonly<Record<number, string | undefined>>,
+  },
   properties: {
     mixed: 'Mixed',
     sections: {
@@ -294,6 +347,7 @@ export const messages = {
       fill: 'Fill',
       stroke: 'Stroke',
       effects: 'Effects',
+      text: 'Text',
     },
     fields: {
       x: 'X',
@@ -385,6 +439,7 @@ export const messages = {
     arrow: 'Arrow (Shift+L)',
     pen: 'Pen (P)',
     pencil: 'Pencil (Shift+P)',
+    text: 'Text (T)',
   },
   zoom: {
     menuLabel: 'Zoom and view',
@@ -510,6 +565,25 @@ export const messages = {
       what: 'This image couldn’t be used as a fill.',
       fix: 'Choose a PNG, JPG or WebP image under 20 MB. If the image opens elsewhere, save it again as PNG and choose it once more.',
       workSafety: 'Your work is safe. The layer keeps its current fill.',
+    },
+    fontsUnavailable: {
+      code: 'DXH-FONT-001',
+      what: 'Fonts you added earlier couldn’t be loaded.',
+      fix: 'Reload DXH Studio. If it keeps happening, add the font files again from the Text section.',
+      workSafety:
+        'Your work is safe. Text in those fonts is shown in IBM Plex Sans until they load.',
+    },
+    fontFileRejected: {
+      code: 'DXH-FONT-002',
+      what: 'Some files couldn’t be added as fonts.',
+      fix: 'Choose font files in TTF, OTF or WOFF format.',
+      workSafety: 'Your work has not been changed.',
+    },
+    localFontsUnavailable: {
+      code: 'DXH-FONT-003',
+      what: 'The fonts on this computer couldn’t be listed.',
+      fix: 'Try again and choose Allow when the browser asks. You can also add font files instead.',
+      workSafety: 'Your work has not been changed.',
     },
     canvasUnavailable: {
       code: 'DXH-RENDER-001',

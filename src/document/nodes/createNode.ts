@@ -11,6 +11,7 @@ import type {
   SolidPaint,
   StarNode,
   Stroke,
+  TextNode,
 } from './nodeTypes';
 
 export const DEFAULT_SHAPE_COLOR = '#d9d9d9';
@@ -110,5 +111,28 @@ export function createFrame(placement: NodePlacement, name?: string): FrameNode 
     clipContent: true,
     childIds: [],
     layoutGrids: [],
+  };
+}
+
+export const DEFAULT_TEXT_FAMILY = 'IBM Plex Sans';
+export const DEFAULT_TEXT_SIZE = 24;
+export const DEFAULT_TEXT_WEIGHT = 400;
+export const DEFAULT_TEXT_COLOR = '#000000';
+
+/** A new, empty text layer. Auto width unless it was drawn as a box. */
+export function createText(placement: NodePlacement, sizing: TextNode['sizing']): TextNode {
+  return {
+    ...base(placement, names.text, DEFAULT_TEXT_COLOR),
+    type: 'text',
+    characters: '',
+    fontFamily: DEFAULT_TEXT_FAMILY,
+    fontWeight: DEFAULT_TEXT_WEIGHT,
+    italic: false,
+    fontSize: DEFAULT_TEXT_SIZE,
+    lineHeight: null,
+    letterSpacing: 0,
+    textAlign: 'left',
+    verticalAlign: 'top',
+    sizing,
   };
 }

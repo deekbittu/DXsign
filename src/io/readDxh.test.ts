@@ -85,7 +85,7 @@ describe('readDxh', () => {
   });
 
   it('recognises files from a newer DXH Studio', () => {
-    const text = replaceLine(validText(), '"formatVersion": 5', '"formatVersion": 7');
+    const text = replaceLine(validText(), '"formatVersion": 6', '"formatVersion": 7');
     const problem = problemOf(readDxh(text));
     expect(problem).toEqual({ key: 'fileNewer', where: 'It uses format version 7.', line: null });
   });

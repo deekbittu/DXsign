@@ -51,7 +51,7 @@ frame or a group.
 | ----------- | ---------- | -------------------------------------------------------------------- |
 | `id`        | text       | Layer ID, starting with `node_`. Must match its key.                 |
 | `type`      | text       | `frame`, `group`, `rectangle`, `ellipse`, `polygon`, `star`, `line`, |
-|             |            | `vector`.                                                            |
+|             |            | `vector`, `text`.                                                    |
 | `name`      | text       | Layer name shown in the layers panel.                                |
 | `parentId`  | text       | ID of the page or frame that contains it.                            |
 | `x`, `y`    | number     | Position of the top-left corner, relative to the parent frame        |
@@ -103,6 +103,31 @@ of the first point and `handleIn` of the next). A closed path joins its last poi
 to its first. Open paths are not filled and their strokes are always centered. Resizing
 the layer scales its points. DXH Studio keeps the box tight around the paths when points
 are edited.
+
+### Text (`"type": "text"`)
+
+Everything a shape has, plus:
+
+| Property        | Type       | Meaning                                                       |
+| --------------- | ---------- | ------------------------------------------------------------- |
+| `characters`    | text       | The text. `\n` starts a new line.                             |
+| `fontFamily`    | text       | Font family name, such as `"IBM Plex Sans"`.                  |
+| `fontWeight`    | number     | 100 (thin) to 900 (black); 400 is regular, 700 bold.          |
+| `italic`        | true/false | Use the family's italic.                                      |
+| `fontSize`      | number     | Size in pixels, more than 0.                                  |
+| `lineHeight`    | number     | Line height in pixels, or `null` for the font's own.          |
+| `letterSpacing` | number     | Extra space after each letter in pixels; may be negative.     |
+| `textAlign`     | text       | `left`, `center`, `right` or `justify`.                       |
+| `verticalAlign` | text       | `top`, `middle` or `bottom`: where text sits in a taller box. |
+| `sizing`        | text       | `auto-width`, `auto-height` or `fixed` (see below).           |
+
+`auto-width` boxes are as wide as their longest line and as tall as the text; `auto-height`
+boxes keep their width, wrap the text and are as tall as it; `fixed` boxes keep both sides,
+and text may run past them. DXH Studio updates `width` and `height` of auto-sized boxes
+whenever the text or its font changes. The layer's fills color the letters; strokes are
+drawn centered on the letters' edges; drop shadows follow the letters (inner shadows and
+spread don't apply to text). When `fontFamily` isn't available, the text is shown in IBM
+Plex Sans and DXH Studio offers to replace the font.
 
 ### Masks
 
@@ -276,3 +301,4 @@ again. A file from a newer DXH Studio is not opened (DXH-FILE-004) so nothing in
 |         | and no strokes or effects.                                                   |
 | 4       | Group layers. Version 3 files have no groups and open unchanged.             |
 | 5       | Vector layers and masks (`isMask`). Version 4 files open unchanged.          |
+| 6       | Text layers. Version 5 files open unchanged.                                 |

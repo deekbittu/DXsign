@@ -4,6 +4,7 @@
 import { useEffect } from 'react';
 import { useEditorStore } from '../editorStore';
 import { finishPen } from '../tools/penTool';
+import { finishTextEditing } from '../text/textEditing';
 import { deleteSelectedPoint } from '../tools/pointEditTool';
 import { usePenStore } from '../vector/penState';
 import { usePointEditStore } from '../vector/pointEditState';
@@ -70,6 +71,7 @@ export function useEditorShortcuts(): void {
     window.addEventListener('blur', onBlur);
     const stopWatchingTool = useEditorStore.subscribe((state, previous) => {
       if (previous.tool === 'pen' && state.tool !== 'pen') finishPen();
+      if (state.tool !== previous.tool && state.tool !== 'move') finishTextEditing();
       const { layerId, stop } = usePointEditStore.getState();
       const stillEditing = state.tool === 'move' && state.selectedIds.length === 1;
       if (layerId && (!stillEditing || state.selectedIds[0] !== layerId)) stop();

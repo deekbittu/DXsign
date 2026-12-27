@@ -1,6 +1,6 @@
 // Builds the browser version of the platform adapter, choosing the best file access
 // the current browser supports.
-import type { ClipboardAccess, PlatformAdapter } from '../platformAdapter';
+import type { ClipboardAccess, FontAccess, LocalFont, PlatformAdapter } from '../platformAdapter';
 import { toPlatformError } from '../platformError';
 import { createBrowserStorageInfo } from './browserStorageInfo';
 import { openDxsignDatabase } from './dxsignDatabase';
@@ -32,6 +32,13 @@ function createBrowserClipboard(browserWindow: Window): ClipboardAccess {
   };
 }
 
+/** Chrome and Edge can list the computer's fonts; other browsers can't. */
+function localFontQuery(browserWindow: Window): FontAccess['queryLocalFonts'] {
+  const query = (browserWindow as Window & { queryLocalFonts?: () => Promise<LocalFont[]> })
+    .queryLocalFonts;
+  return query ? () => query.call(browserWindow) : null;
+}
+
 export function createBrowserPlatform(browserWindow: Window = window): PlatformAdapter {
   const storageManager = browserWindow.navigator.storage as StorageManager | undefined;
   const files = hasFilePickers(browserWindow)
@@ -48,5 +55,9 @@ export function createBrowserPlatform(browserWindow: Window = window): PlatformA
     recovery: createRecoveryStore(database),
     settings: createSettingsStore(database),
     clipboard: createBrowserClipboard(browserWindow),
+    fonts: {
+      saved: createOpfsAssetStore(browserWindow.navigator.storage, 'fonts'),
+      queryLocalFonts: localFontQuery(browserWindow),
+    },
   };
 }

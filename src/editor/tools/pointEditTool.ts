@@ -15,6 +15,7 @@ import {
   movePoint,
   type PointHit,
 } from '../vector/pointEditing';
+import { startTextEditing } from '../text/textEditing';
 import { usePointEditStore } from '../vector/pointEditState';
 import { currentDocument, runCommand, showPreview } from './editorContext';
 import { hasDragged, type PointerInfo, type ToolSession } from './toolTypes';
@@ -86,11 +87,19 @@ export function pressPointEdit(info: PointerInfo): ToolSession | null | undefine
   return dragSession(node, hit, info);
 }
 
-/** Opens the single selected layer for point editing, if it is a vector. */
+/**
+ * Opens the single selected layer for editing: text for typing, a vector for point
+ * editing. Used by double-click and Enter.
+ */
 export function startPointEditing(): boolean {
   const [id, ...others] = useEditorStore.getState().selectedIds;
   const node = id ? currentDocument().nodes[id] : undefined;
-  if (others.length > 0 || node?.type !== 'vector' || node.locked) return false;
+  if (others.length > 0 || !node || node.locked) return false;
+  if (node.type === 'text') {
+    startTextEditing(node, false);
+    return true;
+  }
+  if (node.type !== 'vector') return false;
   if (usePointEditStore.getState().layerId === node.id) return true;
   useEditorStore.getState().setTool('move');
   usePointEditStore.getState().start(node.id);

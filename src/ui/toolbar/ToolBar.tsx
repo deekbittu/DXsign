@@ -3,6 +3,7 @@
 import { ActionGroup, Item, Text } from '@adobe/react-spectrum';
 import Anchor from '@spectrum-icons/workflow/Anchor';
 import ArrowUpRight from '@spectrum-icons/workflow/ArrowUpRight';
+import TextIcon from '@spectrum-icons/workflow/Text';
 import Draw from '@spectrum-icons/workflow/Draw';
 import Artboard from '@spectrum-icons/workflow/Artboard';
 import Ellipse from '@spectrum-icons/workflow/Ellipse';
@@ -33,6 +34,7 @@ const TOOL_BUTTONS: readonly ToolButton[] = [
   { id: 'arrow', label: messages.tools.arrow, icon: <ArrowUpRight /> },
   { id: 'pen', label: messages.tools.pen, icon: <Anchor /> },
   { id: 'pencil', label: messages.tools.pencil, icon: <Draw /> },
+  { id: 'text', label: messages.tools.text, icon: <TextIcon /> },
   { id: 'hand', label: messages.tools.hand, icon: <Hand /> },
 ];
 

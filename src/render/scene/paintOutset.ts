@@ -22,11 +22,15 @@ function strokeOutset(node: DxhNode, stroke: Stroke): number {
 }
 
 /** Shadows copy the stroked outline, so their reach adds to the stroke's. */
+/** Share of the font size that letters may reach outside a text box. */
+const TEXT_OVERHANG = 0.5;
+
 export function paintOutset(node: DxhNode): number {
   if (node.type === 'group') return 0;
   let strokes = 0;
   for (const stroke of node.strokes) strokes = Math.max(strokes, strokeOutset(node, stroke));
-  let outset = strokes;
+  // Letters can reach past the box (italics, accents, tight line heights).
+  let outset = node.type === 'text' ? strokes + node.fontSize * TEXT_OVERHANG : strokes;
   for (const effect of node.effects) {
     if (!effect.visible) continue;
     if (effect.type === 'drop-shadow') outset = Math.max(outset, strokes + shadowReach(effect));

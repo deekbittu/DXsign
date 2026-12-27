@@ -92,9 +92,9 @@ export function previewChange(label: string, change: NodeChange): void {
 }
 
 /** The shared value of a field across layers, or null when they differ. */
-export function sharedValue<Value>(
-  nodes: readonly DxhNode[],
-  read: (node: DxhNode) => Value,
+export function sharedValue<Node extends DxhNode, Value>(
+  nodes: readonly Node[],
+  read: (node: Node) => Value,
 ): Value | null {
   const [first, ...rest] = nodes;
   if (!first) return null;

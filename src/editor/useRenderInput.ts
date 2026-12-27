@@ -5,8 +5,10 @@ import { selectVisibleDocument, useDocumentStore } from '../document/documentSto
 import { CANVAS_BACKGROUND_COLORS, OVERLAY_COLORS } from '../render/canvasColors';
 import type { RenderInput } from '../render/canvasRenderer';
 import type { OverlayState } from '../render/overlays/overlayTypes';
+import { useFontStore } from '../fonts/fontStore';
 import { useThemeStore } from '../ui/theme/themeStore';
 import { useEditorStore } from './editorStore';
+import { useTextEditStore } from './text/textEditState';
 import { usePointEditStore } from './vector/pointEditState';
 
 /** The editor's marks drawn over the design: selection, hover, guides, grids, points. */
@@ -19,6 +21,8 @@ function useOverlayState(): OverlayState {
   const view = useEditorStore((state) => state.view);
   const editedLayerId = usePointEditStore((state) => state.layerId);
   const selectedPoint = usePointEditStore((state) => state.selected);
+  const editedText = useTextEditStore((state) => state.original);
+  const textSelection = useTextEditStore((state) => state.selection);
   return useMemo(
     () => ({
       selectedIds,
@@ -28,8 +32,20 @@ function useOverlayState(): OverlayState {
       view,
       colors: OVERLAY_COLORS[colorScheme],
       pointEdit: editedLayerId ? { layerId: editedLayerId, selected: selectedPoint } : null,
+      textEdit: editedText ? { layerId: editedText.id, selection: textSelection } : null,
     }),
-    [colorScheme, selectedIds, hoveredId, marquee, guides, view, editedLayerId, selectedPoint],
+    [
+      colorScheme,
+      selectedIds,
+      hoveredId,
+      marquee,
+      guides,
+      view,
+      editedLayerId,
+      selectedPoint,
+      editedText,
+      textSelection,
+    ],
   );
 }
 
@@ -39,6 +55,7 @@ export function useRenderInput(): RenderInput | null {
   const camera = useEditorStore((state) => state.camera);
   const currentPageId = useEditorStore((state) => state.currentPageId);
   const overlay = useOverlayState();
+  const fontsVersion = useFontStore((state) => state.version);
 
   return useMemo(() => {
     const pageId = document.pages.some((page) => page.id === currentPageId)
@@ -51,6 +68,7 @@ export function useRenderInput(): RenderInput | null {
       camera,
       backgroundColor: CANVAS_BACKGROUND_COLORS[colorScheme],
       overlay,
+      fontsVersion,
     };
-  }, [document, currentPageId, camera, colorScheme, overlay]);
+  }, [document, currentPageId, camera, colorScheme, overlay, fontsVersion]);
 }

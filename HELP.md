@@ -131,6 +131,28 @@ problems with their codes and a "Copy details" button.
 - **Fix:** press **Reload DXH Studio**. If it keeps happening, turn on hardware acceleration in
   the browser's settings (Chrome and Edge: Settings → System), then reload again.
 
+### DXH-FONT-001: Fonts you added earlier couldn’t be loaded
+
+- **Cause:** font files you uploaded are kept in the browser's private storage, and the
+  browser couldn't read them at start-up.
+- **Your work:** safe. Text in those fonts is shown in IBM Plex Sans until they load.
+- **Fix:** reload DXH Studio. If it keeps happening, add the font files again from the Text
+  section of the properties panel.
+
+### DXH-FONT-002: Some files couldn’t be added as fonts
+
+- **Cause:** a chosen file isn't a font, or is in a format DXH Studio can't read (such as
+  WOFF2 or a font collection).
+- **Your work:** not changed.
+- **Fix:** choose font files in TTF, OTF or WOFF format.
+
+### DXH-FONT-003: The fonts on this computer couldn’t be listed
+
+- **Cause:** the browser didn't allow DXH Studio to list installed fonts, or the user chose
+  Block. Only Chrome and Edge can list installed fonts.
+- **Your work:** not changed.
+- **Fix:** try again and choose **Allow**, or add font files instead.
+
 ### DXH-LOG-001: Problems can’t be saved to the error log
 
 - **Cause:** the browser refused to store the error log, usually because storage is full

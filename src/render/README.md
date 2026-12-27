@@ -26,4 +26,7 @@ document and never changes it.
 - `scene/paintOutset.ts` works out how far strokes, shadows and blurs reach past a
   layer's box, so the spatial index and dirty areas include them.
 - `overlays/` draws editor marks in screen pixels, so they stay sharp at any zoom.
+- `text/` holds the fonts loaded into CanvasKit (`fontLibrary.ts`), text layout and glyph
+  runs (`textLayout.ts`, LRU of 500 layouts), and caret and selection positions
+  (`textCaret.ts`). Text draws through the same fill, stroke and shadow code as shapes.
 - `lruCache.ts` is a small cache with a size limit, used for parsed colors, shape outlines and images.

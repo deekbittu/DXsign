@@ -8,7 +8,7 @@ import { distanceToSegment, outlineContainsPoint, polygonPoints, starPoints } fr
 
 const HALF = 0.5;
 
-function insideBox(node: DxhNode, point: Point, tolerance: number): boolean {
+export function insideBox(node: DxhNode, point: Point, tolerance: number): boolean {
   return (
     point.x >= -tolerance &&
     point.y >= -tolerance &&

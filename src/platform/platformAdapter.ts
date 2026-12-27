@@ -134,6 +134,22 @@ export interface ClipboardAccess {
   readText(): Promise<string>;
 }
 
+/** A font installed on the computer, as the Local Font Access API reports it. */
+export interface LocalFont {
+  readonly family: string;
+  /** Style name such as "Bold Italic". */
+  readonly style: string;
+  readonly postscriptName: string;
+  blob(): Promise<Blob>;
+}
+
+export interface FontAccess {
+  /** Font files the user added, kept between visits. */
+  readonly saved: AssetStore;
+  /** Lists the computer's fonts (asks permission first); null where browsers can't. */
+  readonly queryLocalFonts: (() => Promise<readonly LocalFont[]>) | null;
+}
+
 export interface PlatformAdapter {
   readonly name: 'browser';
   readonly files: FileAccess;
@@ -144,4 +160,5 @@ export interface PlatformAdapter {
   readonly recovery: RecoveryStore;
   readonly settings: SettingsStore;
   readonly clipboard: ClipboardAccess;
+  readonly fonts: FontAccess;
 }

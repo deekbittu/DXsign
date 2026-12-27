@@ -1,5 +1,6 @@
 // Stores large assets (such as images) in the Origin Private File System, which
-// handles big binary files better than IndexedDB.
+// handles big binary files better than IndexedDB. Uploaded fonts use the same store in a
+// folder of their own.
 import type { AssetStore } from '../platformAdapter';
 import { PlatformError, toPlatformError } from '../platformError';
 
@@ -19,12 +20,12 @@ function isNotFound(error: unknown): boolean {
 }
 
 /** Opens the assets folder once and reuses it; a failed attempt is retried next time. */
-function createDirectoryGetter(storageManager: StorageManager): DirectoryGetter {
+function createDirectoryGetter(storageManager: StorageManager, name: string): DirectoryGetter {
   let directoryPromise: Promise<FileSystemDirectoryHandle> | null = null;
   return () => {
     directoryPromise ??= storageManager
       .getDirectory()
-      .then((root) => root.getDirectoryHandle(ASSETS_DIRECTORY_NAME, { create: true }))
+      .then((root) => root.getDirectoryHandle(name, { create: true }))
       .catch((error: unknown) => {
         directoryPromise = null;
         throw toPlatformError(error, 'unsupported', 'Opening the asset folder');
@@ -79,8 +80,12 @@ async function listAssetIds(getDirectory: DirectoryGetter): Promise<string[]> {
   }
 }
 
-export function createOpfsAssetStore(storageManager: StorageManager): AssetStore {
-  const getDirectory = createDirectoryGetter(storageManager);
+/** `directoryName` keeps kinds of files apart, such as images and uploaded fonts. */
+export function createOpfsAssetStore(
+  storageManager: StorageManager,
+  directoryName = ASSETS_DIRECTORY_NAME,
+): AssetStore {
+  const getDirectory = createDirectoryGetter(storageManager, directoryName);
   return {
     writeAsset: (assetId, data) => writeAsset(getDirectory, assetId, data),
     readAsset: (assetId) => readAsset(getDirectory, assetId),
