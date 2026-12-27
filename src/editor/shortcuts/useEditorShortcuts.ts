@@ -1,7 +1,10 @@
 // Listens for editor shortcuts while the editor is open. Keys typed into text fields,
-// menus and dialogs are left alone. Holding the space bar pans like the hand tool.
+// menus and dialogs are left alone. Holding the space bar pans like the hand tool. Enter,
+// Escape or another tool finishes a path the pen is drawing.
 import { useEffect } from 'react';
 import { useEditorStore } from '../editorStore';
+import { finishPen } from '../tools/penTool';
+import { usePenStore } from '../vector/penState';
 import { findShortcut } from './editorShortcuts';
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -14,8 +17,17 @@ function isTypingTarget(target: EventTarget | null): boolean {
   );
 }
 
+/** Enter or Escape finishes a path the pen tool is drawing. */
+function handlePenKey(event: KeyboardEvent): boolean {
+  const isFinishKey = event.key === 'Enter' || event.key === 'Escape';
+  if (!isFinishKey || usePenStore.getState().points.length === 0) return false;
+  event.preventDefault();
+  finishPen();
+  return true;
+}
+
 function onKeyDown(event: KeyboardEvent): void {
-  if (isTypingTarget(event.target)) return;
+  if (isTypingTarget(event.target) || handlePenKey(event)) return;
   if (event.code === 'Space') {
     event.preventDefault();
     if (!event.repeat) useEditorStore.getState().setSpacePanning(true);
@@ -40,7 +52,11 @@ export function useEditorShortcuts(): void {
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', onBlur);
+    const stopWatchingTool = useEditorStore.subscribe((state, previous) => {
+      if (previous.tool === 'pen' && state.tool !== 'pen') finishPen();
+    });
     return () => {
+      stopWatchingTool();
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);

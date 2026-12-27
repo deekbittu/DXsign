@@ -68,6 +68,8 @@ export interface NodeBase {
   readonly fills: readonly Paint[];
   readonly strokes: readonly Stroke[];
   readonly effects: readonly Effect[];
+  /** When true, this layer is a mask: layers above it in the same parent show only inside it. */
+  readonly isMask?: boolean;
 }
 
 export interface RectangleNode extends NodeBase {
@@ -115,6 +117,31 @@ export interface FrameNode extends NodeBase {
   readonly layoutGrids: readonly LayoutGrid[];
 }
 
+/** A point of a vector path. Handles are absolute positions; a missing handle means a sharp corner. */
+export interface VectorPoint {
+  readonly x: number;
+  readonly y: number;
+  readonly handleIn?: { readonly x: number; readonly y: number };
+  readonly handleOut?: { readonly x: number; readonly y: number };
+}
+
+export interface VectorPath {
+  readonly points: readonly VectorPoint[];
+  readonly closed: boolean;
+}
+
+export type FillRule = 'nonzero' | 'evenodd';
+
+/**
+ * Free-form paths drawn with the pen or pencil, or made by boolean operations. Points are
+ * in the layer's own box (0, 0 to width, height); resizing the layer scales them.
+ */
+export interface VectorNode extends NodeBase {
+  readonly type: 'vector';
+  readonly paths: readonly VectorPath[];
+  readonly fillRule: FillRule;
+}
+
 /**
  * Holds layers together so they move, resize and hide as one. A group has no look of its
  * own: its box always fits its children, and its opacity and blend mode apply to them.
@@ -124,7 +151,8 @@ export interface GroupNode extends NodeBase {
   readonly childIds: readonly NodeId[];
 }
 
-export type ShapeNode = RectangleNode | EllipseNode | PolygonNode | StarNode | LineNode;
+export type ShapeNode =
+  RectangleNode | EllipseNode | PolygonNode | StarNode | LineNode | VectorNode;
 export type DxhNode = ShapeNode | FrameNode | GroupNode;
 export type NodeType = DxhNode['type'];
 
@@ -136,6 +164,7 @@ export const NODE_TYPES: readonly NodeType[] = [
   'polygon',
   'star',
   'line',
+  'vector',
 ];
 
 /** Layers that can contain other layers. */

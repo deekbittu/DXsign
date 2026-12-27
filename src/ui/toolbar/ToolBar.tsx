@@ -1,7 +1,9 @@
 // The tool buttons in the top bar. The current tool is highlighted; each button's
 // label (shown as a tooltip) includes its keyboard shortcut.
 import { ActionGroup, Item, Text } from '@adobe/react-spectrum';
+import Anchor from '@spectrum-icons/workflow/Anchor';
 import ArrowUpRight from '@spectrum-icons/workflow/ArrowUpRight';
+import Draw from '@spectrum-icons/workflow/Draw';
 import Artboard from '@spectrum-icons/workflow/Artboard';
 import Ellipse from '@spectrum-icons/workflow/Ellipse';
 import Hand from '@spectrum-icons/workflow/Hand';
@@ -29,6 +31,8 @@ const TOOL_BUTTONS: readonly ToolButton[] = [
   { id: 'star', label: messages.tools.star, icon: <StarOutline /> },
   { id: 'line', label: messages.tools.line, icon: <Line /> },
   { id: 'arrow', label: messages.tools.arrow, icon: <ArrowUpRight /> },
+  { id: 'pen', label: messages.tools.pen, icon: <Anchor /> },
+  { id: 'pencil', label: messages.tools.pencil, icon: <Draw /> },
   { id: 'hand', label: messages.tools.hand, icon: <Hand /> },
 ];
 

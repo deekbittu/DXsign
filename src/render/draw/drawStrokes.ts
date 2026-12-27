@@ -45,9 +45,14 @@ function drawLineCaps(context: DrawContext, node: LineNode, weight: number): voi
   if (node.startCap === 'arrow') drawArrowhead(context, 0, y, -1, weight);
 }
 
+/** Open vector paths have no inside or outside, so their strokes are always centered. */
+export function hasOpenPath(node: DxhNode): boolean {
+  return node.type === 'vector' && node.paths.some((path) => !path.closed);
+}
+
 function drawAlignedStroke(context: DrawContext, node: DxhNode, stroke: Stroke): void {
   const { canvasKit, canvas, paint } = context;
-  if (stroke.align === 'center' || node.type === 'line') {
+  if (stroke.align === 'center' || node.type === 'line' || hasOpenPath(node)) {
     paint.setStrokeWidth(stroke.weight);
     drawOutline(context, node, paint);
     return;

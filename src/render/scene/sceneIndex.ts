@@ -45,6 +45,7 @@ interface ParentContext {
 export function buildSceneItems(document: DxhDocument, pageId: string): Map<NodeId, SceneItem> {
   const items = new Map<NodeId, SceneItem>();
   const visit = (ids: readonly NodeId[], parent: ParentContext) => {
+    let siblingClips = parent.clipIds;
     for (const id of ids) {
       const node = document.nodes[id];
       if (!node?.visible) continue;
@@ -58,11 +59,12 @@ export function buildSceneItems(document: DxhDocument, pageId: string): Map<Node
         bounds,
         paintBounds,
         order: items.size,
-        clipIds: parent.clipIds,
+        clipIds: siblingClips,
       });
+      if (node.isMask === true) siblingClips = [...siblingClips, id];
       if (isContainer(node)) {
-        const clipIds =
-          node.type === 'frame' && node.clipContent ? [...parent.clipIds, id] : parent.clipIds;
+        const ownClips = items.get(id)?.clipIds ?? parent.clipIds;
+        const clipIds = node.type === 'frame' && node.clipContent ? [...ownClips, id] : ownClips;
         visit(node.childIds, { matrix, clipIds });
       }
     }

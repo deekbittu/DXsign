@@ -22,6 +22,7 @@ import {
   NUDGE_SMALL,
   selectAll,
 } from '../actions/selectionActions';
+import { flattenSelection } from '../actions/vectorActions';
 import { zoomIn, zoomOut, zoomTo100, zoomToFit, zoomToSelection } from '../actions/viewActions';
 import { useEditorStore, type ToolId } from '../editorStore';
 import { useShortcutDialogStore } from './shortcutDialogStore';
@@ -64,6 +65,8 @@ const TOOLS: readonly Shortcut[] = [
   { id: 'ellipse', group: 'tools', combos: [key('KeyO')], run: tool('ellipse') },
   { id: 'line', group: 'tools', combos: [key('KeyL')], run: tool('line') },
   { id: 'arrow', group: 'tools', combos: [key('KeyL', false, true)], run: tool('arrow') },
+  { id: 'pen', group: 'tools', combos: [key('KeyP')], run: tool('pen') },
+  { id: 'pencil', group: 'tools', combos: [key('KeyP', false, true)], run: tool('pencil') },
 ];
 
 const EDIT: readonly Shortcut[] = [
@@ -146,6 +149,7 @@ const ARRANGE: readonly Shortcut[] = [
     run: toggleSelectionVisible,
   },
   { id: 'lock', group: 'arrange', combos: [key('KeyL', true, true)], run: lockSelection },
+  { id: 'flatten', group: 'arrange', combos: [key('KeyE', true)], run: later(flattenSelection) },
   { id: 'nudge', group: 'arrange', combos: [key('ArrowLeft')], run: nudge(-NUDGE_SMALL, 0) },
   {
     id: 'nudgeLarge',

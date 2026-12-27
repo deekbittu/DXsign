@@ -4,6 +4,7 @@ import { CURRENT_FORMAT_VERSION } from '../../document/documentModel';
 import { migrateV1ToV2 } from './migrateV1ToV2';
 import { migrateV2ToV3 } from './migrateV2ToV3';
 import { migrateV3ToV4 } from './migrateV3ToV4';
+import { migrateV4ToV5 } from './migrateV4ToV5';
 
 export type Migration = (document: Record<string, unknown>) => Record<string, unknown>;
 
@@ -12,6 +13,7 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: (document) => migrateV1ToV2(document),
   2: (document) => migrateV2ToV3(document),
   3: (document) => migrateV3ToV4(document),
+  4: (document) => migrateV4ToV5(document),
 };
 
 export type MigrationResult =

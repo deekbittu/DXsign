@@ -1,10 +1,12 @@
 // Keeps groups fitted to their children. A group's box always wraps its children, so after
 // a child moves or resizes, the group is refitted (and its children shifted so nothing
-// moves on the page). Resizing a group scales its children. A group left empty is removed.
+// moves on the page). Resizing a group scales its children, and resizing a vector scales
+// its points. A group left empty is removed.
 import type { DxhDocument } from '../documentModel';
 import { applyToPoint, radiansToDegrees, type Matrix } from '../geometry/matrix';
 import { boundsWithMatrix, localMatrix } from '../geometry/nodeTransform';
 import { unionRects, type Rect } from '../geometry/rect';
+import { scalePaths } from '../geometry/vectorGeometry';
 import { withoutNodes } from './nodeRecords';
 import { childIdsOf, withChildIds } from './nodeTree';
 import type { DxhNode, GroupNode, NodeId } from './nodeTypes';
@@ -86,6 +88,20 @@ export function fitGroupsFrom(document: DxhDocument, containerId: string): DxhDo
   return next;
 }
 
+/** The layer scaled by these factors; vector points scale with it. */
+function scaledNode(node: DxhNode, scaleX: number, scaleY: number): DxhNode {
+  const box = {
+    x: node.x * scaleX,
+    y: node.y * scaleY,
+    width: node.width * scaleX,
+    height: node.height * scaleY,
+  };
+  if (node.type === 'vector') {
+    return { ...node, ...box, paths: scalePaths(node.paths, scaleX, scaleY) };
+  }
+  return { ...node, ...box };
+}
+
 function scaleChildren(
   nodes: Record<NodeId, DxhNode>,
   childIds: readonly NodeId[],
@@ -95,13 +111,7 @@ function scaleChildren(
   for (const id of childIds) {
     const child = nodes[id];
     if (!child) continue;
-    nodes[id] = {
-      ...child,
-      x: child.x * scaleX,
-      y: child.y * scaleY,
-      width: child.width * scaleX,
-      height: child.height * scaleY,
-    };
+    nodes[id] = scaledNode(child, scaleX, scaleY);
     if (child.type === 'group') scaleChildren(nodes, child.childIds, scaleX, scaleY);
   }
 }
@@ -114,13 +124,15 @@ function scaleResizedGroups(
   let nodes: Record<NodeId, DxhNode> | null = null;
   for (const id of ids) {
     const old = before.nodes[id];
-    const group = after.nodes[id];
-    if (old?.type !== 'group' || group?.type !== 'group') continue;
-    if (old.width === group.width && old.height === group.height) continue;
+    const node = after.nodes[id];
+    if (!old || !node || (node.type !== 'group' && node.type !== 'vector')) continue;
+    if (old.width === node.width && old.height === node.height) continue;
+    if (node.type === 'vector' && old.type === 'vector' && node.paths !== old.paths) continue;
     nodes ??= { ...after.nodes };
-    const scaleX = old.width > 0 ? group.width / old.width : 1;
-    const scaleY = old.height > 0 ? group.height / old.height : 1;
-    scaleChildren(nodes, group.childIds, scaleX, scaleY);
+    const scaleX = old.width > 0 ? node.width / old.width : 1;
+    const scaleY = old.height > 0 ? node.height / old.height : 1;
+    if (node.type === 'group') scaleChildren(nodes, node.childIds, scaleX, scaleY);
+    else nodes[id] = { ...node, paths: scalePaths(node.paths, scaleX, scaleY) };
   }
   return nodes ? { ...after, nodes } : after;
 }

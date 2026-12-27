@@ -1,7 +1,8 @@
 // Whether a point in a layer's own box lands on the layer's actual shape, so clicking the
 // empty corner of an ellipse's box does not select it. A group is picked through its
 // children, never through the empty parts of its box.
-import type { DxhNode } from '../nodes/nodeTypes';
+import type { DxhNode, VectorNode } from '../nodes/nodeTypes';
+import { flattenPath } from './vectorGeometry';
 import type { Point } from './matrix';
 import { distanceToSegment, outlineContainsPoint, polygonPoints, starPoints } from './shapePoints';
 
@@ -30,6 +31,25 @@ function strokeReach(node: DxhNode): number {
   return node.strokes.reduce((widest, stroke) => Math.max(widest, stroke.weight * HALF), 0);
 }
 
+function nearOutline(outline: readonly Point[], closed: boolean, point: Point, reach: number) {
+  const count = closed ? outline.length : outline.length - 1;
+  for (let index = 0; index < count; index += 1) {
+    const start = outline[index];
+    const end = outline[(index + 1) % outline.length];
+    if (start && end && distanceToSegment(point, start, end) <= reach) return true;
+  }
+  return false;
+}
+
+/** Inside a closed path's fill, or within reach of any path's outline. */
+function vectorContainsPoint(node: VectorNode, point: Point, reach: number): boolean {
+  return node.paths.some((path) => {
+    const outline = flattenPath(path);
+    if (path.closed && node.fills.length > 0 && outlineContainsPoint(outline, point)) return true;
+    return nearOutline(outline, path.closed, point, reach);
+  });
+}
+
 /** `tolerance` is extra reach in page units, so thin shapes stay easy to click. */
 export function shapeContainsPoint(node: DxhNode, point: Point, tolerance: number): boolean {
   if (!insideBox(node, point, tolerance + strokeReach(node))) return false;
@@ -45,6 +65,8 @@ export function shapeContainsPoint(node: DxhNode, point: Point, tolerance: numbe
       );
     case 'group':
       return false;
+    case 'vector':
+      return vectorContainsPoint(node, point, tolerance + strokeReach(node));
     case 'line': {
       const middle = node.height * HALF;
       const distance = distanceToSegment(point, { x: 0, y: middle }, { x: node.width, y: middle });

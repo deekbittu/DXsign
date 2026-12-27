@@ -4,7 +4,8 @@
 import type { CanvasKit, Path, PathBuilder } from 'canvaskit-wasm';
 import type { Point } from '../../document/geometry/matrix';
 import { polygonPoints, starPoints } from '../../document/geometry/shapePoints';
-import type { DxhNode } from '../../document/nodes/nodeTypes';
+import { isCurve, pathSegments } from '../../document/geometry/vectorGeometry';
+import type { DxhNode, VectorPath } from '../../document/nodes/nodeTypes';
 import { LruCache } from '../lruCache';
 
 const HALF = 0.5;
@@ -38,7 +39,23 @@ function boxRadius(node: DxhNode, radius: number): number {
   return Math.max(0, Math.min(radius, node.width * HALF, node.height * HALF));
 }
 
-function addOutline(canvasKit: CanvasKit, path: PathBuilder, node: DxhNode): void {
+/** Adds vector paths: straight segments as lines, the others as cubic curves. */
+export function addVectorPaths(path: PathBuilder, paths: readonly VectorPath[]): void {
+  for (const vectorPath of paths) {
+    const first = vectorPath.points[0];
+    if (!first) continue;
+    path.moveTo(first.x, first.y);
+    for (const segment of pathSegments(vectorPath)) {
+      const [, c1, c2, end] = segment;
+      if (isCurve(segment)) path.cubicTo(c1.x, c1.y, c2.x, c2.y, end.x, end.y);
+      else path.lineTo(end.x, end.y);
+    }
+    if (vectorPath.closed) path.close();
+  }
+}
+
+/** Adds the layer's outline, in its own box, to the path being built. */
+export function addOutline(canvasKit: CanvasKit, path: PathBuilder, node: DxhNode): void {
   const rect = canvasKit.XYWHRect(0, 0, node.width, node.height);
   switch (node.type) {
     case 'ellipse':
@@ -53,6 +70,12 @@ function addOutline(canvasKit: CanvasKit, path: PathBuilder, node: DxhNode): voi
         path,
         polygonPoints(node.width, node.height, node.pointCount),
         node.cornerRadius,
+      );
+      return;
+    case 'vector':
+      addVectorPaths(path, node.paths);
+      path.setFillType(
+        node.fillRule === 'evenodd' ? canvasKit.FillType.EvenOdd : canvasKit.FillType.Winding,
       );
       return;
     case 'star': {

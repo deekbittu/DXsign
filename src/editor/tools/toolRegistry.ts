@@ -3,6 +3,8 @@ import type { ToolId } from '../editorStore';
 import { handTool } from './handTool';
 import { lineTool } from './lineTool';
 import { moveTool } from './moveTool';
+import { pencilTool } from './pencilTool';
+import { penTool } from './penTool';
 import { shapeTool } from './shapeTool';
 import type { Tool } from './toolTypes';
 
@@ -16,4 +18,6 @@ export const TOOLS: Readonly<Record<ToolId, Tool>> = {
   star: shapeTool('star'),
   line: lineTool(false),
   arrow: lineTool(true),
+  pen: penTool,
+  pencil: pencilTool,
 };

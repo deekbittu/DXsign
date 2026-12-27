@@ -2,7 +2,7 @@
 // shadows and blurs. The scene index uses it so redraws and culling include all of it.
 import type { DxhNode, Stroke } from '../../document/nodes/nodeTypes';
 import { shadowReach } from '../draw/drawShadows';
-import { arrowLength } from '../draw/drawStrokes';
+import { arrowLength, hasOpenPath } from '../draw/drawStrokes';
 
 const HALF = 0.5;
 const BLUR_REACH = 1.5;
@@ -15,8 +15,9 @@ function strokeOutset(node: DxhNode, stroke: Stroke): number {
     const arrows = node.startCap === 'arrow' || node.endCap === 'arrow';
     return arrows ? arrowLength(stroke.weight) : stroke.weight * HALF;
   }
-  const sharpCorners = node.type === 'polygon' || node.type === 'star';
-  const reach = stroke.align === 'inside' ? 0 : stroke.align === 'center' ? HALF : 1;
+  const sharpCorners = node.type === 'polygon' || node.type === 'star' || node.type === 'vector';
+  const align = hasOpenPath(node) ? 'center' : stroke.align;
+  const reach = align === 'inside' ? 0 : align === 'center' ? HALF : 1;
   return stroke.weight * reach * (sharpCorners ? MITER_ALLOWANCE : 1);
 }
 

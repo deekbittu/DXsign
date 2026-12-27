@@ -23,6 +23,7 @@ import {
   ungroupSelection,
 } from '../../editor/actions/layerActions';
 import { deleteSelection, selectAll } from '../../editor/actions/selectionActions';
+import { booleanSelection, flattenSelection, toggleMask } from '../../editor/actions/vectorActions';
 import { useEditorStore } from '../../editor/editorStore';
 import { useShortcutDialogStore } from '../../editor/shortcuts/shortcutDialogStore';
 import { shortcutLabel } from '../../editor/shortcuts/shortcutLabels';
@@ -52,6 +53,12 @@ const ACTIONS: Record<string, () => unknown> = {
   sendToBack: () => {
     arrangeSelection('back');
   },
+  union: () => booleanSelection('union'),
+  subtract: () => booleanSelection('subtract'),
+  intersect: () => booleanSelection('intersect'),
+  exclude: () => booleanSelection('exclude'),
+  flatten: flattenSelection,
+  mask: toggleMask,
   shortcuts: () => {
     useShortcutDialogStore.getState().setOpen(true);
   },
@@ -65,7 +72,10 @@ const NEEDS_SELECTION = [
   'group',
   'bringToFront',
   'sendToBack',
+  'flatten',
+  'mask',
 ];
+const NEEDS_TWO = ['union', 'subtract', 'intersect', 'exclude'];
 
 function runAction(key: Key) {
   void ACTIONS[String(key)]?.();
@@ -83,8 +93,10 @@ function entry(id: ShortcutId, label: string) {
 function useDisabledKeys(): string[] {
   const undoLabel = useDocumentStore((state) => state.history.undoStack.at(-1)?.label ?? null);
   const canRedo = useDocumentStore((state) => state.history.redoStack.length > 0);
-  const hasSelection = useEditorStore((state) => state.selectedIds.length > 0);
+  const selectedCount = useEditorStore((state) => state.selectedIds.length);
+  const hasSelection = selectedCount > 0;
   return [
+    ...(selectedCount >= 2 ? [] : NEEDS_TWO),
     ...(undoLabel === null ? ['undo'] : []),
     ...(canRedo ? [] : ['redo']),
     ...(hasSelection ? [] : [...NEEDS_SELECTION, 'ungroup']),
@@ -116,6 +128,14 @@ export function EditMenu() {
           {entry('ungroup', text.ungroup)}
           {entry('bringToFront', text.bringToFront)}
           {entry('sendToBack', text.sendToBack)}
+        </Section>
+        <Section key="vector">
+          <Item key="union">{text.union}</Item>
+          <Item key="subtract">{text.subtract}</Item>
+          <Item key="intersect">{text.intersect}</Item>
+          <Item key="exclude">{text.exclude}</Item>
+          {entry('flatten', text.flatten)}
+          <Item key="mask">{text.mask}</Item>
         </Section>
         <Section key="help">{entry('shortcuts', text.shortcuts)}</Section>
       </Menu>

@@ -6,6 +6,7 @@ import Artboard from '@spectrum-icons/workflow/Artboard';
 import ChevronDown from '@spectrum-icons/workflow/ChevronDown';
 import ChevronRight from '@spectrum-icons/workflow/ChevronRight';
 import Ellipse from '@spectrum-icons/workflow/Ellipse';
+import Anchor from '@spectrum-icons/workflow/Anchor';
 import Group from '@spectrum-icons/workflow/Group';
 import Line from '@spectrum-icons/workflow/Line';
 import LockClosed from '@spectrum-icons/workflow/LockClosed';
@@ -31,6 +32,7 @@ const TYPE_ICONS: Record<NodeType, () => ReactElement> = {
   polygon: () => <Polygon size="XS" />,
   star: () => <StarOutline size="XS" />,
   line: () => <Line size="XS" />,
+  vector: () => <Anchor size="XS" />,
 };
 
 function NameField({ node }: { node: DxhNode }) {

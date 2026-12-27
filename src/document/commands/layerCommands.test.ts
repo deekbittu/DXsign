@@ -3,6 +3,7 @@
 import { pageBounds } from '../geometry/nodeTransform';
 import { sampleDesign } from '../../testing/sampleDesign';
 import type { DxhDocument } from '../documentModel';
+import type { DxhNode } from '../nodes/nodeTypes';
 import { deleteNodesCommand } from './deleteNodes';
 import {
   groupLayers,
@@ -100,5 +101,38 @@ describe('moveLayers', () => {
     expect(reordered.pages[0]?.childIds).toEqual([loose.id, frame.id]);
     expect(reordered.nodes[frame.id]).toBe(document.nodes[frame.id]);
     expect(moveLayers(document, [frame.id], inner.id, 0)).toBe(document);
+  });
+});
+
+describe('vector layers', () => {
+  it('scale their points when resized', () => {
+    const { document, pageId } = sampleDesign();
+    const vector = {
+      ...(document.nodes[Object.keys(document.nodes)[0] ?? ''] as DxhNode),
+      id: 'node_vector',
+      type: 'vector' as const,
+      parentId: pageId,
+      x: 0,
+      y: 0,
+      width: 10,
+      height: 10,
+      paths: [
+        {
+          points: [
+            { x: 0, y: 0 },
+            { x: 10, y: 10 },
+          ],
+          closed: false,
+        },
+      ],
+      fillRule: 'nonzero' as const,
+    };
+    const withVector = {
+      ...document,
+      nodes: { ...document.nodes, node_vector: vector as unknown as DxhNode },
+    };
+    const resized = updateNodesCommand('Resize', { node_vector: { width: 20 } }).do(withVector);
+    const result = resized.nodes.node_vector;
+    expect(result?.type === 'vector' ? result.paths[0]?.points[1] : null).toEqual({ x: 20, y: 10 });
   });
 });

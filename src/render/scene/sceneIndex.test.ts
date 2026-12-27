@@ -1,7 +1,7 @@
 // Checks the spatial index: queries return layers back to front, and after an edit only
 // the old and new areas of the changed layer are reported for redraw.
 import { sampleDesign } from '../../testing/sampleDesign';
-import { SceneIndex } from './sceneIndex';
+import { buildSceneItems, SceneIndex } from './sceneIndex';
 
 describe('SceneIndex', () => {
   it('finds layers in an area, back to front', () => {
@@ -38,5 +38,18 @@ describe('SceneIndex', () => {
     const scene = new SceneIndex();
     scene.sync(hidden, pageId);
     expect(scene.get(loose.id)).toBeUndefined();
+  });
+
+  it('clips layers above a mask to it, including what is inside them', () => {
+    const { document, pageId, frame, inner, loose } = sampleDesign();
+    const masked = {
+      ...document,
+      pages: [{ id: pageId, name: 'Page 1', childIds: [loose.id, frame.id] }],
+      nodes: { ...document.nodes, [loose.id]: { ...loose, isMask: true } },
+    };
+    const items = buildSceneItems(masked, pageId);
+    expect(items.get(loose.id)?.clipIds).toEqual([]);
+    expect(items.get(frame.id)?.clipIds).toEqual([loose.id]);
+    expect(items.get(inner.id)?.clipIds).toEqual([loose.id, frame.id]);
   });
 });
