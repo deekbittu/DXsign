@@ -1,10 +1,15 @@
 // The tool buttons in the top bar. The current tool is highlighted; each button's
 // label (shown as a tooltip) includes its keyboard shortcut.
 import { ActionGroup, Item, Text } from '@adobe/react-spectrum';
+import ArrowUpRight from '@spectrum-icons/workflow/ArrowUpRight';
 import Artboard from '@spectrum-icons/workflow/Artboard';
+import Ellipse from '@spectrum-icons/workflow/Ellipse';
 import Hand from '@spectrum-icons/workflow/Hand';
+import Line from '@spectrum-icons/workflow/Line';
+import Polygon from '@spectrum-icons/workflow/Polygon';
 import Rectangle from '@spectrum-icons/workflow/Rectangle';
 import Select from '@spectrum-icons/workflow/Select';
+import StarOutline from '@spectrum-icons/workflow/StarOutline';
 import type { Key, ReactElement } from 'react';
 import { useEditorStore, type ToolId } from '../../editor/editorStore';
 import { messages } from '../messages';
@@ -19,6 +24,11 @@ const TOOL_BUTTONS: readonly ToolButton[] = [
   { id: 'move', label: messages.tools.move, icon: <Select /> },
   { id: 'frame', label: messages.tools.frame, icon: <Artboard /> },
   { id: 'rectangle', label: messages.tools.rectangle, icon: <Rectangle /> },
+  { id: 'ellipse', label: messages.tools.ellipse, icon: <Ellipse /> },
+  { id: 'polygon', label: messages.tools.polygon, icon: <Polygon /> },
+  { id: 'star', label: messages.tools.star, icon: <StarOutline /> },
+  { id: 'line', label: messages.tools.line, icon: <Line /> },
+  { id: 'arrow', label: messages.tools.arrow, icon: <ArrowUpRight /> },
   { id: 'hand', label: messages.tools.hand, icon: <Hand /> },
 ];
 

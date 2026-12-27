@@ -16,6 +16,13 @@ export interface OpenedTextFile {
   readonly location: FileLocation | null;
 }
 
+export interface OpenedBinaryFile {
+  readonly name: string;
+  /** For example "image/png"; empty when the browser does not know. */
+  readonly mimeType: string;
+  readonly bytes: Uint8Array;
+}
+
 export interface FilePickerOptions {
   /** Shown in the system dialog, for example "DXH Studio design". */
   readonly description: string;
@@ -31,6 +38,8 @@ export interface SaveTextOptions extends FilePickerOptions {
 export interface FileAccess {
   /** Resolves to null when the user cancels the picker. */
   openTextFile(options: FilePickerOptions): Promise<OpenedTextFile | null>;
+  /** Asks for a file such as an image and reads its bytes. Null when cancelled. */
+  openBinaryFile(options: FilePickerOptions): Promise<OpenedBinaryFile | null>;
   /** Saves over an existing file. */
   saveTextFile(location: FileLocation, text: string): Promise<void>;
   /** Asks where to save. Resolves to null when the user cancels. */

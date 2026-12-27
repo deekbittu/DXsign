@@ -4,9 +4,11 @@ import type {
   FileAccess,
   FileLocation,
   FilePickerOptions,
+  OpenedBinaryFile,
   OpenedTextFile,
   SaveTextOptions,
 } from '../platformAdapter';
+import { readBinaryFile } from './fallbackFileAccess';
 import { PlatformError, isUserCancellation, toPlatformError } from '../platformError';
 import {
   hasHandlePermissions,
@@ -84,6 +86,26 @@ async function openWithPicker(
   return handle ? readHandle(handle) : null;
 }
 
+async function openBinaryWithPicker(
+  pickers: WindowWithFilePickers,
+  options: FilePickerOptions,
+): Promise<OpenedBinaryFile | null> {
+  let handles: FileSystemFileHandle[];
+  try {
+    handles = await pickers.showOpenFilePicker({ types: toAcceptTypes(options) });
+  } catch (error) {
+    if (isUserCancellation(error)) return null;
+    throw toPlatformError(error, 'read-failed', 'Opening the file picker');
+  }
+  const [handle] = handles;
+  if (!handle) return null;
+  try {
+    return await readBinaryFile(await handle.getFile());
+  } catch (error) {
+    throw toPlatformError(error, 'read-failed', `Reading ${handle.name}`);
+  }
+}
+
 async function saveAsWithPicker(
   pickers: WindowWithFilePickers,
   text: string,
@@ -108,6 +130,7 @@ export function createFileSystemAccess(pickers: WindowWithFilePickers): FileAcce
     canSaveInPlace: true,
 
     openTextFile: (options) => openWithPicker(pickers, options),
+    openBinaryFile: (options) => openBinaryWithPicker(pickers, options),
 
     reopenTextFile(location) {
       if (!isHandleFileLocation(location)) {

@@ -25,6 +25,7 @@ function fakePlatform(options: { opened?: OpenedTextFile | null; saveError?: Err
     files: {
       canSaveInPlace: true,
       openTextFile: vi.fn(() => Promise.resolve(options.opened ?? null)),
+      openBinaryFile: vi.fn(() => Promise.resolve(null)),
       reopenTextFile: vi.fn(),
       saveTextFile: vi.fn((_location: FileLocation, text: string) => {
         if (options.saveError) return Promise.reject(options.saveError);

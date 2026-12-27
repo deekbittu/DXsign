@@ -37,6 +37,9 @@ export const EDITOR_SHORTCUTS: readonly Shortcut[] = [
   { combos: [{ code: 'KeyH' }], run: tool('hand') },
   { combos: [{ code: 'KeyF' }], run: tool('frame') },
   { combos: [{ code: 'KeyR' }], run: tool('rectangle') },
+  { combos: [{ code: 'KeyO' }], run: tool('ellipse') },
+  { combos: [{ code: 'KeyL' }], run: tool('line') },
+  { combos: [{ code: 'KeyL', shift: true }], run: tool('arrow') },
   {
     combos: [{ code: 'KeyR', shift: true }],
     run: () => {

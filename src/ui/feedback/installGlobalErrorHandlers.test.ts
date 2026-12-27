@@ -33,6 +33,16 @@ describe('installGlobalErrorHandlers', () => {
     expect(problems[1]?.details).toContain('render failed');
   });
 
+  it('ignores the harmless ResizeObserver loop notice', () => {
+    const reporter = createProblemReporter(quietStore);
+    const shown = vi.fn();
+    const remove = installGlobalErrorHandlers(window, reporter, shown);
+    const message = 'ResizeObserver loop completed with undelivered notifications.';
+    window.dispatchEvent(new ErrorEvent('error', { message }));
+    remove();
+    expect(shown).not.toHaveBeenCalled();
+  });
+
   it('formats the toast with what happened, work safety and the code', () => {
     const reporter = createProblemReporter(quietStore);
     const problem = reporter.report('unexpected', new Error('x'));

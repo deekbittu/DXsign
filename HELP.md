@@ -34,6 +34,14 @@ problems with their codes and a "Copy details" button.
 - **Fix:** reload DXH Studio while online. If it keeps happening, allow site data for
   DXH Studio in the browser's settings.
 
+### DXH-IMG-001: This image couldn’t be used as a fill
+
+- **Cause:** the chosen file is not a PNG, JPG or WebP image, is larger than 20 MB, or is
+  damaged.
+- **Your work:** safe. The layer keeps the fill it had.
+- **Fix:** choose a PNG, JPG or WebP image under 20 MB. If the image opens in other apps,
+  save it again as PNG and choose it once more.
+
 ### DXH-FILE-001: This file couldn’t be read
 
 - **Cause:** the browser could not read the file. It may have been moved, deleted, or

@@ -9,7 +9,7 @@ import { skColor } from './paintColor';
 const HALF = 0.5;
 /** Arrowhead length as a multiple of the stroke weight, with a minimum in pixels. */
 const ARROW_LENGTH_PER_WEIGHT = 4;
-const MIN_ARROW_LENGTH = 6;
+const MIN_ARROW_LENGTH = 10;
 /** Half the opening angle of an arrowhead. */
 const ARROW_HALF_ANGLE_DEGREES = 30;
 const DEGREES_PER_HALF_TURN = 180;

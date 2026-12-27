@@ -1,14 +1,21 @@
-// Frame (F) and rectangle (R) tools: drag to draw, or click for a 100 × 100 layer. Shift
-// draws a square, Alt draws from the center. A layer drawn inside a frame on the page goes
+// Box-shaped tools (frame F, rectangle R, ellipse O, polygon, star): drag to draw, or click
+// for a 100 × 100 layer. Shift keeps width and height equal, Alt draws from the center. A layer drawn inside a frame on the page goes
 // into that frame. Afterwards the new layer is selected and the move tool is back.
 import { createId } from '../../document/createId';
 import { insertNodesCommand } from '../../document/commands/insertNodes';
 import { applyToPoint, invert, type Point } from '../../document/geometry/matrix';
 import { pageMatrix } from '../../document/geometry/nodeTransform';
-import { createFrame, createRectangle, type NodePlacement } from '../../document/nodes/createNode';
+import {
+  createEllipse,
+  createFrame,
+  createPolygon,
+  createRectangle,
+  createStar,
+  type NodePlacement,
+} from '../../document/nodes/createNode';
 import type { DxhNode } from '../../document/nodes/nodeTypes';
 import { messages } from '../../ui/messages';
-import { useEditorStore } from '../editorStore';
+import { useEditorStore, type ShapeToolId } from '../editorStore';
 import {
   currentDocument,
   currentPageId,
@@ -19,10 +26,18 @@ import {
 import { hasDragged, type PointerInfo, type Tool, type ToolSession } from './toolTypes';
 
 export const CLICK_SHAPE_SIZE = 100;
-type ShapeKind = 'frame' | 'rectangle';
+type ShapeKind = ShapeToolId;
+
+const CREATORS: Readonly<Record<ShapeKind, (placement: NodePlacement) => DxhNode>> = {
+  frame: createFrame,
+  rectangle: createRectangle,
+  ellipse: createEllipse,
+  polygon: createPolygon,
+  star: createStar,
+};
 
 /** The frame on the page under the point, if any: new layers go inside it. */
-function parentFrameAt(point: Point): DxhNode | null {
+export function parentFrameAt(point: Point): DxhNode | null {
   const document = currentDocument();
   const scene = syncedScene();
   const hits = scene.query({ x: point.x, y: point.y, width: 0, height: 0 }).reverse();
@@ -33,7 +48,7 @@ function parentFrameAt(point: Point): DxhNode | null {
   return frame ? (document.nodes[frame.node.id] ?? null) : null;
 }
 
-function snapPoint(point: Point): Point {
+export function snapPoint(point: Point): Point {
   return useEditorStore.getState().view.snapToPixels
     ? { x: Math.round(point.x), y: Math.round(point.y) }
     : point;
@@ -59,7 +74,7 @@ function boxFrom(start: Point, current: Point, info: PointerInfo) {
   };
 }
 
-function placementIn(
+export function placementIn(
   parent: DxhNode | null,
   box: { x: number; y: number; width: number; height: number },
 ): NodePlacement {
@@ -69,7 +84,15 @@ function placementIn(
 }
 
 function createShape(kind: ShapeKind, placement: NodePlacement): DxhNode {
-  return kind === 'frame' ? createFrame(placement) : createRectangle(placement);
+  return CREATORS[kind](placement);
+}
+
+/** Adds the new layer as one undoable step, selects it and goes back to the move tool. */
+export function finishShape(created: DxhNode): void {
+  runCommand(insertNodesCommand(messages.commands.addLayer(created.name), [created]));
+  const editor = useEditorStore.getState();
+  editor.select([created.id]);
+  editor.setTool('move');
 }
 
 function startShapeSession(kind: ShapeKind, start: PointerInfo): ToolSession {
@@ -81,12 +104,6 @@ function startShapeSession(kind: ShapeKind, start: PointerInfo): ToolSession {
     ...createShape(kind, placementIn(parent, boxFrom(origin, snapPoint(info.page), info))),
     id,
   });
-  const finish = (created: DxhNode) => {
-    runCommand(insertNodesCommand(messages.commands.addLayer(created.name), [created]));
-    const editor = useEditorStore.getState();
-    editor.select([created.id]);
-    editor.setTool('move');
-  };
   return {
     move(info) {
       if (!node && !hasDragged(start.screen, info.screen)) return;
@@ -95,7 +112,7 @@ function startShapeSession(kind: ShapeKind, start: PointerInfo): ToolSession {
     },
     end() {
       if (node) {
-        finish(node);
+        finishShape(node);
         return;
       }
       const half = CLICK_SHAPE_SIZE / 2;
@@ -105,7 +122,7 @@ function startShapeSession(kind: ShapeKind, start: PointerInfo): ToolSession {
         width: CLICK_SHAPE_SIZE,
         height: CLICK_SHAPE_SIZE,
       };
-      finish(createShape(kind, placementIn(parent, box)));
+      finishShape(createShape(kind, placementIn(parent, box)));
     },
     cancel() {
       showPreview(null);

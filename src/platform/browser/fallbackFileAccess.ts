@@ -4,6 +4,7 @@ import type {
   FileAccess,
   FileLocation,
   FilePickerOptions,
+  OpenedBinaryFile,
   OpenedTextFile,
 } from '../platformAdapter';
 import { PlatformError, toPlatformError } from '../platformError';
@@ -46,6 +47,16 @@ async function readPickedFile(file: File): Promise<OpenedTextFile> {
   }
 }
 
+/** Reads a picked file's bytes; shared with the File System Access version. */
+export async function readBinaryFile(file: File): Promise<OpenedBinaryFile> {
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    return { name: file.name, mimeType: file.type, bytes };
+  } catch (error) {
+    throw toPlatformError(error, 'read-failed', `Reading ${file.name}`);
+  }
+}
+
 function downloadText(text: string, fileName: string, mimeType: string): void {
   const url = URL.createObjectURL(new Blob([text], { type: mimeType }));
   const link = document.createElement('a');
@@ -64,6 +75,11 @@ export function createFallbackFileAccess(): FileAccess {
     async openTextFile(options) {
       const file = await pickFile(options);
       return file ? readPickedFile(file) : null;
+    },
+
+    async openBinaryFile(options) {
+      const file = await pickFile(options);
+      return file ? readBinaryFile(file) : null;
     },
 
     reopenTextFile(location: FileLocation) {
