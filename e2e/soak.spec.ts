@@ -2,6 +2,7 @@
 // size stay flat and nothing logs an error. Skipped unless DXH_SOAK_MINUTES is set
 // (npm run soak for 20 minutes, npm run soak:local for 8 hours).
 import { writeFile, mkdir } from 'node:fs/promises';
+import { countAppHeldElements, takeHeapSnapshot } from './fixtures/heapSnapshot';
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
 import { installTestFilePickers } from './fixtures/filePickers';
 import { runSoakCycle } from './fixtures/soakCycle';
@@ -192,5 +193,9 @@ test('DXH Studio stays stable through repeated everyday use', async ({ page }) =
   expect(errors).toEqual([]);
   expect(final.heapMb - baseline.heapMb).toBeLessThan(MAX_HEAP_GROWTH_MB);
   expect(final.liveNodes - baseline.liveNodes).toBeLessThan(MAX_LIVE_NODE_GROWTH);
-  expect(final.detachedNodes).toBeLessThan(MAX_DETACHED_NODES);
+  // The raw count also holds elements kept only by a Chrome cache that Playwright fills;
+  // see fixtures/heapSnapshot.ts. The limit applies to what the app itself keeps alive.
+  const appHeld = countAppHeldElements(await takeHeapSnapshot(client));
+  process.stdout.write(`[soak] detached elements held by the app: ${String(appHeld)}\n`);
+  expect(appHeld).toBeLessThan(MAX_DETACHED_NODES);
 });

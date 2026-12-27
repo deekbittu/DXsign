@@ -92,7 +92,10 @@ also finds elements by attribute and text instead of `getByRole` with a name: to
 names Playwright reads `ariaLabelledByElements`, which makes Chrome cache the referenced
 elements and keep closed dialogs alive, which looked like a leak in the app. Every soak
 locator also picks a single element, because a strict-mode retry on two overlapping
-dialogs makes Playwright build selectors that read the same property.
+dialogs makes Playwright build selectors that read the same property. Because other
+Playwright paths can still fill that cache, the final check counts detached elements from
+a heap snapshot and treats paths through the cache as weak (`e2e/fixtures/heapSnapshot.ts`);
+a planted leak still fails it.
 
 Headless test browsers draw without a GPU, so the canvas speed test only fails below 10 fps
 there and reports the measured frame rate. Run `npm run test:speed` with

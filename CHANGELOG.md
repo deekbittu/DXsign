@@ -8,7 +8,8 @@
   the test's own measuring tool (Chrome DevTools kept every removed element it had
   counted, and Playwright made Chrome keep closed dialogs), not DXH Studio. Each count now
   uses a fresh DevTools session, and the soak finds buttons without the lookup that
-  triggers that Chrome cache.
+  triggers that Chrome cache. Its final check counts only elements DXH Studio itself keeps
+  alive, from a memory snapshot.
 
 ### Phase 1, milestone 1A: canvas and selection
 
