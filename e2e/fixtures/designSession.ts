@@ -54,6 +54,24 @@ export async function drag(page: Page, from: [number, number], to: [number, numb
   await page.mouse.up();
 }
 
+export interface SavedDocument {
+  readonly pages: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly childIds: string[];
+  }[];
+  readonly nodes: Readonly<Record<string, SavedLayer | undefined>>;
+}
+
+/** Saves with Ctrl+S and returns the whole saved file. */
+export async function savedDocument(page: Page): Promise<SavedDocument> {
+  await page.keyboard.press('Control+s');
+  await expect(page.getByText('All changes saved')).toBeVisible();
+  const box = await page.getByRole('img', { name: 'Design canvas' }).boundingBox();
+  if (box) await waitUntilClickable(page, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
+  return JSON.parse(await readTestFile(page, 'Canvas.dxh')) as SavedDocument;
+}
+
 export async function savedLayers(page: Page): Promise<SavedLayer[]> {
   await page.keyboard.press('Control+s');
   await expect(page.getByText('All changes saved')).toBeVisible();

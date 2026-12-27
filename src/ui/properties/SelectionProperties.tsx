@@ -1,5 +1,6 @@
 // Every properties section for the selected layers. With several layers selected, a note
-// explains that changes apply to all of them.
+// explains that changes apply to all of them. Groups have no look of their own, so they
+// show only position, size and layer settings.
 import type { DxhNode } from '../../document/nodes/nodeTypes';
 import { messages } from '../messages';
 import { EffectsSection } from './EffectsSection';
@@ -11,6 +12,7 @@ import { TransformSection } from './TransformSection';
 
 export function SelectionProperties({ nodes }: { readonly nodes: readonly DxhNode[] }) {
   const hasFills = nodes.some((node) => node.type !== 'line');
+  const onlyGroups = nodes.every((node) => node.type === 'group');
   return (
     <>
       {nodes.length > 1 ? (
@@ -20,9 +22,13 @@ export function SelectionProperties({ nodes }: { readonly nodes: readonly DxhNod
       ) : null}
       <TransformSection nodes={nodes} />
       <LayerSection nodes={nodes} />
-      {hasFills ? <FillsSection nodes={nodes} /> : null}
-      <StrokesSection nodes={nodes} />
-      <EffectsSection nodes={nodes} />
+      {onlyGroups ? null : (
+        <>
+          {hasFills ? <FillsSection nodes={nodes} /> : null}
+          <StrokesSection nodes={nodes} />
+          <EffectsSection nodes={nodes} />
+        </>
+      )}
     </>
   );
 }

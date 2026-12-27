@@ -1,7 +1,9 @@
-// Top bar: logo, file menu, document name, tools and app-level buttons.
+// Top bar: logo, File and Edit menus, document name, tools and app-level buttons.
 import { Flex, View } from '@adobe/react-spectrum';
 import { DxsignLogo } from '../brand/DxsignLogo';
+import { EditMenu } from '../files/EditMenu';
 import { FileMenu } from '../files/FileMenu';
+import { ShortcutsDialog } from '../dialogs/ShortcutsDialog';
 import { SettingsButton } from '../settings/SettingsDialog';
 import { ThemeToggleButton } from '../theme/ThemeToggleButton';
 import { ToolBar } from '../toolbar/ToolBar';
@@ -21,12 +23,14 @@ export function TopBar() {
       <Flex alignItems="center" height="100%" gap="size-150">
         <DxsignLogo size={TOP_BAR_LOGO_SIZE} />
         <FileMenu />
+        <EditMenu />
         <DocumentNameField />
         <ToolBar />
         <Flex marginStart="auto" alignItems="center">
           <ThemeToggleButton />
           <SettingsButton />
         </Flex>
+        <ShortcutsDialog />
       </Flex>
     </View>
   );

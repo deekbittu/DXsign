@@ -1,4 +1,5 @@
-// Layer opacity and blend mode of the selected layers.
+// Layer opacity and blend mode of the selected layers. Groups pass their opacity to their
+// children but have no blend mode of their own yet, so the blend mode is hidden for them.
 import { Grid } from '@adobe/react-spectrum';
 import type { BlendMode, DxhNode } from '../../document/nodes/nodeTypes';
 import { messages } from '../messages';
@@ -25,16 +26,18 @@ export function LayerSection({ nodes }: { readonly nodes: readonly DxhNode[] }) 
             }));
           }}
         />
-        <PickerProp<BlendMode>
-          label={text.fields.blendMode}
-          value={sharedValue(nodes, (node) => node.blendMode)}
-          options={text.blendModes}
-          onChange={(blendMode) => {
-            commitChange(messages.commands.changeProperty(text.fields.blendMode), () => ({
-              blendMode,
-            }));
-          }}
-        />
+        {nodes.some((node) => node.type === 'group') ? null : (
+          <PickerProp<BlendMode>
+            label={text.fields.blendMode}
+            value={sharedValue(nodes, (node) => node.blendMode)}
+            options={text.blendModes}
+            onChange={(blendMode) => {
+              commitChange(messages.commands.changeProperty(text.fields.blendMode), () => ({
+                blendMode,
+              }));
+            }}
+          />
+        )}
       </Grid>
     </PropertySection>
   );

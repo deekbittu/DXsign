@@ -29,3 +29,8 @@
 
   font-family: var(--spectrum-global-font-family-base);
 }
+
+/* Small section titles in the side panels (Pages, Layers). */
+.dxh-panel-title {
+  font-size: var(--spectrum-global-dimension-font-size-100);
+}

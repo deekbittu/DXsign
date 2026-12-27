@@ -1,0 +1,122 @@
+/* Layers panel tree. Colors come from Spectrum's theme variables, so it follows the dark
+   and light themes and the DXH Studio accent. */
+.dxh-layer-tree {
+  height: 100%;
+  overflow: auto;
+  outline: none;
+  font-size: var(--spectrum-global-dimension-font-size-75);
+  color: var(--spectrum-global-color-gray-800);
+}
+
+.dxh-layer-item {
+  outline: none;
+  border-radius: var(--spectrum-global-dimension-size-50);
+  cursor: default;
+}
+
+.dxh-layer-item[data-hovered] {
+  background: var(--spectrum-global-color-gray-200);
+}
+
+.dxh-layer-item[data-selected] {
+  background: color-mix(in srgb, var(--spectrum-global-color-seafoam-500) 40%, transparent);
+  color: var(--spectrum-global-color-gray-900);
+}
+
+.dxh-layer-item[data-focus-visible] {
+  box-shadow: inset 0 0 0 2px var(--spectrum-alias-focus-color);
+}
+
+.dxh-layer-item[data-dragging] {
+  opacity: 0.5;
+}
+
+.dxh-layer-item[data-drop-target] {
+  box-shadow: inset 0 0 0 2px var(--spectrum-global-color-seafoam-600);
+}
+
+.dxh-layer-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spectrum-global-dimension-size-50);
+  height: 28px;
+  padding-inline-end: var(--spectrum-global-dimension-size-50);
+}
+
+.dxh-layer-row[data-hidden] .dxh-layer-name,
+.dxh-layer-row[data-hidden] .dxh-layer-icon {
+  opacity: 0.45;
+}
+
+.dxh-layer-chevron,
+.dxh-layer-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: var(--spectrum-global-dimension-size-50);
+  background: none;
+  color: inherit;
+  outline: none;
+}
+
+.dxh-layer-flag[data-hovered],
+.dxh-layer-chevron[data-hovered] {
+  background: var(--spectrum-global-color-gray-300);
+}
+
+.dxh-layer-flag[data-focus-visible],
+.dxh-layer-chevron[data-focus-visible] {
+  box-shadow: 0 0 0 2px var(--spectrum-alias-focus-color);
+}
+
+.dxh-layer-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--spectrum-global-color-gray-700);
+}
+
+.dxh-layer-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dxh-layer-name-field {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0 var(--spectrum-global-dimension-size-50);
+  border: 1px solid var(--spectrum-global-color-seafoam-600);
+  border-radius: var(--spectrum-global-dimension-size-50);
+  background: var(--spectrum-global-color-gray-50);
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+.dxh-layer-flags {
+  display: inline-flex;
+  flex: none;
+}
+
+/* Flags show when the row is hovered or focused, or when they are on. */
+.dxh-layer-flag:not([data-active]) {
+  visibility: hidden;
+}
+
+.dxh-layer-item[data-hovered] .dxh-layer-flag,
+.dxh-layer-item[data-focus-visible] .dxh-layer-flag,
+.dxh-layer-flag[data-focus-visible] {
+  visibility: visible;
+}
+
+.dxh-layer-drop {
+  outline: 1px solid var(--spectrum-global-color-seafoam-600);
+}

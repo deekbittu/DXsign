@@ -43,6 +43,7 @@ export const messages = {
     rename: 'Rename',
     delete: 'Delete page',
     nameLabel: 'Page name',
+    cancel: 'Cancel',
     actions: (name: string) => `Actions for ${name}`,
   },
   layerTree: {
