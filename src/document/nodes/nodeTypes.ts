@@ -110,6 +110,15 @@ export interface InstanceInfo {
   readonly propertyValues: Readonly<Record<string, boolean | string>>;
 }
 
+export type ExportFormat = 'png' | 'jpg' | 'svg' | 'pdf';
+
+/** One file to export: format, scale (1 to 4, for PNG and JPG) and a name suffix. */
+export interface ExportSetting {
+  readonly format: ExportFormat;
+  readonly scale: number;
+  readonly suffix: string;
+}
+
 /** Fields every layer has. */
 export interface NodeBase {
   readonly id: NodeId;
@@ -141,6 +150,8 @@ export interface NodeBase {
   readonly bindings?: VariableBindings;
   /** In an instance: the component layer this layer mirrors. */
   readonly sourceId?: NodeId;
+  /** Files to make when this layer is exported. */
+  readonly exportSettings?: readonly ExportSetting[];
 }
 
 export interface RectangleNode extends NodeBase {

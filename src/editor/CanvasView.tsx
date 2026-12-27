@@ -1,5 +1,6 @@
 // The design canvas in the middle of the window. It draws the current page with CanvasKit,
-// passes pointer and keyboard input to the tools, shows rulers, or explains why it can't draw.
+// passes pointer and keyboard input to the tools, imports dropped files, shows rulers, or
+// explains why it can't draw.
 import { useEffect, useRef } from 'react';
 import { Button, View } from '@adobe/react-spectrum';
 import { useFonts } from '../fonts/useFonts';
@@ -14,6 +15,7 @@ import { useCanvasInput } from './useCanvasInput';
 import { useCanvasRenderer } from './useCanvasRenderer';
 import { useDocumentView } from './useDocumentView';
 import { useEditorStore } from './editorStore';
+import { useFileDrop } from './useFileDrop';
 import { useRenderInput } from './useRenderInput';
 
 const fillParent = { display: 'block', width: '100%', height: '100%' } as const;
@@ -48,6 +50,7 @@ export function CanvasView() {
   // at a position the view is about to move away from.
   const isReady = status.state === 'ready' && hasViewport;
   useCanvasInput(canvasRef, isReady);
+  useFileDrop(canvasRef, isReady);
   useEditorShortcuts();
   useDocumentView();
   useFonts(isReady);

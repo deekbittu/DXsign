@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Phase 1, milestone 1H: import and export
+
+- Export: the new Export section at the bottom of the properties panel lists a layer's
+  export settings (PNG or JPG at 1x to 4x, SVG or PDF, and a file name ending such as
+  "@2x"). With no settings, Export makes a PNG at 1x. Settings are saved in the file.
+- SVG export writes clean, readable SVG: real paths, gradients, embedded images, shadows
+  and blurs as filters, frame clipping and masks. Text stays editable, or turns into
+  outlines (same look in every app) with "Turn text into outlines".
+- PDF export writes a vector PDF: shapes and text as paths. Looks PDF can't draw as
+  vectors (gradients, images, shadows, blurs, blend modes) are placed as sharp 2x
+  pictures of that layer.
+- Copy as SVG (Edit menu, Ctrl+Alt+C) puts the selected layer on the clipboard as SVG.
+- Import (File menu, Ctrl+Shift+K, or drop files on the canvas): PNG, JPG and WebP become
+  image rectangles; SVG becomes a frame of editable vectors, text and images; PDF pages
+  become frames with their paths, pictures and text. Anything that looks different is
+  listed in an import report.
+- Paste SVG text or an image copied from another app to import it.
+- File format version 9 (see FORMAT.md).
+
 ### Phase 1, milestone 1G: components, styles and variables
 
 - Components: Ctrl+Alt+K (or Create component) makes a component from a frame or from

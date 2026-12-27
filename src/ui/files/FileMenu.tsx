@@ -1,6 +1,8 @@
 // The File menu in the top bar.
 import type { Key } from 'react';
 import { ActionButton, Item, Keyboard, Menu, MenuTrigger, Text } from '@adobe/react-spectrum';
+import { importFromPicker } from '../../editor/actions/importActions';
+import { shortcutLabel } from '../../editor/shortcuts/shortcutLabels';
 import { messages } from '../messages';
 import { closeDesign, newDesign, openDesign, saveDesign } from './fileCommands';
 import { FILE_SHORTCUT_LABELS } from './useFileShortcuts';
@@ -10,6 +12,7 @@ const FILE_MENU_ACTIONS: Record<string, () => Promise<unknown>> = {
   open: openDesign,
   save: () => saveDesign('save'),
   saveAs: () => saveDesign('saveAs'),
+  importFile: importFromPicker,
   close: closeDesign,
 };
 
@@ -37,6 +40,10 @@ export function FileMenu() {
         <Item key="saveAs" textValue={text.saveAs}>
           <Text>{text.saveAs}</Text>
           <Keyboard>{FILE_SHORTCUT_LABELS.saveAs}</Keyboard>
+        </Item>
+        <Item key="importFile" textValue={text.importFile}>
+          <Text>{text.importFile}</Text>
+          <Keyboard>{shortcutLabel('importFile')}</Keyboard>
         </Item>
         <Item key="close" textValue={text.closeDesign}>
           <Text>{text.closeDesign}</Text>

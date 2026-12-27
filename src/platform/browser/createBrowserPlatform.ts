@@ -13,6 +13,8 @@ import { createRecentFilesStore } from './recentFilesStore';
 import { createRecoveryStore } from './recoveryStore';
 import { createSettingsStore } from './settingsStore';
 
+const CLIPBOARD_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+
 function createBrowserClipboard(browserWindow: Window): ClipboardAccess {
   return {
     async writeText(text) {
@@ -25,6 +27,17 @@ function createBrowserClipboard(browserWindow: Window): ClipboardAccess {
     async readText() {
       try {
         return await browserWindow.navigator.clipboard.readText();
+      } catch (error) {
+        throw toPlatformError(error, 'permission-denied', 'Reading the clipboard');
+      }
+    },
+    async readImage() {
+      try {
+        for (const item of await browserWindow.navigator.clipboard.read()) {
+          const type = item.types.find((candidate) => CLIPBOARD_IMAGE_TYPES.includes(candidate));
+          if (type) return await item.getType(type);
+        }
+        return null;
       } catch (error) {
         throw toPlatformError(error, 'permission-denied', 'Reading the clipboard');
       }

@@ -22,6 +22,7 @@ import {
   groupSelection,
   ungroupSelection,
 } from '../../editor/actions/layerActions';
+import { copySelectionAsSvg } from '../../editor/actions/exportActions';
 import { deleteSelection, selectAll } from '../../editor/actions/selectionActions';
 import { booleanSelection, flattenSelection, toggleMask } from '../../editor/actions/vectorActions';
 import { useEditorStore } from '../../editor/editorStore';
@@ -59,6 +60,7 @@ const ACTIONS: Record<string, () => unknown> = {
   exclude: () => booleanSelection('exclude'),
   flatten: flattenSelection,
   mask: toggleMask,
+  copyAsSvg: copySelectionAsSvg,
   shortcuts: () => {
     useShortcutDialogStore.getState().setOpen(true);
   },
@@ -74,6 +76,7 @@ const NEEDS_SELECTION = [
   'sendToBack',
   'flatten',
   'mask',
+  'copyAsSvg',
 ];
 const NEEDS_TWO = ['union', 'subtract', 'intersect', 'exclude'];
 
@@ -117,6 +120,7 @@ export function EditMenu() {
         </Section>
         <Section key="clipboard">
           {entry('copy', text.copy)}
+          {entry('copyAsSvg', text.copyAsSvg)}
           {entry('cut', text.cut)}
           {entry('paste', text.paste)}
           {entry('duplicate', text.duplicate)}

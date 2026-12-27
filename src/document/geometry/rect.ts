@@ -58,3 +58,12 @@ export function expandRect(rect: Rect, amount: number): Rect {
     height: rect.height + amount * 2,
   };
 }
+
+/** The overlap of two rectangles, or null when they don't overlap. */
+export function intersectRects(first: Rect, second: Rect): Rect | null {
+  const x = Math.max(first.x, second.x);
+  const y = Math.max(first.y, second.y);
+  const right = Math.min(first.x + first.width, second.x + second.width);
+  const bottom = Math.min(first.y + first.height, second.y + second.height);
+  return right > x && bottom > y ? { x, y, width: right - x, height: bottom - y } : null;
+}

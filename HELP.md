@@ -153,6 +153,25 @@ problems with their codes and a "Copy details" button.
 - **Your work:** not changed.
 - **Fix:** try again and choose **Allow**, or add font files instead.
 
+### DXH-EXPORT-001: The layer couldn’t be exported
+
+- **Cause:** drawing the layer into the chosen format failed, usually because it is very
+  large or the browser ran short of memory.
+- **Your work:** safe; nothing in the design changed.
+- **Fix:** try again, export a smaller part of the design, or choose another format.
+
+### DXH-IMPORT-001: The file couldn’t be read, so nothing was imported
+
+- **Cause:** the file is damaged, or it isn't a PNG, JPG, WebP, SVG or PDF file.
+- **Your work:** not changed.
+- **Fix:** check that the file opens in another app, then import it again.
+
+### DXH-IMPORT-002: The file is too large to import
+
+- **Cause:** the file is over 100 MB.
+- **Your work:** not changed.
+- **Fix:** import a smaller file, or split the PDF into smaller files first.
+
 ### DXH-LOG-001: Problems can’t be saved to the error log
 
 - **Cause:** the browser refused to store the error log, usually because storage is full

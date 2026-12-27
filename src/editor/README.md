@@ -6,6 +6,9 @@ The editing surface: the canvas, the tools and the view.
   and editor marks to the renderer, shows rulers, and shows DXH-RENDER-001 with
   **Reload DXH Studio** if CanvasKit cannot start. Input is switched on only once the
   canvas can draw and the first view is set (`data-input="on"` tells tests it is ready).
+- `useFileDrop.ts` imports files dropped on the canvas. `actions/importActions.ts` and
+  `actions/exportActions.ts` run imports (File menu, paste, drop) and exports; the import
+  report waits in `actions/importReportStore.ts` for `ui/dialogs/ImportReportDialog.tsx`.
 - `editorStore.ts` (Zustand) holds what is not part of the document: camera, current page,
   selection, hovered layer, current tool, view options, the selection box and smart guides.
 - `camera/` converts between screen and page coordinates, zooms around a point (2%–25,600%)

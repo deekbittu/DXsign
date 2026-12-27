@@ -47,33 +47,37 @@ frame or a group.
 
 ### Every layer
 
-| Property       | Type       | Meaning                                                              |
-| -------------- | ---------- | -------------------------------------------------------------------- |
-| `id`           | text       | Layer ID, starting with `node_`. Must match its key.                 |
-| `type`         | text       | `frame`, `group`, `rectangle`, `ellipse`, `polygon`, `star`, `line`, |
-|                |            | `vector`, `text`.                                                    |
-| `name`         | text       | Layer name shown in the layers panel.                                |
-| `parentId`     | text       | ID of the page or frame that contains it.                            |
-| `x`, `y`       | number     | Position of the top-left corner, relative to the parent frame        |
-|                |            | (or to the page for top-level layers), before rotation.              |
-| `width`        | number     | Width, 0 or more.                                                    |
-| `height`       | number     | Height, 0 or more.                                                   |
-| `rotation`     | number     | Degrees clockwise around the center (DXH Studio saves -180–180).     |
-| `visible`      | true/false | Hidden layers are not drawn and can't be clicked.                    |
-| `locked`       | true/false | Locked layers are drawn but can't be selected on the canvas.         |
-| `opacity`      | number     | 0 (invisible) to 1 (solid). Applies to the layer and its content.    |
-| `blendMode`    | text       | How the layer mixes with what is under it (see below).               |
-| `fills`        | list       | Fills, drawn bottom to top.                                          |
-| `strokes`      | list       | Strokes (outlines), drawn bottom to top over the fills.              |
-| `effects`      | list       | Shadows and blurs.                                                   |
-| `isMask`       | true/false | Optional. When true, the layer is not drawn; layers above it in the  |
-|                |            | same parent show only inside its shape. Missing means false.         |
-| `constraints`  | object     | Optional. How the layer follows its frame when the frame is resized: |
-|                |            | `{ "horizontal": left/right/left-right/center/scale, "vertical":     |
-|                |            | top/bottom/top-bottom/center/scale }`. Missing means left and top.   |
-| `layoutSizing` | object     | Optional. `{ "horizontal", "vertical" }`, each `fixed`, `hug` (an    |
-|                |            | Auto Layout frame fits its content) or `fill` (a layer in an Auto    |
-|                |            | Layout frame shares the free space). Missing means fixed.            |
+| Property         | Type       | Meaning                                                              |
+| ---------------- | ---------- | -------------------------------------------------------------------- |
+| `id`             | text       | Layer ID, starting with `node_`. Must match its key.                 |
+| `type`           | text       | `frame`, `group`, `rectangle`, `ellipse`, `polygon`, `star`, `line`, |
+|                  |            | `vector`, `text`.                                                    |
+| `name`           | text       | Layer name shown in the layers panel.                                |
+| `parentId`       | text       | ID of the page or frame that contains it.                            |
+| `x`, `y`         | number     | Position of the top-left corner, relative to the parent frame        |
+|                  |            | (or to the page for top-level layers), before rotation.              |
+| `width`          | number     | Width, 0 or more.                                                    |
+| `height`         | number     | Height, 0 or more.                                                   |
+| `rotation`       | number     | Degrees clockwise around the center (DXH Studio saves -180–180).     |
+| `visible`        | true/false | Hidden layers are not drawn and can't be clicked.                    |
+| `locked`         | true/false | Locked layers are drawn but can't be selected on the canvas.         |
+| `opacity`        | number     | 0 (invisible) to 1 (solid). Applies to the layer and its content.    |
+| `blendMode`      | text       | How the layer mixes with what is under it (see below).               |
+| `fills`          | list       | Fills, drawn bottom to top.                                          |
+| `strokes`        | list       | Strokes (outlines), drawn bottom to top over the fills.              |
+| `effects`        | list       | Shadows and blurs.                                                   |
+| `isMask`         | true/false | Optional. When true, the layer is not drawn; layers above it in the  |
+|                  |            | same parent show only inside its shape. Missing means false.         |
+| `constraints`    | object     | Optional. How the layer follows its frame when the frame is resized: |
+|                  |            | `{ "horizontal": left/right/left-right/center/scale, "vertical":     |
+|                  |            | top/bottom/top-bottom/center/scale }`. Missing means left and top.   |
+| `layoutSizing`   | object     | Optional. `{ "horizontal", "vertical" }`, each `fixed`, `hug` (an    |
+|                  |            | Auto Layout frame fits its content) or `fill` (a layer in an Auto    |
+|                  |            | Layout frame shares the free space). Missing means fixed.            |
+| `exportSettings` | array      | Optional. Files to make when the layer is exported, each             |
+|                  |            | `{ "format": "png"/"jpg"/"svg"/"pdf", "scale": 1 to 4, "suffix" }`.  |
+|                  |            | `suffix` is added to the layer name, such as `"@2x"`. Missing means  |
+|                  |            | one PNG at 1x.                                                       |
 
 `blendMode` is one of `normal`, `darken`, `multiply`, `color-burn`, `lighten`, `screen`,
 `color-dodge`, `overlay`, `soft-light`, `hard-light`, `difference`, `exclusion`, `hue`,
@@ -334,17 +338,18 @@ Each asset has either `data` or `path`, never both.
 so DXH Studio always opens files made by older versions and upgrades them when they are saved
 again. A file from a newer DXH Studio is not opened (DXH-FILE-004) so nothing in it is lost.
 
-| Version | Changes                                                                      |
-| ------- | ---------------------------------------------------------------------------- |
-| 1       | First version.                                                               |
-| 2       | Frames and rectangles with position, size, rotation, fills and layout grids. |
-|         | Version 1 layers open as frames (if they were frames) or rectangles at 0, 0. |
-| 3       | Ellipse, polygon, star and line layers; gradient and image fills; strokes;   |
-|         | shadows and blurs; blend modes. Version 2 layers get `blendMode: "normal"`   |
-|         | and no strokes or effects.                                                   |
-| 4       | Group layers. Version 3 files have no groups and open unchanged.             |
-| 5       | Vector layers and masks (`isMask`). Version 4 files open unchanged.          |
-| 6       | Text layers. Version 5 files open unchanged.                                 |
-| 7       | Constraints, layout sizing and Auto Layout. Version 6 files open unchanged.  |
-| 8       | Styles, variables and components. Version 7 files get empty `styles` and a   |
-|         | `variables` set with one Default mode.                                       |
+| Version | Changes                                                                       |
+| ------- | ----------------------------------------------------------------------------- |
+| 1       | First version.                                                                |
+| 2       | Frames and rectangles with position, size, rotation, fills and layout grids.  |
+|         | Version 1 layers open as frames (if they were frames) or rectangles at 0, 0.  |
+| 3       | Ellipse, polygon, star and line layers; gradient and image fills; strokes;    |
+|         | shadows and blurs; blend modes. Version 2 layers get `blendMode: "normal"`    |
+|         | and no strokes or effects.                                                    |
+| 4       | Group layers. Version 3 files have no groups and open unchanged.              |
+| 5       | Vector layers and masks (`isMask`). Version 4 files open unchanged.           |
+| 6       | Text layers. Version 5 files open unchanged.                                  |
+| 7       | Constraints, layout sizing and Auto Layout. Version 6 files open unchanged.   |
+| 8       | Styles, variables and components. Version 7 files get empty `styles` and a    |
+|         | `variables` set with one Default mode.                                        |
+| 9       | Export settings on layers (`exportSettings`). Version 8 files open unchanged. |

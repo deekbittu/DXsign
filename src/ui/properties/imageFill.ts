@@ -8,7 +8,7 @@ import type { DxhNode, ImagePaint } from '../../document/nodes/nodeTypes';
 import { getPlatform } from '../../platform/getPlatform';
 import { getProblemReporter, showProblemToast } from '../feedback/problems';
 import { messages } from '../messages';
-import { bytesToBase64, detectImageType, MAX_IMAGE_BYTES } from './imageBytes';
+import { bytesToBase64, detectImageType, MAX_IMAGE_BYTES } from '../../io/import/imageBytes';
 import { replaceAt } from './listEdits';
 import { commitCommand, selectedChangesCommand } from './selectionEdits';
 

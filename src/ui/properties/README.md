@@ -12,7 +12,9 @@ through commands, so every change can be undone.
   `LayerSection.tsx` (opacity, blend mode), `FillsSection.tsx` and `FillRow.tsx` (solid,
   gradient and image fills), `StrokesSection.tsx` (strokes and line caps) and
   `EffectsSection.tsx` (shadows and blurs).
-- `imageFill.ts` picks an image through the platform adapter, checks it (`imageBytes.ts`)
+- `ExportSection.tsx` edits a layer's export settings and runs the export
+  (`editor/actions/exportActions.ts`).
+- `imageFill.ts` picks an image through the platform adapter, checks it (`io/import/imageBytes.ts`)
   and embeds it as an asset; problems show DXH-IMG-001.
 - `FramePresetsSection.tsx` lists frame sizes while the frame tool is active.
 

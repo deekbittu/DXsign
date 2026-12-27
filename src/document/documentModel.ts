@@ -6,7 +6,7 @@ import type { DxhNode, NodeId } from './nodes/nodeTypes';
 
 export type { DxhNode, NodeId } from './nodes/nodeTypes';
 
-export const CURRENT_FORMAT_VERSION = 8;
+export const CURRENT_FORMAT_VERSION = 9;
 
 export type PageId = string;
 export type AssetId = string;

@@ -1,12 +1,18 @@
-// Keyboard shortcuts for align, distribute, Auto Layout and Create component. Align uses Alt with a letter
+// Keyboard shortcuts for align, distribute, Auto Layout, Create component, Copy as SVG
+// (Ctrl/Cmd+Alt+C, since Chrome keeps Ctrl+Shift+C for its developer tools) and Import (Ctrl/Cmd+Shift+K). Align uses Alt with a letter
 // (A left, D right, W top, S bottom, H and V centers), as many design tools do.
 import { addAutoLayout, alignSelection, distributeSelection } from '../actions/layoutActions';
+import { copySelectionAsSvg } from '../actions/exportActions';
+import { importFromPicker } from '../actions/importActions';
 import { createComponentFromSelection } from '../actions/libraryActions';
 import type { AlignEdge, DistributeAxis } from '../../document/layout/align';
 import type { KeyCombo, Shortcut } from './editorShortcuts';
 import type { ShortcutId } from './shortcutNames';
 
 const alt = (code: string, shift = false): KeyCombo => ({ code, alt: true, shift });
+const later = (action: () => Promise<void>) => () => {
+  void action();
+};
 
 const ALIGN_KEYS: readonly [ShortcutId, string, AlignEdge][] = [
   ['alignLeft', 'KeyA', 'left'],
@@ -50,5 +56,17 @@ export const LAYOUT_SHORTCUTS: readonly Shortcut[] = [
     group: 'arrange',
     combos: [{ code: 'KeyK', command: true, alt: true }],
     run: createComponentFromSelection,
+  },
+  {
+    id: 'copyAsSvg',
+    group: 'edit',
+    combos: [{ code: 'KeyC', command: true, alt: true }],
+    run: later(copySelectionAsSvg),
+  },
+  {
+    id: 'importFile',
+    group: 'edit',
+    combos: [{ code: 'KeyK', command: true, shift: true }],
+    run: later(importFromPicker),
   },
 ];

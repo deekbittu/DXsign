@@ -73,6 +73,7 @@ export const messages = {
     exclude: 'Exclude selection',
     flatten: 'Flatten',
     mask: 'Use as mask',
+    copyAsSvg: 'Copy as SVG',
     shortcuts: 'Keyboard shortcuts',
   },
   shortcuts: {
@@ -130,6 +131,8 @@ export const messages = {
       distributeVertical: 'Distribute vertically',
       autoLayout: 'Add Auto Layout',
       createComponent: 'Create component',
+      copyAsSvg: 'Copy as SVG',
+      importFile: 'Import image, SVG or PDF',
     },
   },
   emptyStates: {
@@ -157,6 +160,7 @@ export const messages = {
     save: 'Save',
     saveAs: 'Save as…',
     closeDesign: 'Close design',
+    importFile: 'Import…',
     pickerDescription: 'DXH Studio design',
     saved: (fileName: string) => `Saved ${fileName}.`,
     downloaded: (fileName: string) =>
@@ -249,6 +253,7 @@ export const messages = {
     changeLayers: 'Change layers',
     changeProperty: (name: string) => `Change ${name.toLowerCase()}`,
     addImage: 'Add image',
+    importFile: (name: string) => `Import ${name}`,
     groupLayers: 'Group layers',
     addAutoLayout: 'Add Auto Layout',
     removeAutoLayout: 'Remove Auto Layout',
@@ -393,6 +398,58 @@ export const messages = {
       height: 'Height',
       gap: 'Gap',
       padding: 'Padding',
+    },
+  },
+  exchange: {
+    sectionTitle: 'Export',
+    addSetting: 'Add export setting',
+    format: 'Format',
+    scale: 'Size',
+    suffix: 'File name ending',
+    formats: { png: 'PNG', jpg: 'JPG', svg: 'SVG', pdf: 'PDF' },
+    scales: { '1': '1x', '2': '2x', '3': '3x', '4': '4x' },
+    vectorScale: 'Any size (vector)',
+    outlineText: 'Turn text into outlines (SVG)',
+    outlineTextHelp: 'Outlines look the same everywhere; text stays editable when this is off.',
+    noSettings: 'Export makes a PNG at 1x. Add settings for other formats and sizes.',
+    exportButton: (name: string) => `Export ${name}`,
+    exportSelected: (count: number) => `Export ${String(count)} layers`,
+    exported: (count: number) =>
+      count === 1 ? 'Exported 1 file.' : `Exported ${String(count)} files.`,
+    copiedSvg: 'Copied as SVG.',
+    fileDescriptions: {
+      png: 'PNG image',
+      jpg: 'JPG image',
+      svg: 'SVG image',
+      pdf: 'PDF document',
+    },
+    importPickerDescription: 'Images, SVG or PDF',
+    imported: (name: string) => `Imported ${name}.`,
+    reportTitle: (name: string) => `Imported ${name} with some changes`,
+    reportIntro: 'The design was imported. These parts look different from the original:',
+    reportClose: 'Got it',
+    reportItems: {
+      gradientAsColor: (count: number) =>
+        `${String(count)} gradient fill(s) were replaced with their first color.`,
+      unsupportedElement: (names: string) => `These SVG parts were left out: ${names}.`,
+      fontSubstituted: (fonts: string) =>
+        `These fonts aren’t available and were replaced with IBM Plex Sans: ${fonts}.`,
+      pdfImagesSkipped: (count: number) =>
+        `${String(count)} color blend(s) or unreadable picture(s) in the PDF were left out.`,
+      pdfPagesLimited: (shown: number, total: number) =>
+        `Only the first ${String(shown)} of ${String(total)} pages were imported.`,
+      imageScaled: (width: number, height: number) =>
+        `The image was shown at ${String(width)} × ${String(height)} so it fits the canvas; the full picture is kept.`,
+    },
+    pdfPageName: (page: number) => `Page ${String(page)}`,
+    svgPartNames: {
+      foreignObject: 'embedded web content',
+      use: 'reused symbols',
+      filter: 'filters such as blur and shadow',
+      'clip-path': 'clip paths',
+      mask: 'masks',
+      'linked image': 'images linked from other files',
+      switch: 'alternative content',
     },
   },
   layoutProperties: {
@@ -734,6 +791,24 @@ export const messages = {
       code: 'DXH-FONT-003',
       what: 'The fonts on this computer couldn’t be listed.',
       fix: 'Try again and choose Allow when the browser asks. You can also add font files instead.',
+      workSafety: 'Your work has not been changed.',
+    },
+    exportFailed: {
+      code: 'DXH-EXPORT-001',
+      what: 'The layer couldn’t be exported.',
+      fix: 'Try again. If it keeps happening, export a smaller part of the design or choose another format.',
+      workSafety: 'Your work is safe. Nothing in the design was changed.',
+    },
+    importUnreadable: {
+      code: 'DXH-IMPORT-001',
+      what: 'The file couldn’t be read, so nothing was imported.',
+      fix: 'Check that the file opens in another app, then import it again. DXH Studio imports PNG, JPG, WebP, SVG and PDF files.',
+      workSafety: 'Your work has not been changed.',
+    },
+    importTooLarge: {
+      code: 'DXH-IMPORT-002',
+      what: 'The file is too large to import.',
+      fix: 'Import a file under 100 MB, or split the PDF into smaller files first.',
       workSafety: 'Your work has not been changed.',
     },
     canvasUnavailable: {

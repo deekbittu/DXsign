@@ -14,6 +14,8 @@ export interface LoadedFace {
   readonly info: FontFaceInfo;
   readonly alias: string;
   readonly typeface: Typeface;
+  /** The font file, for turning glyphs into outlines when exporting. */
+  readonly data: ArrayBuffer;
 }
 
 let canvasKit: CanvasKit | null = null;
@@ -37,7 +39,7 @@ export function addFontData(data: ArrayBuffer, info: FontFaceInfo): boolean {
   if (!typeface) return false;
   const alias = `dxh-face-${String(faces.length)}`;
   provider.registerFont(data, alias);
-  faces.push({ info, alias, typeface });
+  faces.push({ info, alias, typeface, data });
   return true;
 }
 

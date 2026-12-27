@@ -54,4 +54,6 @@ export type ShortcutId =
   | 'distributeHorizontal'
   | 'distributeVertical'
   | 'autoLayout'
-  | 'createComponent';
+  | 'createComponent'
+  | 'copyAsSvg'
+  | 'importFile';

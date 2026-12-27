@@ -10,6 +10,7 @@ import { AutoLayoutSection } from './AutoLayoutSection';
 import { ComponentSection } from './ComponentSection';
 import { ConstraintsSection } from './ConstraintsSection';
 import { EffectsSection } from './EffectsSection';
+import { ExportSection } from './ExportSection';
 import { Note, PropertySection } from './fields';
 import { FillsSection } from './FillsSection';
 import { LayerSection } from './LayerSection';
@@ -48,6 +49,7 @@ export function SelectionProperties({ nodes }: { readonly nodes: readonly DxhNod
           <VariablesSection nodes={nodes} />
         </>
       )}
+      <ExportSection nodes={nodes} />
     </>
   );
 }

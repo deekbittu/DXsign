@@ -30,3 +30,7 @@ document and never changes it.
   runs (`textLayout.ts`, LRU of 500 layouts), and caret and selection positions
   (`textCaret.ts`). Text draws through the same fill, stroke and shadow code as shapes.
 - `lruCache.ts` is a small cache with a size limit, used for parsed colors, shape outlines and images.
+- Export: `exportScene.ts` prepares one layer alone for export, `exportRaster.ts` draws it
+  to PNG or JPG at 1x to 4x on an offscreen surface, `exportResources.ts` draws single
+  layers as pictures for PDF export, and `text/textOutline.ts` turns text into outline
+  paths (opentype.js) for SVG and PDF.

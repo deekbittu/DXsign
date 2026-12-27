@@ -44,6 +44,8 @@ export interface FileAccess {
   saveTextFile(location: FileLocation, text: string): Promise<void>;
   /** Asks where to save. Resolves to null when the user cancels. */
   saveTextFileAs(text: string, options: SaveTextOptions): Promise<FileLocation | null>;
+  /** Saves exported bytes (an image, SVG or PDF) where the person picks; null if cancelled. */
+  saveBinaryFileAs(data: Blob, options: SaveTextOptions): Promise<FileLocation | null>;
   /** Reads a file again from a remembered location, such as a recent file. */
   reopenTextFile(location: FileLocation): Promise<OpenedTextFile>;
   /** True when files can be saved in place; false means every save is a download. */
@@ -132,6 +134,8 @@ export interface ClipboardAccess {
   writeText(text: string): Promise<void>;
   /** The clipboard's text. Browsers may ask the user first, or refuse. */
   readText(): Promise<string>;
+  /** A PNG, JPG or WebP image on the clipboard, or null when there is none. */
+  readImage(): Promise<Blob | null>;
 }
 
 /** A font installed on the computer, as the Local Font Access API reports it. */

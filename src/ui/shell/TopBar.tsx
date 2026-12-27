@@ -3,6 +3,7 @@ import { Flex, View } from '@adobe/react-spectrum';
 import { DxsignLogo } from '../brand/DxsignLogo';
 import { EditMenu } from '../files/EditMenu';
 import { FileMenu } from '../files/FileMenu';
+import { ImportReportDialog } from '../dialogs/ImportReportDialog';
 import { MissingFontsDialog } from '../dialogs/MissingFontsDialog';
 import { ShortcutsDialog } from '../dialogs/ShortcutsDialog';
 import { SettingsButton } from '../settings/SettingsDialog';
@@ -33,6 +34,7 @@ export function TopBar() {
         </Flex>
         <ShortcutsDialog />
         <MissingFontsDialog />
+        <ImportReportDialog />
       </Flex>
     </View>
   );

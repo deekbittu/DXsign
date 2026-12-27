@@ -4,7 +4,8 @@
 
 React 18, TypeScript (strict), Vite. UI with React Spectrum and React Aria, IBM Plex fonts
 bundled locally. Canvas rendering with CanvasKit (Skia WebAssembly). UI state in Zustand.
-Storage in IndexedDB (Dexie) and the Origin Private File System. Tests with Vitest and
+Storage in IndexedDB (Dexie) and the Origin Private File System. PDF export with
+pdf-lib, PDF import with pdf.js, font outlines with opentype.js and woff2-encoder. Tests with Vitest and
 Playwright. All libraries are free and open source (MIT, Apache 2.0, BSD or OFL).
 
 ## Folders (by feature)
@@ -12,7 +13,7 @@ Playwright. All libraries are free and open source (MIT, Apache 2.0, BSD or OFL)
 | Folder         | Job                                                                    |
 | -------------- | ---------------------------------------------------------------------- |
 | `src/document` | The document data model, commands with undo, history, migrations       |
-| `src/io`       | Reading and writing `.dxh` files, validation, autosave and recovery    |
+| `src/io`       | `.dxh` files, validation, autosave, recovery, import and export        |
 | `src/platform` | The platform adapter: files, fonts, storage (browser now, Tauri later) |
 | `src/render`   | CanvasKit rendering; reads the document and never changes it           |
 | `src/editor`   | Editor state, camera, tools, snapping, shortcuts and the canvas view   |
@@ -94,6 +95,14 @@ which the main thread parses faster than the browser can copy a large object tre
 - The layers panel is a virtualized React Aria tree that shares the editor's selection.
   It reads the saved document, not the drag preview, so dragging on the canvas doesn't
   rebuild it every frame.
+- Import and export live in `io/import` and `io/export`. Exporters work on a copy of the
+  layer alone on a page (`io/export/isolate.ts`, `render/exportScene.ts`) and reuse the
+  canvas drawing code: PNG/JPG draw on an offscreen CanvasKit surface, SVG and PDF
+  (pdf-lib) walk the layer tree and write paths, and text outlines come from the font
+  file through opentype.js (WOFF2 unpacked with woff2-encoder). Importers return new
+  layers and assets plus a report; the editor adds them in one undo step. SVG import
+  attaches the SVG out of sight so the browser resolves styles and transforms; PDF import
+  reads pdf.js operator lists. pdf-lib, pdf.js and woff2-encoder load only when used.
 - Spectrum's toasts animate with a page view transition, during which the browser ignores
   clicks. Transitions are set to finish at once (`pageReset.css`) so no click on the canvas
   is lost after a toast.

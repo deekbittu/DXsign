@@ -47,7 +47,7 @@ async function ensurePermission(
   throw new PlatformError('permission-denied', `Permission (${mode}) refused for ${handle.name}`);
 }
 
-async function writeToHandle(handle: FileSystemFileHandle, text: string): Promise<void> {
+async function writeToHandle(handle: FileSystemFileHandle, text: string | Blob): Promise<void> {
   try {
     await ensurePermission(handle, 'readwrite');
     const writable = await handle.createWritable();
@@ -108,7 +108,7 @@ async function openBinaryWithPicker(
 
 async function saveAsWithPicker(
   pickers: WindowWithFilePickers,
-  text: string,
+  text: string | Blob,
   options: SaveTextOptions,
 ): Promise<HandleFileLocation | null> {
   let handle: FileSystemFileHandle;
@@ -149,6 +149,7 @@ export function createFileSystemAccess(pickers: WindowWithFilePickers): FileAcce
     },
 
     saveTextFileAs: (text, options) => saveAsWithPicker(pickers, text, options),
+    saveBinaryFileAs: (data, options) => saveAsWithPicker(pickers, data, options),
   };
 }
 

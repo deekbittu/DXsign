@@ -6,6 +6,7 @@ import type {
   FilePickerOptions,
   OpenedBinaryFile,
   OpenedTextFile,
+  SaveTextOptions,
 } from '../platformAdapter';
 import { PlatformError, toPlatformError } from '../platformError';
 
@@ -57,8 +58,9 @@ export async function readBinaryFile(file: File): Promise<OpenedBinaryFile> {
   }
 }
 
-function downloadText(text: string, fileName: string, mimeType: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: mimeType }));
+function downloadText(text: string | Blob, fileName: string, mimeType: string): void {
+  const blob = typeof text === 'string' ? new Blob([text], { type: mimeType }) : text;
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
   link.download = fileName;
@@ -66,6 +68,16 @@ function downloadText(text: string, fileName: string, mimeType: string): void {
   window.setTimeout(() => {
     URL.revokeObjectURL(url);
   }, OBJECT_URL_RELEASE_DELAY_MS);
+}
+
+/** Downloads text or bytes under the suggested name; browsers without file pickers save this way. */
+function downloadAs(data: string | Blob, options: SaveTextOptions): Promise<FileLocation> {
+  try {
+    downloadText(data, options.suggestedName, options.mimeType);
+    return Promise.resolve({ kind: 'download', name: options.suggestedName });
+  } catch (error) {
+    return Promise.reject(toPlatformError(error, 'write-failed', 'Downloading the file'));
+  }
 }
 
 export function createFallbackFileAccess(): FileAccess {
@@ -97,14 +109,7 @@ export function createFallbackFileAccess(): FileAccess {
       }
     },
 
-    saveTextFileAs(text, options) {
-      try {
-        downloadText(text, options.suggestedName, options.mimeType);
-        const location: FileLocation = { kind: 'download', name: options.suggestedName };
-        return Promise.resolve(location);
-      } catch (error) {
-        return Promise.reject(toPlatformError(error, 'write-failed', 'Downloading the file'));
-      }
-    },
+    saveBinaryFileAs: downloadAs,
+    saveTextFileAs: downloadAs,
   };
 }
