@@ -66,21 +66,32 @@ function countTree(tree: DetachedTree): number {
   return 1 + (tree.children ?? []).reduce((sum, child) => sum + countTree(child), 0);
 }
 
-async function detachedTrees(client: CDPSession): Promise<readonly DetachedTree[]> {
-  const result = (await client.send('DOM.getDetachedDomNodes')) as {
-    detachedNodes: readonly { treeNode: DetachedTree }[];
-  };
-  return result.detachedNodes.map((node) => node.treeNode);
+/**
+ * Asks DevTools for removed elements that are still held. Each query uses its own DevTools
+ * session, closed right after: DevTools keeps every element it has reported alive while
+ * its session is open, so one long-lived session made the count grow by itself (more on
+ * slower machines, which is why GitHub runs failed and local runs did not).
+ */
+async function detachedTrees(page: Page): Promise<readonly DetachedTree[]> {
+  const session = await page.context().newCDPSession(page);
+  try {
+    const result = (await session.send('DOM.getDetachedDomNodes')) as {
+      detachedNodes: readonly { treeNode: DetachedTree }[];
+    };
+    return result.detachedNodes.map((node) => node.treeNode);
+  } finally {
+    await session.detach();
+  }
 }
 
-async function countDetached(client: CDPSession): Promise<number> {
-  return (await detachedTrees(client)).reduce((sum, tree) => sum + countTree(tree), 0);
+async function countDetached(page: Page): Promise<number> {
+  return (await detachedTrees(page)).reduce((sum, tree) => sum + countTree(tree), 0);
 }
 
 /** Prints which kinds of held elements there are, most common first. */
-async function logDetachedSummary(client: CDPSession): Promise<void> {
+async function logDetachedSummary(page: Page): Promise<void> {
   const counts = new Map<string, number>();
-  for (const tree of await detachedTrees(client)) {
+  for (const tree of await detachedTrees(page)) {
     const label = describeTree(tree);
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
@@ -102,7 +113,7 @@ async function measure(page: Page, client: CDPSession): Promise<Measurement> {
   return {
     heapMb: value('JSHeapUsedSize') / BYTES_PER_MB,
     liveNodes: await page.evaluate(() => document.querySelectorAll('*').length),
-    detachedNodes: await countDetached(client),
+    detachedNodes: await countDetached(page),
     engineNodes: value('Nodes'),
   };
 }
@@ -174,7 +185,7 @@ test('DXH Studio stays stable through repeated everyday use', async ({ page }) =
   samples.push({ minute: MINUTES, rounds: round, ...final });
   await writeReport(samples, errors);
   await logPageSummary(page);
-  await logDetachedSummary(client);
+  await logDetachedSummary(page);
   for (const error of errors.slice(0, MAX_ERRORS_SHOWN))
     process.stdout.write(`[soak] error: ${error}\n`);
 

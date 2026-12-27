@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Soak test fix
+
+- The 20-minute soak test passed on some GitHub runs and failed on others. The cause was
+  the test's own measuring tool (Chrome DevTools kept every removed element it had
+  counted), not DXH Studio. Each count now uses a fresh DevTools session.
+
 ### Phase 1, milestone 1A: canvas and selection
 
 - Draw frames (F) and rectangles (R): drag to draw, or click for a 100 × 100 layer.
