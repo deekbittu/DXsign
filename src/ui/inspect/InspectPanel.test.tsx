@@ -1,7 +1,9 @@
 // Tests the Inspect panel's empty state and the values it shows for a selected layer.
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Provider, defaultTheme } from '@adobe/react-spectrum';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { setPlatform } from '../../platform/getPlatform';
+import type { PlatformAdapter } from '../../platform/platformAdapter';
 import { useDocumentStore } from '../../document/documentStore';
 import { useEditorStore } from '../../editor/editorStore';
 import { sampleDesign } from '../../testing/sampleDesign';
@@ -36,7 +38,7 @@ describe('InspectPanel', () => {
     renderPanel();
     expect(screen.getByText(messages.inspect.sections.layout)).toBeInTheDocument();
     const values = screen.getAllByTestId('inspect-value').map((cell) => cell.textContent);
-    expect(values).toEqual(['50', '50', '10', '20']);
+    expect(values.slice(0, 4)).toEqual(['50', '50', '10', '20']);
   });
 
   it('lists the space to the parent frame while Alt is held', () => {
@@ -47,8 +49,23 @@ describe('InspectPanel', () => {
     renderPanel();
     expect(screen.getByText(messages.inspect.spacingTo(frame.name))).toBeInTheDocument();
     const values = screen.getAllByTestId('inspect-value').map((cell) => cell.textContent);
-    expect(values.slice(4)).toEqual(['20', '230', '10', '340']);
+    expect(values.slice(-4)).toEqual(['20', '230', '10', '340']);
     expect(screen.getByText(messages.inspect.sides.bottom)).toBeInTheDocument();
+  });
+
+  it('copies a value when it is clicked', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    setPlatform({ clipboard: { writeText } } as unknown as PlatformAdapter);
+    const { document, inner } = sampleDesign();
+    useDocumentStore.getState().loadDocument(document);
+    useEditorStore.getState().select([inner.id]);
+    renderPanel();
+    fireEvent.click(
+      screen.getByRole('button', { name: messages.inspect.copyValue('Width', '50') }),
+    );
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith('50');
+    });
   });
 
   it('asks for one layer when several are selected', () => {

@@ -74,6 +74,10 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
 - With a layer selected, point at another layer: red lines show the space between them,
   and the panel lists the same numbers. Hold Alt to measure to the selected layer's
   parent frame or group instead.
+- The panel lists the layer's size and position, Auto Layout, typography, fills, strokes
+  and effects. Padding is written top, right, bottom, left, as in CSS. When a value comes
+  from a style or variable, its name is shown above the value.
+- Click any value to copy it. Pick Hex, RGB or HSL under Color format.
 - Press Shift+I again to go back to Design mode.
 
 ### Import and export
@@ -251,6 +255,14 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
 - **Cause:** the file is over 100 MB.
 - **Your work:** not changed.
 - **Fix:** import a smaller file, or split the PDF into smaller files first.
+
+### DXH-INSPECT-001: The value couldn’t be copied to the clipboard
+
+- **Cause:** the browser didn’t let DXH Studio write to the clipboard when you clicked a
+  value in the Inspect panel.
+- **Your work:** your work is not affected.
+- **Fix:** allow clipboard access for DXH Studio in your browser’s site settings, then
+  click the value again.
 
 ### DXH-LOG-001: Problems can’t be saved to the error log
 

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Phase 3, milestone 3B: Inspect panel values
+
+- The Inspect panel lists size and position (with corner radius, opacity, blend mode and
+  Auto Layout sizing), a frame's Auto Layout, typography, fills, strokes and effects.
+  Hidden fills and effects are left out.
+- Fill, text and effect styles and variables show by name above their values.
+- Click any value to copy it; a toast confirms. Colors in Hex, RGB or HSL.
+- New error code DXH-INSPECT-001 when the browser blocks the clipboard.
+
 ### Phase 3, milestone 3A: Inspect mode and measurements
 
 - A third mode, Inspect (Shift+I or the switch at the top of the right panel), for reading

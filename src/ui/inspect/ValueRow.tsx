@@ -1,22 +1,35 @@
-// One read-only value in the Inspect panel: its name on the left and the value, in the
-// code font, on the right.
-import { Flex, Text } from '@adobe/react-spectrum';
+// One value in the Inspect panel: its name on the left and the value, in the code font, on
+// the right, with the style or variable name above the value when there is one. The whole
+// row is a button that copies the value.
+import type { InspectRow } from '../../inspect/values/valueTypes';
+import { messages } from '../messages';
+import { copyValue } from './copyValue';
+import './inspectPanel.css';
 
-interface ValueRowProps {
-  readonly label: string;
-  readonly value: string;
-}
-
-export function ValueRow({ label, value }: ValueRowProps) {
+export function ValueRow({ row }: { readonly row: InspectRow }) {
   return (
-    <Flex justifyContent="space-between" alignItems="center" gap="size-100">
-      <Text UNSAFE_style={{ color: 'var(--spectrum-global-color-gray-700)' }}>{label}</Text>
-      <Text
-        UNSAFE_style={{ fontFamily: 'var(--spectrum-global-font-family-code)' }}
-        data-testid="inspect-value"
-      >
-        {value}
-      </Text>
-    </Flex>
+    <button
+      type="button"
+      className="dxh-inspect-row"
+      aria-label={messages.inspect.copyValue(row.label, row.token ?? row.value)}
+      onClick={() => {
+        void copyValue(row.label, row.value);
+      }}
+    >
+      <span className="dxh-inspect-label">{row.label}</span>
+      <span className="dxh-inspect-value-group">
+        {row.token ? <span className="dxh-inspect-token">{row.token}</span> : null}
+        <span className="dxh-inspect-value" data-testid="inspect-value">
+          {row.swatch ? (
+            <span
+              className="dxh-inspect-swatch"
+              style={{ background: row.swatch.color, opacity: row.swatch.opacity }}
+              aria-hidden="true"
+            />
+          ) : null}
+          {row.value}
+        </span>
+      </span>
+    </button>
   );
 }

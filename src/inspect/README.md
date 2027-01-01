@@ -18,3 +18,7 @@ nothing here runs a command, so switching to Inspect can never change a file.
 - `measure/measureOverlay.ts` draws the selection outline and size, the other layer's
   outline and the red lines with their labels, in screen pixels.
 - `measure/useMeasurement.ts` gives the Inspect panel the same numbers as the red lines.
+- `values/` turns a layer into the panel's sections as plain data (`valueTypes.ts`):
+  `layoutValues.ts` (size, position, look, Auto Layout), `styleValues.ts` (typography,
+  fills, strokes, effects), `layerValues.ts` (all sections in order). `tokenNames.ts`
+  finds style and variable names; `colorFormats.ts` writes colors as hex, rgb or hsl.

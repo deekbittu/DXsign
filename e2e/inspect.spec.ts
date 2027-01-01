@@ -23,7 +23,7 @@ test('measures between layers without changing them', async ({ page }) => {
   await page.mouse.move(...at(100, -50));
   await expect(page.getByRole('heading', { name: 'Space to Rectangle' })).toBeVisible();
   const values = page.getByTestId('inspect-value');
-  await expect(values.nth(4)).toHaveText('100');
+  await expect(values.last()).toHaveText('100');
 
   await page.keyboard.down('Alt');
   await expect(page.getByRole('heading', { name: 'Space to Frame' })).toBeVisible();
@@ -39,4 +39,26 @@ test('measures between layers without changing them', async ({ page }) => {
   await page.keyboard.press('Shift+I');
   await expect(page.getByText('Select a layer to see its measurements and code.')).toBeHidden();
   await expect(page.getByText('This part of DXH Studio stopped working.')).toHaveCount(0);
+});
+
+test.describe('values', () => {
+  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+
+  test('shows a layer’s values in the chosen color format and copies one', async ({ page }) => {
+    const center = await startDesign(page);
+    const at = (x: number, y: number): [number, number] => [center.x + x, center.y + y];
+    await page.keyboard.press('r');
+    await drag(page, at(-50, -50), at(50, 30));
+    await page.keyboard.press('Shift+I');
+    await page.mouse.click(...at(0, 0));
+    await expect(page.getByRole('heading', { name: 'Fills' })).toBeVisible();
+    const fill = page.getByRole('button', { name: /^Copy Solid: #/ });
+    await expect(fill).toBeVisible();
+    await page.getByRole('button', { name: /Color format/ }).click();
+    await page.getByRole('option', { name: 'RGB' }).click();
+    await expect(page.getByRole('button', { name: /^Copy Solid: rgb\(/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Copy Width: 100' }).click();
+    await expect(page.getByText('Copied Width.')).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('100');
+  });
 });
