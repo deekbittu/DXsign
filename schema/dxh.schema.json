@@ -68,6 +68,31 @@
         "$ref": "#/$defs/style"
       }
     },
+    "versions": {
+      "description": "Saved versions, written only with Save with versions. Each holds a whole document.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "savedAt", "document"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "savedAt": {
+            "description": "When the version was saved, as an ISO date and time.",
+            "type": "string"
+          },
+          "document": {
+            "description": "The document as it was, in the .dxh format of its own formatVersion.",
+            "type": "object"
+          }
+        }
+      }
+    },
     "variables": {
       "$ref": "#/$defs/variableSet"
     }

@@ -116,3 +116,62 @@
 .dxh-ready-note {
   margin: 0;
 }
+
+/* Compare view: images on the left, the change list on the right. */
+.dxh-compare-body {
+  display: flex;
+  flex: 1;
+  gap: var(--spectrum-global-dimension-size-300);
+  min-height: 0;
+}
+
+.dxh-compare-side {
+  display: flex;
+  flex: 1;
+  gap: var(--spectrum-global-dimension-size-200);
+  min-width: 0;
+}
+
+.dxh-compare-side figure {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spectrum-global-dimension-size-100);
+  min-width: 0;
+  margin: 0;
+}
+
+.dxh-compare-overlay {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.dxh-compare-image {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  object-position: left top;
+  box-shadow: 0 0 0 1px var(--spectrum-global-color-gray-300);
+}
+
+.dxh-compare-top {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+
+.dxh-compare-missing {
+  color: var(--spectrum-global-color-gray-700);
+}
+
+.dxh-compare-list {
+  flex: 0 0 var(--spectrum-global-dimension-size-3600);
+  overflow: auto;
+}
+
+.dxh-compare-changes {
+  margin: 0;
+  padding-inline-start: var(--spectrum-global-dimension-size-250);
+  line-height: 1.6;
+}

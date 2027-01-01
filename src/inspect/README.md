@@ -33,3 +33,8 @@ with one exception: the Ready for dev mark, which is a command and can be undone
   app settings per document, never in the .dxh. `zipExport.ts` lists the queue's files
   with unique names and packs them with fflate; `queueActions.ts` adds the selection and
   saves the zip.
+- `versions/versionStore.ts` (Zustand) mirrors the open document's saved versions from the
+  platform's version store and saves or deletes them. `changeList.ts` lists what changed
+  in a frame between two documents (matched by ID, then by name path).
+  `compareStore.ts` holds the Compare view's choices; `compareSources.ts` turns them into
+  documents and lists the frames.

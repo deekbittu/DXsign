@@ -12,6 +12,7 @@ const FILE_MENU_ACTIONS: Record<string, () => Promise<unknown>> = {
   open: openDesign,
   save: () => saveDesign('save'),
   saveAs: () => saveDesign('saveAs'),
+  saveWithVersions: () => saveDesign('save', true),
   importFile: importFromPicker,
   close: closeDesign,
 };
@@ -40,6 +41,9 @@ export function FileMenu() {
         <Item key="saveAs" textValue={text.saveAs}>
           <Text>{text.saveAs}</Text>
           <Keyboard>{FILE_SHORTCUT_LABELS.saveAs}</Keyboard>
+        </Item>
+        <Item key="saveWithVersions" textValue={text.saveWithVersions}>
+          <Text>{text.saveWithVersions}</Text>
         </Item>
         <Item key="importFile" textValue={text.importFile}>
           <Text>{text.importFile}</Text>

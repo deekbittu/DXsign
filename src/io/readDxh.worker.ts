@@ -7,7 +7,12 @@ import type { WorkerReadResult } from './readDxhInWorker';
 self.addEventListener('message', (event: MessageEvent<string>) => {
   const result = readDxh(event.data);
   const message: WorkerReadResult = result.ok
-    ? { ok: true, documentJson: JSON.stringify(result.document), migratedFrom: result.migratedFrom }
+    ? {
+        ok: true,
+        documentJson: JSON.stringify(result.document),
+        migratedFrom: result.migratedFrom,
+        versionsJson: JSON.stringify(result.versions),
+      }
     : result;
   self.postMessage(message);
 });

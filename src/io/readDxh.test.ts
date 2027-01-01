@@ -36,6 +36,24 @@ describe('readDxh', () => {
     expect(result.ok && writeDxh(result.document)).toBe(text);
   });
 
+  it('keeps versions saved inside the file apart from the document', () => {
+    const plain = readDxh(validText());
+    if (!plain.ok) throw new Error('Expected the file to open');
+    expect(plain.versions).toEqual([]);
+    const version = {
+      id: 'version_1',
+      name: 'First draft',
+      savedAt: '2027-01-02T10:00:00.000Z',
+      document: { ...plain.document, formatVersion: 10 },
+    };
+    const text = writeDxh(plain.document, [version]);
+    const result = readDxh(text);
+    if (!result.ok) throw new Error('Expected the file with versions to open');
+    expect(result.versions).toEqual([version]);
+    expect(result.document).toEqual(plain.document);
+    expect(writeDxh(result.document, result.versions)).toBe(text);
+  });
+
   it('reports a missing comma on the line where the comma belongs', () => {
     const text = replaceLine(validText(), '"type": "design",', '"type": "design"');
     const lineWithoutComma =

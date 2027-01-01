@@ -41,10 +41,16 @@ async function afterUnsavedCheck(next: () => Promise<void>): Promise<void> {
   });
 }
 
-/** Saves the document. Resolves to true when it was saved (or downloaded). */
-export async function saveDesign(mode: 'save' | 'saveAs' = 'save'): Promise<boolean> {
+/**
+ * Saves the document, with its saved versions inside when asked. Resolves to true when it
+ * was saved (or downloaded).
+ */
+export async function saveDesign(
+  mode: 'save' | 'saveAs' = 'save',
+  withVersions = false,
+): Promise<boolean> {
   try {
-    const outcome = await saveCurrentDocument(mode);
+    const outcome = await saveCurrentDocument(mode, withVersions);
     if (outcome.status === 'cancelled') return false;
     await forgetAutosavedWork(selectDocument(useDocumentStore.getState()).id);
     const { saved, downloaded } = messages.files;
@@ -53,7 +59,7 @@ export async function saveDesign(mode: 'save' | 'saveAs' = 'save'): Promise<bool
     );
     return true;
   } catch (error) {
-    reportSaveProblem(error, () => void saveDesign(mode));
+    reportSaveProblem(error, () => void saveDesign(mode, withVersions));
     return false;
   }
 }

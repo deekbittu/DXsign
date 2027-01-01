@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Phase 3, milestone 3E: save versions and compare
+
+- Inspect panel Versions section: Save version (named, dated), kept on this computer in
+  IndexedDB. File > Save with versions writes them into the .dxh (`versions`, format 11);
+  opening such a file keeps them.
+- Compare versions: a full-window view of one frame from two versions, the current
+  design or another .dxh file, side by side or overlaid with a slider, with a list of
+  layers added, removed, moved, resized, restyled or with new text. A 1,000-layer frame
+  compares well under the 500 ms target.
+- New errors DXH-VERSION-001 (version not saved) and DXH-VERSION-002 (file can't be
+  compared).
+
 ### Phase 3, milestone 3D: export queue and Ready for dev
 
 - Format version 11: frames placed directly on a page can carry a `readyForDev` mark.

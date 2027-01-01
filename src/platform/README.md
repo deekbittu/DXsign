@@ -17,6 +17,8 @@ build (Tauri 2) can later supply its own adapter without changing any feature co
 - `assets`: large binary assets in the Origin Private File System
   (`browser/opfsAssetStore.ts`). Asset IDs are checked so they cannot name other folders.
 - `storage`: how much space is used and a request that the browser keeps DXH Studio's data.
+- `versions`: saved versions of documents in IndexedDB (`browser/versionStore.ts`), listed
+  per document, newest first.
 
 ## Errors
 

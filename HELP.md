@@ -92,6 +92,16 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
   layers and press Add to export queue; each layer uses its own export settings (or PNG
   at 1x). Export as zip saves every file in one zip where you choose. The queue is kept
   on this computer for each design and is not saved in the .dxh file.
+- Under Versions, type a name (or leave it empty for "Version 1", "Version 2", ...) and
+  press Save version to keep the design as it is now. Versions stay on this computer;
+  File > Save with versions also writes them into the .dxh file, and opening that file
+  on another computer brings them along.
+- Compare versions opens a full-window view: pick Before and After (a version, the
+  current design, or another file with Compare with a .dxh file) and a frame. See the two
+  side by side, or choose Overlay and drag Show after to uncover the newer one. The list
+  on the right names the layers that were added, removed, moved, resized, restyled or
+  had their text changed. Layers are matched by ID, or by their names inside the frame
+  when comparing two different files.
 - Press Shift+I again to go back to Design mode.
 
 ### Import and export
@@ -277,6 +287,21 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
 - **Your work:** your work is not affected.
 - **Fix:** allow clipboard access for DXH Studio in your browser’s site settings, then
   click the value again.
+
+### DXH-VERSION-001: The version couldn’t be saved
+
+- **Cause:** the browser’s storage for DXH Studio is full or unavailable, so Save version
+  couldn’t keep the copy.
+- **Your work:** your work is safe. The design itself was not changed.
+- **Fix:** free up space in Settings → Storage, then press Save version again.
+
+### DXH-VERSION-002: That file couldn’t be compared
+
+- **Cause:** the file you chose under Compare with a .dxh file isn’t a .dxh file DXH Studio
+  can read.
+- **Your work:** your work has not been changed.
+- **Fix:** choose a .dxh file that opens in DXH Studio. Open it on its own first to see
+  what is wrong with it.
 
 ### DXH-LOG-001: Problems can’t be saved to the error log
 

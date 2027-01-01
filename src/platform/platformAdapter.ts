@@ -130,6 +130,26 @@ export interface RecoveryStore {
   clear(): Promise<void>;
 }
 
+/** A named copy of a document, kept on this computer to compare with later. */
+export interface SavedVersion {
+  readonly id: string;
+  /** The document the version belongs to. */
+  readonly documentId: string;
+  readonly name: string;
+  /** ISO time the version was saved. */
+  readonly savedAt: string;
+  /** The document as .dxh text. */
+  readonly text: string;
+}
+
+export interface VersionStore {
+  /** The document's versions, newest first. */
+  list(documentId: string): Promise<SavedVersion[]>;
+  /** Adds a version, or replaces the one with the same ID. */
+  save(version: SavedVersion): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
 export interface ClipboardAccess {
   writeText(text: string): Promise<void>;
   /** The clipboard's text. Browsers may ask the user first, or refuse. */
@@ -162,6 +182,7 @@ export interface PlatformAdapter {
   readonly errorLog: ErrorLogStore;
   readonly recentFiles: RecentFilesStore;
   readonly recovery: RecoveryStore;
+  readonly versions: VersionStore;
   readonly settings: SettingsStore;
   readonly clipboard: ClipboardAccess;
   readonly fonts: FontAccess;

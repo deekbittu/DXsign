@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Provider, defaultTheme } from '@adobe/react-spectrum';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setPlatform } from '../../platform/getPlatform';
-import type { PlatformAdapter } from '../../platform/platformAdapter';
+import type { PlatformAdapter, SavedVersion } from '../../platform/platformAdapter';
 import { useDocumentStore } from '../../document/documentStore';
 import { useEditorStore } from '../../editor/editorStore';
 import { sampleDesign } from '../../testing/sampleDesign';
@@ -25,10 +25,19 @@ const settings = {
   read: () => Promise.resolve(undefined),
   write: () => Promise.resolve(),
 };
+const savedVersions: SavedVersion[] = [];
+const versions = {
+  list: () => Promise.resolve([...savedVersions]),
+  save: (version: SavedVersion) => {
+    savedVersions.unshift(version);
+    return Promise.resolve();
+  },
+  remove: () => Promise.resolve(),
+};
 
 describe('InspectPanel', () => {
   beforeEach(() => {
-    setPlatform({ settings } as unknown as PlatformAdapter);
+    setPlatform({ settings, versions } as unknown as PlatformAdapter);
     useEditorStore.getState().select([]);
     useInspectStore.getState().setMeasureToParent(false);
   });
@@ -63,7 +72,7 @@ describe('InspectPanel', () => {
 
   it('copies a value when it is clicked', async () => {
     const writeText = vi.fn(() => Promise.resolve());
-    setPlatform({ clipboard: { writeText }, settings } as unknown as PlatformAdapter);
+    setPlatform({ clipboard: { writeText }, settings, versions } as unknown as PlatformAdapter);
     const { document, inner } = sampleDesign();
     useDocumentStore.getState().loadDocument(document);
     useEditorStore.getState().select([inner.id]);
@@ -89,7 +98,7 @@ describe('InspectPanel', () => {
 describe('Code section', () => {
   it('shows CSS for the selected layer and copies it', async () => {
     const writeText = vi.fn(() => Promise.resolve());
-    setPlatform({ clipboard: { writeText }, settings } as unknown as PlatformAdapter);
+    setPlatform({ clipboard: { writeText }, settings, versions } as unknown as PlatformAdapter);
     const { document, inner } = sampleDesign();
     useDocumentStore.getState().loadDocument(document);
     useEditorStore.getState().select([inner.id]);
@@ -105,7 +114,7 @@ describe('Code section', () => {
 
 describe('Handoff sections', () => {
   beforeEach(() => {
-    setPlatform({ settings } as unknown as PlatformAdapter);
+    setPlatform({ settings, versions } as unknown as PlatformAdapter);
     useExportQueueStore.setState({ documentId: null, ids: [] });
   });
 
@@ -148,5 +157,27 @@ describe('Handoff sections', () => {
       useDocumentStore.getState().undo();
     });
     expect(screen.getByRole('button', { name: messages.inspect.ready.mark })).toBeInTheDocument();
+  });
+});
+
+describe('Versions section', () => {
+  beforeEach(() => {
+    savedVersions.length = 0;
+    setPlatform({ settings, versions } as unknown as PlatformAdapter);
+    useEditorStore.getState().select([]);
+  });
+
+  it('shows the empty state, saves a named version and lists it', async () => {
+    const { document } = sampleDesign();
+    useDocumentStore.getState().loadDocument(document);
+    renderPanel();
+    expect(screen.getByText(messages.emptyStates.versions.title)).toBeInTheDocument();
+    expect(screen.getByText(messages.emptyStates.versions.hint)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: messages.inspect.versions.compare })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: messages.inspect.versions.save }));
+    const list = await screen.findByRole('list', { name: messages.inspect.versions.listLabel });
+    expect(list.textContent).toContain(messages.inspect.versions.defaultName(1));
+    expect(savedVersions[0]?.documentId).toBe(document.id);
+    expect(screen.getByRole('button', { name: messages.inspect.versions.compare })).toBeEnabled();
   });
 });

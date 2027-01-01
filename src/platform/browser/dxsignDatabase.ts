@@ -1,13 +1,19 @@
 // The DXH Studio IndexedDB database (through Dexie). Each table is added here with a new
 // schema version, so existing browsers upgrade their data automatically.
 import Dexie, { type EntityTable } from 'dexie';
-import type { ErrorLogEntry, RecoverySnapshot } from '../platformAdapter';
+import type { ErrorLogEntry, RecoverySnapshot, SavedVersion } from '../platformAdapter';
 import type { HandleFileLocation } from './fileSystemAccess';
 
 export const DATABASE_NAME = 'dxsign';
 
 /** Schema versions. Each new table gets a new version so existing data upgrades in place. */
-const SCHEMA_VERSIONS = { errorLog: 1, recentFiles: 2, recovery: 3, settings: 4 } as const;
+const SCHEMA_VERSIONS = {
+  errorLog: 1,
+  recentFiles: 2,
+  recovery: 3,
+  settings: 4,
+  versions: 5,
+} as const;
 
 export interface StoredErrorLogEntry extends ErrorLogEntry {
   id?: number;
@@ -30,6 +36,7 @@ export type DxsignDatabase = Dexie & {
   errorLog: EntityTable<StoredErrorLogEntry, 'id'>;
   recentFiles: EntityTable<StoredRecentFile, 'id'>;
   recovery: EntityTable<RecoverySnapshot, 'documentId'>;
+  versions: EntityTable<SavedVersion, 'id'>;
 };
 
 export function openDxsignDatabase(name: string = DATABASE_NAME): DxsignDatabase {
@@ -45,6 +52,9 @@ export function openDxsignDatabase(name: string = DATABASE_NAME): DxsignDatabase
   });
   database.version(SCHEMA_VERSIONS.settings).stores({
     settings: 'key',
+  });
+  database.version(SCHEMA_VERSIONS.versions).stores({
+    versions: 'id, documentId, savedAt',
   });
   return database;
 }

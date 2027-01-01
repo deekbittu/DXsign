@@ -6,6 +6,11 @@ The Inspect mode panel on the right.
   name, the color format picker, the Ready for dev section and its sections. With several
   layers selected it asks for one. The export queue is always at the bottom.
 - `ReadyForDevSection.tsx` marks or unmarks a top-level frame and says when it was marked.
+- `VersionsSection.tsx` saves named versions, lists and deletes them, and opens Compare.
+- `CompareView.tsx` is the full-window Compare dialog: source, frame and view pickers;
+  `CompareImages.tsx` draws the two frames (side by side or overlay with a slider) from
+  `useFrameImage.ts`; `ChangeListView.tsx` lists the changes; `compareFile.ts` reads
+  another .dxh file to compare with.
 - `ExportQueueSection.tsx` adds the selection to the queue, lists the queued layers with
   what each exports, and exports the queue as a zip or clears it.
 - `InspectSections.tsx` draws the sections from `inspect/values` and the space to the

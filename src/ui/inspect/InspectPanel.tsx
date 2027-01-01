@@ -1,7 +1,7 @@
 // The right panel in Inspect mode: an empty state until a layer is selected, then the
 // layer's name, a color format picker, its Ready for dev mark (top-level frames) and its
-// values. Values can't be changed here; clicking one copies it. The export queue is
-// always at the bottom.
+// values. Values can't be changed here; clicking one copies it. The export queue and
+// saved versions (with Compare) are always at the bottom.
 import { Flex, Heading, View } from '@adobe/react-spectrum';
 import { useInspectStore } from '../../inspect/editing/inspectState';
 import type { ColorFormat } from '../../inspect/values/colorFormats';
@@ -13,6 +13,7 @@ import { useSelectedNodes } from '../properties/selectionEdits';
 import { ExportQueueSection } from './ExportQueueSection';
 import { InspectSections } from './InspectSections';
 import { ReadyForDevSection } from './ReadyForDevSection';
+import { VersionsSection } from './VersionsSection';
 
 const text = messages.inspect;
 
@@ -84,6 +85,7 @@ export function InspectPanel() {
     <section aria-label={text.panelLabel} className="dxh-inspect-panel">
       <SelectionValues />
       <ExportQueueSection />
+      <VersionsSection />
     </section>
   );
 }

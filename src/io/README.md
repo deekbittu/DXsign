@@ -18,5 +18,7 @@ problem, returning where it is in the file:
 `describeReadProblem.ts` turns a problem into the error code and the plain "Line N …"
 sentence from `ui/messages.ts`. `locateJsonPath.ts` finds the line of any field.
 
-Writing (`writeDxh.ts`) produces pretty-printed JSON with a final newline.
+Writing (`writeDxh.ts`) produces pretty-printed JSON with a final newline. Save with
+versions adds the saved versions at the end; reading returns them apart from the
+document. `fileVersions.ts` moves them between the file and the app's version store.
 FORMAT.md describes the format for people and AI tools.

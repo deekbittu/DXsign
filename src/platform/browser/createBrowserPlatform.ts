@@ -12,6 +12,7 @@ import { createOpfsAssetStore } from './opfsAssetStore';
 import { createRecentFilesStore } from './recentFilesStore';
 import { createRecoveryStore } from './recoveryStore';
 import { createSettingsStore } from './settingsStore';
+import { createVersionStore } from './versionStore';
 
 const CLIPBOARD_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
@@ -66,6 +67,7 @@ export function createBrowserPlatform(browserWindow: Window = window): PlatformA
     errorLog: createErrorLogStore(database),
     recentFiles: createRecentFilesStore(database),
     recovery: createRecoveryStore(database),
+    versions: createVersionStore(database),
     settings: createSettingsStore(database),
     clipboard: createBrowserClipboard(browserWindow),
     fonts: {

@@ -11,6 +11,8 @@ import { useCurrentFileStore } from './currentFileStore';
 import { describeReadProblem, type ReadProblemDescription } from './describeReadProblem';
 import type { DxhReadProblem } from './readDxh';
 import { readDxhInWorker } from './readDxhInWorker';
+import { fileVersionsOf, importFileVersions } from './fileVersions';
+import type { DxhFileVersion } from './readDxh';
 import { DXH_FILE_EXTENSION, DXH_MIME_TYPE, suggestFileName, writeDxh } from './writeDxh';
 
 export const DXH_PICKER_OPTIONS: FilePickerOptions = {
@@ -45,6 +47,15 @@ async function rememberRecent(location: FileLocation): Promise<void> {
   }
 }
 
+/** A file that opened fine should not fail because its versions couldn't be kept. */
+async function keepFileVersions(documentId: string, versions: readonly DxhFileVersion[]) {
+  try {
+    await importFileVersions(documentId, versions);
+  } catch (error) {
+    getProblemReporter().report('unexpected', error, 'Saved versions');
+  }
+}
+
 export function startNewDocument(): void {
   useDocumentStore.getState().loadDocument(createDocument());
   useCurrentFileStore.getState().setLocation(null);
@@ -62,6 +73,7 @@ export async function loadOpenedFile(opened: OpenedTextFile): Promise<OpenOutcom
   }
   useDocumentStore.getState().loadDocument(result.document);
   useCurrentFileStore.getState().setLocation(opened.location);
+  if (result.versions.length > 0) await keepFileVersions(result.document.id, result.versions);
   if (opened.location) await rememberRecent(opened.location);
   return { status: 'opened', migratedFrom: result.migratedFrom };
 }
@@ -72,11 +84,15 @@ function finishSave(location: FileLocation, revision: number): SaveOutcome {
   return { status: location.kind === 'download' ? 'downloaded' : 'saved', fileName: location.name };
 }
 
-export async function saveCurrentDocument(mode: 'save' | 'saveAs'): Promise<SaveOutcome> {
+/** Saves the document; with versions, its saved versions go into the file too. */
+export async function saveCurrentDocument(
+  mode: 'save' | 'saveAs',
+  withVersions = false,
+): Promise<SaveOutcome> {
   const { files } = getPlatform();
   const state = useDocumentStore.getState();
   const document = selectDocument(state);
-  const text = writeDxh(document);
+  const text = writeDxh(document, withVersions ? await fileVersionsOf(document.id) : []);
   const existing = useCurrentFileStore.getState().location;
   if (mode === 'save' && existing && files.canSaveInPlace) {
     await files.saveTextFile(existing, text);
