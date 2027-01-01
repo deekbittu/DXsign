@@ -5,7 +5,7 @@
 import type { DxhDocument } from '../../document/documentModel';
 import type { Point } from '../../document/geometry/matrix';
 import type { SceneIndex } from '../../render/scene/sceneIndex';
-import type { Action } from '../model/reactionTypes';
+import type { Reaction } from '../model/reactionTypes';
 import type { PlayerLayout } from './playerLayout';
 import {
   clickableLayers,
@@ -26,13 +26,13 @@ export interface PlayerContext {
   readonly layout: PlayerLayout;
 }
 
-/** Runs an action: changes the view, or opens a link in a new tab. */
-export function runPlayerAction(action: Action): void {
+/** Runs a link: changes the view with its transition, or opens a web address in a new tab. */
+export function runPlayerAction({ action, transition }: Reaction): void {
   if (action.type === 'open-url') {
     window.open(action.url, '_blank', 'noopener,noreferrer');
     return;
   }
-  usePlayerStore.getState().run(action);
+  usePlayerStore.getState().run(action, transition);
 }
 
 function currentState(): PlayerState | null {
@@ -67,7 +67,7 @@ export function handleClick(context: PlayerContext, point: Point): void {
   if (!state) return;
   const found = findReaction(context, point, 'click');
   if (found) {
-    runPlayerAction(found.reaction.action);
+    runPlayerAction(found.reaction);
     return;
   }
   const hit = hitTestPlayer(context.document, context.scene, context.layout, point);
@@ -93,7 +93,7 @@ export function startWhile(
   const before = currentState();
   const found = findReaction(context, point, trigger);
   if (!before || !found) return null;
-  runPlayerAction(found.reaction.action);
+  runPlayerAction(found.reaction);
   return {
     found,
     end: () => {
@@ -110,7 +110,7 @@ export function handleKey(document: DxhDocument, key: string): boolean {
     ({ reaction }) => reaction.trigger.type === 'key' && reaction.trigger.key === key,
   );
   if (!found) return false;
-  runPlayerAction(found.reaction.action);
+  runPlayerAction(found.reaction);
   return true;
 }
 
@@ -119,7 +119,7 @@ export function startDelays(document: DxhDocument, state: PlayerState): () => vo
   const timers = reactionsIn(document, visibleFrames(state), 'delay').map(({ reaction }) =>
     window.setTimeout(
       () => {
-        runPlayerAction(reaction.action);
+        runPlayerAction(reaction);
       },
       reaction.trigger.type === 'delay' ? reaction.trigger.delayMs : 0,
     ),

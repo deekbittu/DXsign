@@ -51,6 +51,10 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
   nothing is linked briefly highlights what you can click. R restarts, Backspace goes
   back, arrow keys step through the page's frames, Escape leaves. Pick a device size to
   show the screen in a simple outline; Full screen hides the browser around it.
+- Animation (under each link) sets how the change looks: Instant, Dissolve, Move in, Move
+  out, Push, Slide in or Slide out, with a direction for the moving kinds, a duration in
+  milliseconds and an easing. Custom curve takes the four numbers of a CSS cubic-bezier.
+  Smart animate dissolves for now.
 
 ### Import and export
 

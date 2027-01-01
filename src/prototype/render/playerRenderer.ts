@@ -1,7 +1,9 @@
 // Draws the presentation: the device outline, the current screen inside it, then each
 // overlay (with the dimmed background it asks for), using the same drawing code as the
 // canvas. It keeps its own scene index and WebGL context, and draws on demand, at most
-// once per animation frame. Highlighted layers (after a click on nothing) get an outline.
+// once per animation frame. Highlighted layers (after a click on nothing) are tinted.
+// During a transition it draws the view being left and the one arriving, moved and faded
+// frame by frame, then tells the player the transition is over.
 import type { CanvasKit, Paint, Surface } from 'canvaskit-wasm';
 import type { DxhDocument } from '../../document/documentModel';
 import type { NodeId } from '../../document/nodes/nodeTypes';
@@ -11,7 +13,11 @@ import { ImageCache } from '../../render/draw/imageCache';
 import { setPaintColor } from '../../render/draw/paintColor';
 import { ShapePaths } from '../../render/draw/shapePath';
 import { SceneIndex } from '../../render/scene/sceneIndex';
-import type { OverlaySettings } from '../model/reactionTypes';
+import { ease } from '../animation/easing';
+import type { TransitionLayers } from '../animation/transitionLayers';
+import { transitionMotion, type LayerMotion } from '../animation/transitionMotion';
+import type { OverlaySettings, Transition } from '../model/reactionTypes';
+import type { PlayerFrames } from '../player/playerFrames';
 import { placedRect, type Placement, type PlayerLayout } from '../player/playerLayout';
 import { drawDeviceFrame, screenClip } from './deviceFrame';
 import { isInsideFrame } from '../player/playerHitTest';
@@ -27,7 +33,20 @@ export interface PlayerRenderInput {
   readonly overlayBackgrounds: readonly OverlaySettings['background'][];
   readonly hints: readonly NodeId[];
   readonly backgroundColor: string;
+  readonly animation: PlayerTransitionInput | null;
 }
+
+/** A change of view being animated: the view it came from and how it moves. */
+export interface PlayerTransitionInput {
+  readonly from: PlayerFrames;
+  readonly layers: TransitionLayers;
+  readonly transition: Transition;
+  /** performance.now() when it started. */
+  readonly startedAt: number;
+  readonly onFinish: () => void;
+}
+
+const NO_MOTION: LayerMotion = { dx: 0, dy: 0, alpha: 1, onTop: false };
 
 export class PlayerRenderer {
   private surface: Surface | null = null;
@@ -36,6 +55,8 @@ export class PlayerRenderer {
   private size: CanvasSize = { cssWidth: 1, cssHeight: 1, pixelRatio: 1 };
   private readonly gpu: GpuContext | null;
   private readonly paint: Paint;
+  private readonly layerPaint: Paint;
+  private finished: PlayerTransitionInput | null = null;
   private readonly paths: ShapePaths;
   private readonly images: ImageCache;
   readonly scene = new SceneIndex();
@@ -47,6 +68,7 @@ export class PlayerRenderer {
     this.gpu = createGpuContext(canvasKit, canvas);
     this.paint = new canvasKit.Paint();
     this.paint.setAntiAlias(true);
+    this.layerPaint = new canvasKit.Paint();
     this.paths = new ShapePaths(canvasKit);
     this.images = new ImageCache(canvasKit);
   }
@@ -79,6 +101,7 @@ export class PlayerRenderer {
     this.surface?.delete();
     this.surface = null;
     this.paint.delete();
+    this.layerPaint.delete();
     this.paths.dispose();
     this.images.dispose();
     if (!this.gpu) return;
@@ -106,14 +129,65 @@ export class PlayerRenderer {
     drawDeviceFrame(canvasKit, canvas, this.paint, layout.device);
     canvas.save();
     canvas.clipRRect(screenClip(canvasKit, layout.device), canvasKit.ClipOp.Intersect, true);
-    layout.placements.forEach((placement, index) => {
-      const background = index > 0 ? input.overlayBackgrounds[index - 1] : null;
-      if (background) this.fillRect(layout.device, background.color, background.opacity);
-      this.drawPlacement(input, placement);
-    });
+    if (input.animation) this.drawTransition(input, input.animation);
+    else this.drawGroup(input, input, null, NO_MOTION, 1);
     canvas.restore();
     canvas.restore();
     surface.flush();
+  }
+
+  /** One frame of a transition; asks for the next frame until it ends. */
+  private drawTransition(input: PlayerRenderInput, animation: PlayerTransitionInput): void {
+    const { transition, layers, from } = animation;
+    const time = (performance.now() - animation.startedAt) / transition.durationMs;
+    const progress = ease(transition.easing, time);
+    const motion = transitionMotion(transition, input.layout.device, progress);
+    this.drawGroup(input, input, layers.still, NO_MOTION, 1);
+    const drawLeaving = () => {
+      this.drawGroup(input, from, layers.leaving, motion.leaving, 1 - progress);
+    };
+    const drawArriving = () => {
+      this.drawGroup(input, input, layers.arriving, motion.arriving, progress);
+    };
+    if (motion.leaving.onTop) {
+      drawArriving();
+      drawLeaving();
+    } else {
+      drawLeaving();
+      drawArriving();
+    }
+    if (time < 1) this.requestRender();
+    else if (this.finished !== animation) {
+      this.finished = animation;
+      animation.onFinish();
+    }
+  }
+
+  /** Draws the frames in `ids` (all when null), moved and faded as the motion says. */
+  private drawGroup(
+    input: PlayerRenderInput,
+    frames: PlayerFrames,
+    ids: readonly NodeId[] | null,
+    motion: LayerMotion,
+    backgroundAlpha: number,
+  ): void {
+    const canvas = this.surface?.getCanvas();
+    if (!canvas) return;
+    frames.layout.placements.forEach((placement, index) => {
+      if (ids && !ids.includes(placement.frameId)) return;
+      const background = index > 0 ? frames.overlayBackgrounds[index - 1] : null;
+      if (background) {
+        this.fillRect(input.layout.device, background.color, background.opacity * backgroundAlpha);
+      }
+      canvas.save();
+      if (motion.alpha < 1) {
+        this.layerPaint.setAlphaf(Math.max(0, motion.alpha));
+        canvas.saveLayer(this.layerPaint);
+      }
+      canvas.translate(motion.dx, motion.dy);
+      this.drawPlacement(input, frames.layout, placement);
+      canvas.restore();
+    });
   }
 
   private fillRect(
@@ -129,10 +203,9 @@ export class PlayerRenderer {
       .drawRect(canvasKit.XYWHRect(rect.x, rect.y, rect.width, rect.height), paint);
   }
 
-  private drawPlacement(input: PlayerRenderInput, placement: Placement): void {
+  private drawPlacement(input: PlayerRenderInput, layout: PlayerLayout, placement: Placement) {
     const canvas = this.surface?.getCanvas();
     if (!canvas) return;
-    const { layout } = input;
     const rect = placedRect(layout, placement);
     canvas.save();
     canvas.clipRect(

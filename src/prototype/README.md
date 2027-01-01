@@ -46,3 +46,14 @@ grab; layers can still be selected and moved.
 - `player/usePlayerInput.ts` and `player/usePlayerCanvas.ts` connect the canvas element.
 - `render/playerRenderer.ts` draws on its own canvas and WebGL context with the editor's
   `drawContent`; `render/deviceFrame.ts` draws the plain device outline.
+
+## Transitions
+
+- `animation/easing.ts` turns time into progress along an easing curve.
+- `animation/transitionMotion.ts` says where the leaving and arriving views are, and how
+  faded, at a given progress for each kind of transition.
+- `animation/transitionLayers.ts` decides what moves: the whole view when the screen
+  changes, only the overlay that opens or closes otherwise.
+- `model/transitionEdits.ts` keeps a link's animation complete when its kind or easing
+  changes. The player store keeps the view a change came from until the renderer says the
+  animation has ended.

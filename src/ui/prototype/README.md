@@ -13,6 +13,8 @@ The Prototype mode parts of the right panel, and the presentation view.
 - `ActionFields.tsx` is "Then": the action picker (actions with nothing to point at are
   left out), the destination or layer, and the web address, checked when the field is
   left.
+- `TransitionFields.tsx` is the link's Animation: kind, direction, duration, easing and
+  the custom curve's four points.
 - `OverlayFields.tsx` edits the overlay settings saved on the overlay frame.
 - `PresentButton.tsx` is the play button in the top bar.
 - `PresentationView.tsx` covers the window while the prototype plays; it mounts the

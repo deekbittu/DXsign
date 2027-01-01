@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Phase 2, milestone 2D: transitions
+
+- Each link has an Animation: instant, dissolve, move in, move out, push, slide in or
+  slide out. Moving kinds have a direction (left, right, up, down). Duration is in
+  milliseconds; easing is linear, ease in, ease out, ease in and out, or a custom curve
+  (four numbers, as in CSS cubic-bezier).
+- The presentation plays them: a new screen replaces the whole view; opening or closing
+  an overlay moves only that overlay, and its dimming fades in or out.
+- Smart animate dissolves until the next milestone. Back uses the Back link's own
+  animation; Backspace, arrow keys and the end of hover or press change instantly.
+- Speed: a 1 s push draws at about 54 frames per second in the test browser (no GPU).
+
 ### Phase 2, milestone 2C: presentation view
 
 - The play button in the top bar presents the prototype over the whole window, in the same
