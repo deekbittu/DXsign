@@ -3,6 +3,7 @@
 import { Grid } from '@adobe/react-spectrum';
 import { CanvasView } from '../../editor/CanvasView';
 import { CrashBoundary } from '../feedback/CrashBoundary';
+import { PresentationView } from '../prototype/PresentationView';
 import { useAutosave } from '../recovery/useAutosave';
 import { LayersPanel } from './LayersPanel';
 import { PropertiesPanel } from './PropertiesPanel';
@@ -35,6 +36,9 @@ export function AppShell() {
       </CrashBoundary>
       <CrashBoundary area="Status bar">
         <StatusBar />
+      </CrashBoundary>
+      <CrashBoundary area="Presentation">
+        <PresentationView />
       </CrashBoundary>
     </Grid>
   );

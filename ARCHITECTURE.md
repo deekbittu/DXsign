@@ -18,7 +18,7 @@ Playwright. All libraries are free and open source (MIT, Apache 2.0, BSD or OFL)
 | `src/render`    | CanvasKit rendering; reads the document and never changes it           |
 | `src/editor`    | Editor state, camera, tools, snapping, shortcuts and the canvas view   |
 | `src/fonts`     | Bundled, uploaded and local fonts; the missing-font check              |
-| `src/prototype` | Prototype links and modes; later the presentation player               |
+| `src/prototype` | Prototype links and modes, and the presentation player                 |
 | `src/ui`        | App shell, panels, dialogs, theme, and every user-facing message       |
 
 Folders for inspect and whiteboard are added in their phases. Prototype links live in the

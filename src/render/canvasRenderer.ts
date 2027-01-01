@@ -31,7 +31,7 @@ const NO_WEBGL_CONTEXT = 0;
 /** Extra screen pixels redrawn around a changed area, for anti-aliased edges. */
 const DIRTY_MARGIN_PX = 2;
 
-interface GpuContext {
+export interface GpuContext {
   readonly handle: WebGLContextHandle;
   readonly grContext: GrDirectContext;
 }
@@ -238,8 +238,12 @@ export class CanvasRenderer {
   }
 }
 
-/** Creates the WebGL context once; returns null so the renderer can draw in software. */
-function createGpuContext(canvasKit: CanvasKit, canvas: HTMLCanvasElement): GpuContext | null {
+/** A WebGL context for CanvasKit, or null when the browser refuses one (the renderer then
+ * draws in software). */
+export function createGpuContext(
+  canvasKit: CanvasKit,
+  canvas: HTMLCanvasElement,
+): GpuContext | null {
   const handle = canvasKit.GetWebGLContext(canvas);
   if (handle === NO_WEBGL_CONTEXT) return null;
   const grContext = canvasKit.MakeWebGLContext(handle);

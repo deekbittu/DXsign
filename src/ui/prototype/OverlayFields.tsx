@@ -5,18 +5,13 @@ import type { FrameNode } from '../../document/nodes/nodeTypes';
 import { updateNodesCommand } from '../../document/commands/updateNodes';
 import { runCommand } from '../../editor/tools/editorContext';
 import type { OverlaySettings } from '../../prototype/model/reactionTypes';
+import { DEFAULT_OVERLAY } from '../../prototype/model/reactionDefaults';
 import { messages } from '../messages';
 import { Note, NumberProp, PickerProp, PropertySection } from '../properties/fields';
 
 const text = messages.prototype;
 
 /** How an overlay shows until someone changes it: centred, dimmed, closes on outside click. */
-export const DEFAULT_OVERLAY: OverlaySettings = {
-  position: 'center',
-  closeOnOutsideClick: true,
-  background: { color: '#000000', opacity: 0.4 },
-};
-
 function commit(frame: FrameNode, patch: Partial<OverlaySettings>) {
   const overlay = { ...(frame.overlay ?? DEFAULT_OVERLAY), ...patch };
   runCommand(updateNodesCommand(messages.commands.changeOverlay, { [frame.id]: { overlay } }));

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Phase 2, milestone 2C: presentation view
+
+- The play button in the top bar presents the prototype over the whole window, in the same
+  tab. It starts at the selected screen, else the page's first start flow, else its first
+  frame; a page with no frames says how to add one.
+- Links run as you use them: on click, while hovering or pressing (what they show goes
+  away when you leave or let go), after a delay, and on a key. Web addresses open in a
+  new tab. Overlays show in their position, dim what is behind, and close on an outside
+  click when set to.
+- A click where nothing is linked briefly highlights the layers you can click.
+- Controls: Restart (R), Back (Backspace), arrow keys step through frames, Full screen,
+  and Leave (Escape). Device picks a size-only outline (phone, tablet, desktop, social)
+  or the frame's own size; it is saved on the page and can be undone.
+- Changes move instantly for now; transitions come in the next milestone.
+
 ### Phase 2, milestone 2B: triggers and actions
 
 - Each link in the Prototype panel has "When" and "Then" fields. When: on click, while

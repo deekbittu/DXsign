@@ -1,6 +1,7 @@
 // Listens for editor shortcuts while the editor is open. Keys typed into text fields,
 // menus and dialogs are left alone. Holding the space bar pans like the hand tool. Enter,
 // Escape or another tool finishes a path the pen is drawing; they also end point editing.
+import { usePlayerStore } from '../../prototype/player/playerStore';
 import { useEffect } from 'react';
 import { useEditorStore } from '../editorStore';
 import { finishPen } from '../tools/penTool';
@@ -44,6 +45,8 @@ function handlePointEditKey(event: KeyboardEvent): boolean {
 }
 
 function onKeyDown(event: KeyboardEvent): void {
+  // While the prototype plays, its own keys take over and editing shortcuts stay off.
+  if (usePlayerStore.getState().session) return;
   if (isTypingTarget(event.target) || handlePenKey(event) || handlePointEditKey(event)) return;
   if (event.code === 'Space') {
     event.preventDefault();

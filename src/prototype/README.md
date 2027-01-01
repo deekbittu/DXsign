@@ -1,7 +1,6 @@
 # prototype
 
-Prototyping: links from layers to frames, and (in later milestones) the presentation view
-that plays them. Everything the prototype needs is saved in the document, so links open,
+Prototyping: links from layers to frames, and the presentation view that plays them. Everything the prototype needs is saved in the document, so links open,
 save and undo like any other change.
 
 - `model/reactionTypes.ts` describes the saved data: a link (reaction) is one trigger, one
@@ -31,3 +30,19 @@ save and undo like any other change.
 
 In Prototype mode the selection has no resize or rotate handles, so the dot is easy to
 grab; layers can still be selected and moved.
+
+## Presentation player
+
+- `player/playerState.ts` is what is on screen (one screen and open overlays) plus the
+  history Back uses; `applyAction` runs one action on it. `player/playerStore.ts` (Zustand)
+  holds the running session and the highlighted layers. Presenting never edits the document.
+- `player/startPresentation.ts` picks the first screen: the selected one, the first start
+  flow, or the first frame.
+- `player/playerLayout.ts` fits the screen (or the device size) in the window and places
+  overlays; `player/playerFrames.ts` builds that from the document.
+- `player/playerHitTest.ts` finds the layer under the pointer and the link it (or a
+  parent) has; `player/playerEvents.ts` runs clicks, hover and press (undone when they
+  end), delays and keys, and shows the hints after a click on nothing.
+- `player/usePlayerInput.ts` and `player/usePlayerCanvas.ts` connect the canvas element.
+- `render/playerRenderer.ts` draws on its own canvas and WebGL context with the editor's
+  `drawContent`; `render/deviceFrame.ts` draws the plain device outline.

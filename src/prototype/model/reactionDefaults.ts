@@ -3,7 +3,13 @@
 // transition in the Prototype panel.
 import { createId } from '../../document/createId';
 import type { NodeId } from '../../document/nodes/nodeTypes';
-import type { Easing, Reaction, Transition } from './reactionTypes';
+import type {
+  Easing,
+  OverlaySettings,
+  PresentationSettings,
+  Reaction,
+  Transition,
+} from './reactionTypes';
 
 /** Long enough to see, short enough not to slow people down. */
 export const DEFAULT_DURATION_MS = 300;
@@ -32,3 +38,13 @@ export function newNavigateReaction(destinationId: NodeId): Reaction {
     transition: INSTANT_TRANSITION,
   };
 }
+
+/** How an overlay opens until its settings are changed: centred, dimming what is behind. */
+export const DEFAULT_OVERLAY: OverlaySettings = {
+  position: 'center',
+  closeOnOutsideClick: true,
+  background: { color: '#000000', opacity: 0.4 },
+};
+
+/** The presentation shows each frame at its own size on a dark background. */
+export const DEFAULT_PRESENTATION: PresentationSettings = { device: null, background: '#1e1e1e' };

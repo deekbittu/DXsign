@@ -5,7 +5,7 @@ import type { Command } from '../../document/commands/command';
 import { editCommand } from '../../document/commands/editCommand';
 import type { NodeId } from '../../document/nodes/nodeTypes';
 import { messages } from '../../ui/messages';
-import type { Reaction } from './reactionTypes';
+import type { PresentationSettings, Reaction } from './reactionTypes';
 
 type ReactionsEdit = (reactions: readonly Reaction[]) => readonly Reaction[];
 
@@ -40,4 +40,12 @@ export function removeReactionCommand(nodeId: NodeId, reactionId: string): Comma
       reactions.filter((reaction) => reaction.id !== reactionId),
     ),
   );
+}
+
+/** Sets how the presentation view shows a page (its device size and background). */
+export function presentationCommand(pageId: string, presentation: PresentationSettings): Command {
+  return editCommand(messages.commands.changePresentation, (document) => ({
+    ...document,
+    pages: document.pages.map((page) => (page.id === pageId ? { ...page, presentation } : page)),
+  }));
 }

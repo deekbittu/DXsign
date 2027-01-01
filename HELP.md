@@ -46,6 +46,11 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
   the layer's links; the minus button removes one.
 - Each link has When (click, hover, press, delay, key) and Then (navigate, overlays, back,
   scroll to, open a web address) fields. The + button adds a link that goes back.
+- Press the play button in the top bar to present the prototype in this tab. It starts at
+  the screen you selected, or the page's first frame. Click to follow links; a click where
+  nothing is linked briefly highlights what you can click. R restarts, Backspace goes
+  back, arrow keys step through the page's frames, Escape leaves. Pick a device size to
+  show the screen in a simple outline; Full screen hides the browser around it.
 
 ### Import and export
 

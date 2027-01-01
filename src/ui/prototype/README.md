@@ -1,6 +1,6 @@
 # ui/prototype
 
-The Prototype mode parts of the right panel.
+The Prototype mode parts of the right panel, and the presentation view.
 
 - `ModeSwitch.tsx` is the Design / Prototype switch at the top of the right panel (also
   Shift+E).
@@ -14,3 +14,8 @@ The Prototype mode parts of the right panel.
   left out), the destination or layer, and the web address, checked when the field is
   left.
 - `OverlayFields.tsx` edits the overlay settings saved on the overlay frame.
+- `PresentButton.tsx` is the play button in the top bar.
+- `PresentationView.tsx` covers the window while the prototype plays; it mounts the
+  player canvas and runs delay links for what is on screen.
+- `PresentationControls.tsx` is the bar above it: restart, back, device size (saved on
+  the page, undoable), full screen and leave.
