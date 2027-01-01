@@ -11,6 +11,22 @@ import { useEditorStore } from './editorStore';
 import { useTextEditStore } from './text/textEditState';
 import { usePointEditStore } from './vector/pointEditState';
 import { usePrototypeOverlay } from '../prototype/editing/prototypeMode';
+import { useInspectOverlay } from '../inspect/editing/inspectState';
+
+/** The vector open for point editing and the text being typed into, if any. */
+function useEditingMarks(): Pick<OverlayState, 'pointEdit' | 'textEdit'> {
+  const editedLayerId = usePointEditStore((state) => state.layerId);
+  const selectedPoint = usePointEditStore((state) => state.selected);
+  const editedText = useTextEditStore((state) => state.original);
+  const textSelection = useTextEditStore((state) => state.selection);
+  return useMemo(
+    () => ({
+      pointEdit: editedLayerId ? { layerId: editedLayerId, selected: selectedPoint } : null,
+      textEdit: editedText ? { layerId: editedText.id, selection: textSelection } : null,
+    }),
+    [editedLayerId, selectedPoint, editedText, textSelection],
+  );
+}
 
 /** The editor's marks drawn over the design: selection, hover, guides, grids, points. */
 function useOverlayState(): OverlayState {
@@ -20,11 +36,9 @@ function useOverlayState(): OverlayState {
   const marquee = useEditorStore((state) => state.marquee);
   const guides = useEditorStore((state) => state.guides);
   const view = useEditorStore((state) => state.view);
-  const editedLayerId = usePointEditStore((state) => state.layerId);
-  const selectedPoint = usePointEditStore((state) => state.selected);
-  const editedText = useTextEditStore((state) => state.original);
-  const textSelection = useTextEditStore((state) => state.selection);
+  const editing = useEditingMarks();
   const prototype = usePrototypeOverlay();
+  const inspect = useInspectOverlay();
   return useMemo(
     () => ({
       selectedIds,
@@ -33,23 +47,11 @@ function useOverlayState(): OverlayState {
       guides,
       view,
       colors: OVERLAY_COLORS[colorScheme],
-      pointEdit: editedLayerId ? { layerId: editedLayerId, selected: selectedPoint } : null,
-      textEdit: editedText ? { layerId: editedText.id, selection: textSelection } : null,
+      ...editing,
       prototype,
+      inspect,
     }),
-    [
-      colorScheme,
-      selectedIds,
-      hoveredId,
-      marquee,
-      guides,
-      view,
-      editedLayerId,
-      selectedPoint,
-      editedText,
-      textSelection,
-      prototype,
-    ],
+    [colorScheme, selectedIds, hoveredId, marquee, guides, view, editing, prototype, inspect],
   );
 }
 

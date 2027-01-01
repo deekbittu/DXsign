@@ -1,0 +1,20 @@
+/* The three editor modes share one row at the top of the narrow right panel, so their
+   buttons share the width and use less side padding than other choice groups. The
+   doubled class outweighs Spectrum's own button rules. */
+.dxh-mode-switch.dxh-mode-switch,
+.dxh-mode-switch.dxh-mode-switch > div {
+  flex-wrap: nowrap;
+  width: 100%;
+}
+
+.dxh-mode-switch.dxh-mode-switch button {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-width: 0;
+  padding-inline: var(--spectrum-global-dimension-size-50);
+}
+
+.dxh-mode-switch.dxh-mode-switch.dxh-mode-switch button > span {
+  padding-inline-start: 0;
+  padding-inline-end: 0;
+}

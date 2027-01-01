@@ -1,12 +1,15 @@
 // Turns pointer and wheel events on the canvas into tool actions. The wheel pans; with
 // Ctrl/Cmd (or a trackpad pinch) it zooms around the pointer. The middle button and the
-// space bar pan with any tool. Escape cancels a drag in progress.
+// space bar pan with any tool. Escape cancels a drag in progress. In Inspect mode every
+// tool but the hand only picks and measures layers.
 import { useEffect, type RefObject } from 'react';
 import { panBy, screenToPage, zoomAt } from './camera/camera';
 import { useEditorStore } from './editorStore';
 import { handTool } from './tools/handTool';
 import { startPointEditing } from './tools/pointEditTool';
 import { TOOLS } from './tools/toolRegistry';
+import { inspectTool } from '../inspect/editing/inspectTool';
+import { isInspectMode } from '../prototype/editing/prototypeMode';
 import type { PointerInfo, ToolSession } from './tools/toolTypes';
 
 const MIDDLE_BUTTON = 1;
@@ -30,7 +33,8 @@ function pointerInfo(canvas: HTMLCanvasElement, event: PointerEvent | WheelEvent
 
 function activeTool(button: number) {
   const { tool, isSpacePanning } = useEditorStore.getState();
-  return button === MIDDLE_BUTTON || isSpacePanning ? handTool : TOOLS[tool];
+  if (button === MIDDLE_BUTTON || isSpacePanning || tool === 'hand') return handTool;
+  return isInspectMode() ? inspectTool : TOOLS[tool];
 }
 
 function handleWheel(canvas: HTMLCanvasElement, event: WheelEvent): void {
@@ -102,7 +106,7 @@ function pointerListeners(canvas: HTMLCanvasElement, holder: SessionHolder): Lis
       target: canvas,
       type: 'dblclick',
       handler: () => {
-        if (useEditorStore.getState().tool === 'move') startPointEditing();
+        if (useEditorStore.getState().tool === 'move' && !isInspectMode()) startPointEditing();
       },
     },
     {

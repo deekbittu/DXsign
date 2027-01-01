@@ -1,5 +1,5 @@
 // What the renderer draws on top of the design: selection, hover, guides, grids and, in
-// Prototype mode, links.
+// Prototype mode, links, and in Inspect mode, measurements.
 import type { Rect } from '../../document/geometry/rect';
 import type { NodeId } from '../../document/nodes/nodeTypes';
 import type { ViewOptions } from '../../editor/editorStore';
@@ -8,6 +8,7 @@ import type { PointRef } from '../../editor/vector/pointEditState';
 import type { OverlayColors } from '../canvasColors';
 import type { TextEditOverlay } from './drawTextEditing';
 import type { PrototypeOverlay } from '../../prototype/overlays/drawLinks';
+import type { InspectOverlay } from '../../inspect/editing/inspectState';
 
 export interface OverlayState {
   readonly selectedIds: readonly NodeId[];
@@ -22,4 +23,6 @@ export interface OverlayState {
   readonly textEdit: TextEditOverlay | null;
   /** Prototype mode's links and link dragging; null in Design mode. */
   readonly prototype: PrototypeOverlay | null;
+  /** Inspect mode's measuring options; null in the other modes. */
+  readonly inspect: InspectOverlay | null;
 }

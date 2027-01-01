@@ -2,8 +2,8 @@
 
 The Prototype mode parts of the right panel, and the presentation view.
 
-- `ModeSwitch.tsx` is the Design / Prototype switch at the top of the right panel (also
-  Shift+E).
+- `ModeSwitch.tsx` is the Design / Prototype / Inspect switch at the top of the right
+  panel (also Shift+E and Shift+I).
 - `PrototypePanel.tsx` shows the selected layer's links, the + button that adds a Back
   link, and an empty state that explains how to make a link.
 - `ReactionEditor.tsx` is one link: its summary in plain words, a remove button, and the

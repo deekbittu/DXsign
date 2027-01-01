@@ -1,5 +1,6 @@
 // The tool buttons in the top bar. The current tool is highlighted; each button's
-// label (shown as a tooltip) includes its keyboard shortcut.
+// label (shown as a tooltip) includes its keyboard shortcut. In Inspect mode only the
+// move and hand tools can be chosen, since nothing is drawn there.
 import { ActionGroup, Item, Text } from '@adobe/react-spectrum';
 import Anchor from '@spectrum-icons/workflow/Anchor';
 import ArrowUpRight from '@spectrum-icons/workflow/ArrowUpRight';
@@ -16,6 +17,7 @@ import StarOutline from '@spectrum-icons/workflow/StarOutline';
 import type { Key, ReactElement } from 'react';
 import { useEditorStore, type ToolId } from '../../editor/editorStore';
 import { messages } from '../messages';
+import { usePrototypeModeStore } from '../../prototype/editing/prototypeMode';
 
 interface ToolButton {
   readonly id: ToolId;
@@ -38,6 +40,10 @@ const TOOL_BUTTONS: readonly ToolButton[] = [
   { id: 'hand', label: messages.tools.hand, icon: <Hand /> },
 ];
 
+const DRAWING_TOOLS = TOOL_BUTTONS.map((button) => button.id).filter(
+  (id) => id !== 'move' && id !== 'hand',
+);
+
 function isToolId(key: Key): key is ToolId {
   return TOOL_BUTTONS.some((button) => button.id === key);
 }
@@ -45,6 +51,7 @@ function isToolId(key: Key): key is ToolId {
 export function ToolBar() {
   const tool = useEditorStore((state) => state.tool);
   const setTool = useEditorStore((state) => state.setTool);
+  const isInspect = usePrototypeModeStore((state) => state.mode === 'inspect');
   return (
     <ActionGroup
       aria-label={messages.tools.groupLabel}
@@ -53,6 +60,7 @@ export function ToolBar() {
       isQuiet
       buttonLabelBehavior="hide"
       selectedKeys={[tool]}
+      disabledKeys={isInspect ? DRAWING_TOOLS : []}
       onSelectionChange={(keys) => {
         if (keys === 'all') return;
         const [key] = [...keys];

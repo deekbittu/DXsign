@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Phase 3, milestone 3A: Inspect mode and measurements
+
+- A third mode, Inspect (Shift+I or the switch at the top of the right panel), for reading
+  a design without changing it. Drawing tools, undo, moving, resizing, deleting and
+  dragging in the layers panel are off while it is on.
+- Click picks the deepest layer; the panel shows its size and position. Pointing at
+  another layer draws red spacing lines with labels, and the panel lists the same
+  numbers. Alt measures to the parent frame or group.
+- Empty state: "Select a layer to see its measurements and code."
+
 ### Phase 2, milestone 2F: scrolling, fixed layers, flows, checks
 
 - Frames can scroll horizontally, vertically or both (Prototype panel, Scrolling). In the

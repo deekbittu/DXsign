@@ -9,6 +9,8 @@ interface ChoiceGroupProps<Key extends string> {
   readonly choices: Readonly<Record<Key, string>>;
   readonly icons?: Readonly<Record<Key, ReactElement>>;
   readonly onChange: (value: Key) => void;
+  /** Extra class for groups that need tighter buttons to fit on one row. */
+  readonly className?: string;
 }
 
 export function ChoiceGroup<Key extends string>({
@@ -17,6 +19,7 @@ export function ChoiceGroup<Key extends string>({
   choices,
   icons,
   onChange,
+  className,
 }: ChoiceGroupProps<Key>) {
   const keys = Object.keys(choices) as Key[];
   return (
@@ -26,6 +29,7 @@ export function ChoiceGroup<Key extends string>({
       disallowEmptySelection
       isQuiet
       density="compact"
+      {...(className ? { UNSAFE_className: className } : {})}
       buttonLabelBehavior={icons ? 'hide' : 'show'}
       selectedKeys={value ? [value] : []}
       onSelectionChange={(selected) => {

@@ -1,8 +1,9 @@
 // The layer tree of the current page, front-most layer first. Rows are virtualized, so
 // a page with thousands of layers stays fast. Selecting rows selects layers on the
 // canvas (and the other way round); dragging rows reorders layers or moves them into a
-// frame or group.
+// frame or group, except in Inspect mode, where layers can't be changed.
 import { useMemo, useState } from 'react';
+import { usePrototypeModeStore } from '../../prototype/editing/prototypeMode';
 import {
   Collection,
   DropIndicator,
@@ -107,9 +108,12 @@ export function LayerTree() {
   const [expanded, setExpanded] = useExpandedLayers(selectedIds);
   const rows = useMemo(() => layerRows(document, pageId, expanded), [document, pageId, expanded]);
   const dragAndDropHooks = useLayerDragAndDrop();
+  const isInspect = usePrototypeModeStore((state) => state.mode === 'inspect');
   return (
     <Virtualizer layout={ListLayout} layoutOptions={{ rowSize: ROW_HEIGHT }}>
       <Tree
+        // Drag and drop hooks can't come and go on a mounted tree, so Inspect mode gets its own.
+        key={isInspect ? 'inspect' : 'edit'}
         aria-label={messages.layerTree.label}
         className="dxh-layer-tree"
         items={rows}
@@ -119,7 +123,7 @@ export function LayerTree() {
         onSelectionChange={onSelectionChange}
         expandedKeys={expanded}
         onExpandedChange={setExpanded}
-        dragAndDropHooks={dragAndDropHooks}
+        {...(isInspect ? {} : { dragAndDropHooks })}
       >
         {renderRow}
       </Tree>

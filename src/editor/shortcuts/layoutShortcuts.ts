@@ -9,7 +9,7 @@ import { createComponentFromSelection } from '../actions/libraryActions';
 import type { AlignEdge, DistributeAxis } from '../../document/layout/align';
 import type { KeyCombo, Shortcut } from './editorShortcuts';
 import type { ShortcutId } from './shortcutNames';
-import { toggleEditorMode } from '../../prototype/editing/prototypeMode';
+import { toggleEditorMode, toggleInspectMode } from '../../prototype/editing/prototypeMode';
 
 const alt = (code: string, shift = false): KeyCombo => ({ code, alt: true, shift });
 const later = (action: () => Promise<void>) => () => {
@@ -64,6 +64,12 @@ export const LAYOUT_SHORTCUTS: readonly Shortcut[] = [
     group: 'view',
     combos: [{ code: 'KeyE', shift: true }],
     run: toggleEditorMode,
+  },
+  {
+    id: 'inspectMode',
+    group: 'view',
+    combos: [{ code: 'KeyI', shift: true }],
+    run: toggleInspectMode,
   },
   {
     id: 'copyAsSvg',

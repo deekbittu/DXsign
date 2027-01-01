@@ -71,7 +71,12 @@ function formatSize(value: number): string {
   return String(Number(value.toFixed(DECIMALS)));
 }
 
-function drawSizeLabel(painter: ScreenPainter, frame: SelectionFrame, colors: OverlayColors): void {
+/** The "width × height" label under a selection box. */
+export function drawSizeLabel(
+  painter: ScreenPainter,
+  frame: SelectionFrame,
+  colors: OverlayColors,
+): void {
   const text = `${formatSize(frame.width)} × ${formatSize(frame.height)}`;
   const corners = frameCorners(frame).map((corner) => toScreen(painter, corner));
   const bottom = Math.max(...corners.map((corner) => corner.y));

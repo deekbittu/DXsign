@@ -1,6 +1,8 @@
 // Listens for editor shortcuts while the editor is open. Keys typed into text fields,
 // menus and dialogs are left alone. Holding the space bar pans like the hand tool. Enter,
 // Escape or another tool finishes a path the pen is drawing; they also end point editing.
+// In Inspect mode only shortcuts that leave the document alone work, and Alt measures to
+// the parent layer.
 import { usePlayerStore } from '../../prototype/player/playerStore';
 import { useEffect } from 'react';
 import { useEditorStore } from '../editorStore';
@@ -10,6 +12,9 @@ import { deleteSelectedPoint } from '../tools/pointEditTool';
 import { usePenStore } from '../vector/penState';
 import { usePointEditStore } from '../vector/pointEditState';
 import { findShortcut } from './editorShortcuts';
+import { isInspectMode } from '../../prototype/editing/prototypeMode';
+import { useInspectStore } from '../../inspect/editing/inspectState';
+import { worksInInspect } from '../../inspect/editing/inspectShortcuts';
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -48,23 +53,26 @@ function onKeyDown(event: KeyboardEvent): void {
   // While the prototype plays, its own keys take over and editing shortcuts stay off.
   if (usePlayerStore.getState().session) return;
   if (isTypingTarget(event.target) || handlePenKey(event) || handlePointEditKey(event)) return;
+  if (event.key === 'Alt') useInspectStore.getState().setMeasureToParent(true);
   if (event.code === 'Space') {
     event.preventDefault();
     if (!event.repeat) useEditorStore.getState().setSpacePanning(true);
     return;
   }
   const shortcut = findShortcut(event);
-  if (!shortcut) return;
+  if (!shortcut || (isInspectMode() && !worksInInspect(shortcut.id))) return;
   event.preventDefault();
   shortcut.run();
 }
 
 function onKeyUp(event: KeyboardEvent): void {
   if (event.code === 'Space') useEditorStore.getState().setSpacePanning(false);
+  if (event.key === 'Alt') useInspectStore.getState().setMeasureToParent(false);
 }
 
 function onBlur(): void {
   useEditorStore.getState().setSpacePanning(false);
+  useInspectStore.getState().setMeasureToParent(false);
 }
 
 export function useEditorShortcuts(): void {

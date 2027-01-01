@@ -18,8 +18,9 @@ save and undo like any other change.
   layers it can scroll to, and checks web addresses (https, http, mailto only).
 - `model/reactionText.ts` turns a link into plain words for the panel, such as
   "On click: Navigate to Checkout".
-- `editing/prototypeMode.ts` (Zustand) holds Design or Prototype mode and the link being
-  dragged. Shift+E or the switch at the top of the right panel changes mode.
+- `editing/prototypeMode.ts` (Zustand) holds the editor mode (Design, Prototype or
+  Inspect) and the link being dragged. Shift+E, Shift+I or the switch at the top of the
+  right panel changes mode.
 - `editing/linkGeometry.ts` works out where links start (the middle of the layer's right
   edge), where they end (the near side of the target frame) and which top-level frame a
   dragged link is over. A layer can't link to the frame it sits in.

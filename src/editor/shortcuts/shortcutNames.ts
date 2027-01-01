@@ -56,5 +56,6 @@ export type ShortcutId =
   | 'autoLayout'
   | 'createComponent'
   | 'prototypeMode'
+  | 'inspectMode'
   | 'copyAsSvg'
   | 'importFile';

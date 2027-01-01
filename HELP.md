@@ -65,6 +65,17 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
   field. The presentation starts at the first flow (unless a screen is selected); pick
   another in the Flow list, or press N and Shift+N.
 
+### Inspect (developer handoff)
+
+- Press Shift+I, or pick Inspect at the top of the right panel. Nothing can be moved or
+  changed in Inspect mode; only the move and hand tools work.
+- Click a layer to see its size and position. Clicks pick the deepest layer under the
+  pointer.
+- With a layer selected, point at another layer: red lines show the space between them,
+  and the panel lists the same numbers. Hold Alt to measure to the selected layer's
+  parent frame or group instead.
+- Press Shift+I again to go back to Design mode.
+
 ### Import and export
 
 - File > Import (Ctrl+Shift+K), or drop files on the canvas: PNG, JPG, WebP, SVG and PDF.

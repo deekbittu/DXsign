@@ -14,6 +14,8 @@ export interface OverlayColors {
   readonly label: string;
   readonly pixelGrid: string;
   readonly handleFill: string;
+  /** Inspect mode's measurement lines and their labels. */
+  readonly measure: string;
 }
 
 export const OVERLAY_COLORS: Readonly<Record<DxsignColorScheme, OverlayColors>> = {
@@ -23,6 +25,7 @@ export const OVERLAY_COLORS: Readonly<Record<DxsignColorScheme, OverlayColors>> 
     label: '#a8a8a8',
     pixelGrid: '#ffffff1a',
     handleFill: '#ffffff',
+    measure: '#ff4d4f',
   },
   light: {
     selection: DXSIGN_ACCENT_COLOR,
@@ -30,5 +33,6 @@ export const OVERLAY_COLORS: Readonly<Record<DxsignColorScheme, OverlayColors>> 
     label: '#6e6e6e',
     pixelGrid: '#0000001a',
     handleFill: '#ffffff',
+    measure: '#e5322d',
   },
 };

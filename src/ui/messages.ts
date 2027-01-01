@@ -35,9 +35,19 @@ export const messages = {
     documentNameLabel: 'Document name',
     documentNameRequired: 'Enter a name for this document.',
   },
+  inspect: {
+    panelLabel: 'Inspect',
+    sections: { layout: 'Size and position' },
+    spacingTo: (name: string) => `Space to ${name}`,
+    sides: { top: 'Top', bottom: 'Bottom', left: 'Left', right: 'Right' },
+    fields: { width: 'Width', height: 'Height', x: 'X', y: 'Y', rotation: 'Rotation' },
+    degrees: (value: string) => `${value}°`,
+    manySelected: (count: number) => `${String(count)} layers selected`,
+    pickOne: 'Select one layer to see its values and code.',
+  },
   prototype: {
     modeLabel: 'Editor mode',
-    modes: { design: 'Design', prototype: 'Prototype' },
+    modes: { design: 'Design', prototype: 'Prototype', inspect: 'Inspect' },
     linksHeading: 'Links',
     triggers: {
       click: 'On click',
@@ -237,6 +247,7 @@ export const messages = {
       autoLayout: 'Add Auto Layout',
       createComponent: 'Create component',
       prototypeMode: 'Switch between Design and Prototype mode',
+      inspectMode: 'Switch between Design and Inspect mode',
       copyAsSvg: 'Copy as SVG',
       importFile: 'Import image, SVG or PDF',
     },
@@ -249,6 +260,10 @@ export const messages = {
     properties: {
       title: 'Nothing is selected.',
       hint: 'Select a layer to see and change its properties.',
+    },
+    inspect: {
+      title: 'Select a layer to see its measurements and code.',
+      hint: 'Then point at another layer to see the space between them. Hold Alt to measure to the parent.',
     },
   },
   status: {
