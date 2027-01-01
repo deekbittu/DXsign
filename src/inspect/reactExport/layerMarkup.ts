@@ -6,8 +6,8 @@ import type { DxhDocument } from '../../document/documentModel';
 import type { DxhNode, NodeId } from '../../document/nodes/nodeTypes';
 import { isContainer } from '../../document/nodes/nodeTypes';
 import type { DataModel, DataSpec } from './dataModel';
-import type { Declaration } from '../code/cssCode';
 import { layerDeclarations, type CssRule } from './layerStyles';
+import { stackRows } from './listLayout';
 import { jsString, jsxAttribute, jsxText, variableName, type NameRegistry } from './names';
 
 export interface MarkupContext {
@@ -98,47 +98,6 @@ function childrenOf(ctx: MarkupContext, node: DxhNode): DxhNode[] {
   return node.childIds.flatMap((id) => ctx.document.nodes[id] ?? []);
 }
 
-const ABSOLUTE_PLACEMENT = new Set(['position', 'left', 'top']);
-
-/** The space between the drawn copies of a list row, used as the gap between real rows. */
-function rowGap(ctx: MarkupContext, list: DxhNode, template: DxhNode): number {
-  const rows = childrenOf(ctx, list)
-    .filter((child) => child.name === template.name)
-    .sort((a, b) => a.y - b.y);
-  const [first, second] = rows;
-  return first && second ? Math.max(0, second.y - first.y - first.height) : 0;
-}
-
-/** Rows of a list without Auto Layout stack in a column instead of sitting on top of each other. */
-function stackRows(ctx: MarkupContext, list: DxhNode, template: DxhNode, at: RuleIndexes) {
-  if (list.type === 'frame' && list.autoLayout) return;
-  const listRule = ctx.rules[at.list];
-  const rowRule = ctx.rules[at.row];
-  if (!listRule || !rowRule) return;
-  const gap = rowGap(ctx, list, template);
-  // The list grows with its data, so its drawn height becomes the least it takes.
-  const grown = listRule.declarations.flatMap(([property, value]): Declaration[] => {
-    if (property === 'overflow') return [];
-    return [[property === 'height' ? 'min-height' : property, value]];
-  });
-  const column: Declaration[] = [
-    ['display', 'flex'],
-    ['flex-direction', 'column'],
-    ['gap', `${String(gap)}px`],
-  ];
-  ctx.rules[at.list] = { ...listRule, declarations: [...grown, ...column] };
-  const kept = rowRule.declarations.filter(([property]) => !ABSOLUTE_PLACEMENT.has(property));
-  ctx.rules[at.row] = {
-    ...rowRule,
-    declarations: [['position', 'relative'], ['flex-shrink', '0'], ...kept],
-  };
-}
-
-interface RuleIndexes {
-  readonly list: number;
-  readonly row: number;
-}
-
 function listChildren(
   ctx: MarkupContext,
   list: DxhNode,
@@ -159,7 +118,7 @@ function listChildren(
   const item = `${spec.variable}Item`;
   const rowRule = ctx.rules.length;
   const row = renderLayer(ctx, template, list, { item, inForm: false }, depth + 1, 'index');
-  stackRows(ctx, list, template, { list: listRule, row: rowRule });
+  stackRows(ctx.document, ctx.rules, list, template, { list: listRule, row: rowRule });
   lines.push(`${pad(depth)}{${spec.variable}.map((${item}, index) => (`, row, `${pad(depth)}))}`);
   return lines;
 }

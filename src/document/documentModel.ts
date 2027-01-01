@@ -2,6 +2,7 @@
 // written to a .dxh file. Nodes live in a flat map keyed by ID (instead of nested
 // objects) so a real-time sync layer such as Yjs can be added later without a redesign.
 import type { DxhStyle, StyleId, VariableSet } from './library/libraryTypes';
+import type { SampleData } from './nodes/dataTypes';
 import type { DxhNode, NodeId } from './nodes/nodeTypes';
 import type { Flow, PresentationSettings } from '../prototype/model/reactionTypes';
 
@@ -45,4 +46,6 @@ export interface DxhDocument {
   readonly assets: Readonly<Record<AssetId, DxhAsset>>;
   readonly styles: Readonly<Record<StyleId, DxhStyle>>;
   readonly variables: VariableSet;
+  /** Imported sample records for the HTML prototype, keyed by list name. */
+  readonly sampleData?: SampleData;
 }

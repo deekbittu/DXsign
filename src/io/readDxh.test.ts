@@ -36,6 +36,23 @@ describe('readDxh', () => {
     expect(result.ok && writeDxh(result.document)).toBe(text);
   });
 
+  it('keeps imported sample data and data marks', () => {
+    const plain = readDxh(validText());
+    if (!plain.ok) throw new Error('Expected the file to open');
+    const frame = plain.document.nodes.node_frame1;
+    if (frame?.type !== 'frame') throw new Error('Expected the frame');
+    const nodes = {
+      node_frame1: { ...frame, dataBinding: { role: 'list' as const, name: 'Orders' } },
+    };
+    const sampleData = { Orders: [{ customer: 'Ada' }] };
+    const text = writeDxh({ ...plain.document, nodes, sampleData });
+    const result = readDxh(text);
+    expect(result.ok && result.document.sampleData).toEqual(sampleData);
+    expect(result.ok && result.document.nodes.node_frame1).toMatchObject({
+      dataBinding: { role: 'list' },
+    });
+  });
+
   it('keeps versions saved inside the file apart from the document', () => {
     const plain = readDxh(validText());
     if (!plain.ok) throw new Error('Expected the file to open');

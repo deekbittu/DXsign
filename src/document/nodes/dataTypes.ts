@@ -27,3 +27,9 @@ export interface DataBinding {
   /** Fields only: the kind of sample value to show. */
   readonly sample?: SampleKind;
 }
+
+/** One sample record: field name to the text it shows. */
+export type SampleRecord = Readonly<Record<string, string>>;
+
+/** Sample records for the HTML prototype, keyed by list name. */
+export type SampleData = Readonly<Record<string, readonly SampleRecord[]>>;

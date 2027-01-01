@@ -56,7 +56,7 @@ describe('exportReactProject', () => {
     saveBinaryFileAs.mockRejectedValue(new Error('disk full'));
     const { document, frameIds } = reactExportFixture();
     expect(await exportReactProject(document, frameIds)).toBe(false);
-    expect(getProblemReporter().sessionProblems().at(-1)?.code).toBe('DXH-EXPORT-002');
+    expect(getProblemReporter().sessionProblems()[0]?.code).toBe('DXH-EXPORT-002');
   });
 });
 

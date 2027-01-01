@@ -173,6 +173,46 @@ export const messages = {
       fieldNote: 'Mark text inside a list row or form as a field, so it shows data from the API.',
     },
   },
+  htmlPrototype: {
+    heading: 'Export HTML prototype',
+    intro:
+      'Saves one HTML file that opens in any browser without internet: every frame as a screen, prototype links, and lists filled with sample data.',
+    export: 'Export prototype',
+    exporting: 'Exporting…',
+    cancel: 'Cancel',
+    count: (count: number) =>
+      count === 1 ? '1 screen will be exported.' : `${String(count)} screens will be exported.`,
+    exported: (count: number) =>
+      count === 1
+        ? 'Exported an HTML prototype with 1 screen.'
+        : `Exported an HTML prototype with ${String(count)} screens.`,
+    fileName: (name: string) => `${name} prototype.html`,
+    fileDescription: 'Web page',
+    sampleHeading: 'Sample data',
+    sampleNote:
+      'Lists show made-up records until you import your own. Save sample-data.json, fill it in yourself or ask an assistant such as Claude in chat to write realistic records, then import it.',
+    noLists:
+      'No lists are marked in these frames. Mark one in Inspect mode under Data to fill it with sample data.',
+    listSource: (name: string, count: number, imported: boolean) =>
+      imported
+        ? `${name}: ${String(count)} imported records`
+        : `${name}: ${String(count)} made-up records`,
+    csvList: 'List for a CSV file',
+    importData: 'Import JSON or CSV…',
+    saveSample: 'Save sample-data.json',
+    useMadeUp: 'Use made-up data',
+    importDescription: 'Sample data (JSON or CSV)',
+    sampleFileName: 'sample-data.json',
+    sampleFileDescription: 'JSON file',
+    sampleSaved: 'Saved sample-data.json.',
+    imported: (lists: number) =>
+      lists === 1
+        ? 'Imported sample data for 1 list.'
+        : `Imported sample data for ${String(lists)} lists.`,
+    madeUpRestored: 'Lists show made-up records again.',
+    sentPrefix: 'Would send: ',
+    sentNothing: 'no values',
+  },
   reactExport: {
     heading: 'Export as React project',
     intro:
@@ -450,6 +490,7 @@ export const messages = {
     saveAs: 'Save as…',
     saveWithVersions: 'Save with versions',
     exportReactProject: 'Export as React project…',
+    exportHtmlPrototype: 'Export HTML prototype…',
     closeDesign: 'Close design',
     importFile: 'Import…',
     pickerDescription: 'DXH Studio design',
@@ -538,6 +579,8 @@ export const messages = {
     renameDocument: 'Rename document',
     markReady: 'Mark ready for dev',
     setDataBinding: 'Change data mark',
+    importSampleData: 'Import sample data',
+    clearSampleData: 'Use made-up data',
     unmarkReady: 'Remove ready for dev',
     addLink: 'Add prototype link',
     changeLink: 'Change prototype link',
@@ -1126,6 +1169,18 @@ export const messages = {
       what: 'The React project couldn’t be exported.',
       fix: 'Try again. If it keeps happening, export fewer frames at a time, such as only the frames marked ready for dev.',
       workSafety: 'Your work is safe. Nothing in the design was changed.',
+    },
+    prototypeNotExported: {
+      code: 'DXH-EXPORT-003',
+      what: 'The HTML prototype couldn’t be exported.',
+      fix: 'Try again. If it keeps happening, export fewer screens at a time, such as only the frames marked ready for dev.',
+      workSafety: 'Your work is safe. Nothing in the design was changed.',
+    },
+    sampleDataUnreadable: {
+      code: 'DXH-DATA-001',
+      what: 'The sample data file couldn’t be read, so nothing was imported.',
+      fix: 'Use a JSON file shaped like sample-data.json (list names with lists of records), or a CSV file whose first row names the fields.',
+      workSafety: 'Your work has not been changed.',
     },
     importUnreadable: {
       code: 'DXH-IMPORT-001',

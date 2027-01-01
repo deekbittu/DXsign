@@ -1,11 +1,12 @@
 // Writes src/api.ts for the exported project: one typed function per list (get) and per
 // form (submit). Until USE_SAMPLE_DATA is turned off, lists return sample records made on
 // the designer's computer and forms only log what they would send.
-import { sampleRecords } from '../sampleData/sampleGenerators';
+import type { SampleRecord } from '../../document/nodes/dataTypes';
 import type { DataModel, DataSpec } from './dataModel';
 import { jsString } from './names';
 
-const SAMPLE_COUNT = 6;
+/** The sample records of a list: imported, or made up on this computer. */
+export type RecordsOf = (spec: DataSpec) => readonly SampleRecord[];
 
 /** A name that is safe inside a block comment. */
 function commentText(label: string): string {
@@ -18,12 +19,8 @@ function typeBlock(spec: DataSpec): string {
   return `export interface ${spec.typeName} {\n${body}\n}`;
 }
 
-function listBlock(spec: DataSpec): string {
-  const records = sampleRecords(
-    spec.fields.map((field) => ({ name: field.key, kind: field.sample })),
-    SAMPLE_COUNT,
-  );
-  const sample = JSON.stringify(records, null, 2);
+function listBlock(spec: DataSpec, records: RecordsOf): string {
+  const sample = JSON.stringify(records(spec), null, 2);
   const path = jsString(`/${spec.variable}`);
   return [
     typeBlock(spec),
@@ -68,9 +65,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return (await response.json()) as T;
 }`;
 
-export function apiFile(model: DataModel): string {
+export function apiFile(model: DataModel, records: RecordsOf): string {
   const blocks = model.specs.map((spec) =>
-    spec.kind === 'list' ? listBlock(spec) : formBlock(spec),
+    spec.kind === 'list' ? listBlock(spec, records) : formBlock(spec),
   );
   return `${[HEADER, ...blocks].join('\n\n')}\n`;
 }

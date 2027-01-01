@@ -5,6 +5,7 @@
 import type { DxhDocument } from '../../document/documentModel';
 import type { DxhNode, NodeId } from '../../document/nodes/nodeTypes';
 import { isContainer } from '../../document/nodes/nodeTypes';
+import { recordsFor } from '../sampleData/sampleDataSets';
 import { apiFile } from './apiFile';
 import { collectDataModel } from './dataModel';
 import { className, NameRegistry, pascalName } from './names';
@@ -144,7 +145,7 @@ export async function buildProjectFiles(
     'src/App.tsx': base.appTsx(entries),
     'src/router.tsx': base.ROUTER_TSX,
     'src/data.ts': base.DATA_TS,
-    'src/api.ts': apiFile(data),
+    'src/api.ts': apiFile(data, (spec) => recordsFor(document, spec)),
     'src/theme.css': themeFile(document),
     'src/index.css': base.INDEX_CSS,
     ...screens(setup, pages),

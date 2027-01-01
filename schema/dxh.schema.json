@@ -68,6 +68,17 @@
         "$ref": "#/$defs/style"
       }
     },
+    "sampleData": {
+      "description": "Sample records for the HTML prototype, keyed by list name. Each record maps field names to text.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
     "versions": {
       "description": "Saved versions, written only with Save with versions. Each holds a whole document.",
       "type": "array",

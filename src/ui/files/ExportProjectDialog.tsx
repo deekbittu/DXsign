@@ -9,22 +9,13 @@ import {
   Divider,
   Flex,
   Heading,
-  Radio,
-  RadioGroup,
   Text,
 } from '@adobe/react-spectrum';
 import { useState } from 'react';
 import { create } from 'zustand';
-import { selectDocument, useDocumentStore } from '../../document/documentStore';
-import { useEditorStore } from '../../editor/editorStore';
-import {
-  exportReactProject,
-  framesToExport,
-  type FrameChoice,
-} from '../../inspect/reactExport/projectExport';
-import { EmptyState } from '../empty/EmptyState';
-import { LayersIllustration } from '../empty/illustrations';
+import { exportReactProject } from '../../inspect/reactExport/projectExport';
 import { messages } from '../messages';
+import { FrameChoiceFields, useExportFrames } from './FrameChoiceFields';
 
 const text = messages.reactExport;
 
@@ -40,51 +31,9 @@ export const useExportProjectDialogStore = create<ExportProjectDialogState>()((s
   },
 }));
 
-function isFrameChoice(value: string): value is FrameChoice {
-  return value === 'all' || value === 'ready';
-}
-
-interface FrameChoiceProps {
-  readonly choice: FrameChoice;
-  readonly count: number;
-  readonly onChange: (choice: FrameChoice) => void;
-}
-
-function FrameChoiceFields({ choice, count, onChange }: FrameChoiceProps) {
-  return (
-    <Flex direction="column" gap="size-200">
-      <Text>{text.intro}</Text>
-      <RadioGroup
-        label={text.frames}
-        value={choice}
-        onChange={(value) => {
-          if (isFrameChoice(value)) onChange(value);
-        }}
-      >
-        <Radio value="all">{text.frameChoices.all}</Radio>
-        <Radio value="ready">{text.frameChoices.ready}</Radio>
-      </RadioGroup>
-      {count === 0 ? (
-        <EmptyState
-          illustration={<LayersIllustration />}
-          title={messages.emptyStates.reactExport.title}
-          next={messages.emptyStates.reactExport.hint}
-        />
-      ) : (
-        <Text>
-          {text.count(count)} {text.runHint}
-        </Text>
-      )}
-    </Flex>
-  );
-}
-
 function ExportProjectContent({ onClose }: { readonly onClose: () => void }) {
-  const document = useDocumentStore(selectDocument);
-  const pageId = useEditorStore((state) => state.currentPageId) ?? document.pages[0]?.id ?? '';
-  const [choice, setChoice] = useState<FrameChoice>('all');
+  const { document, choice, setChoice, frameIds } = useExportFrames();
   const [exporting, setExporting] = useState(false);
-  const frameIds = framesToExport(document, pageId, choice);
   const run = async () => {
     setExporting(true);
     const saved = await exportReactProject(document, frameIds);
@@ -96,7 +45,14 @@ function ExportProjectContent({ onClose }: { readonly onClose: () => void }) {
       <Heading>{text.heading}</Heading>
       <Divider />
       <Content>
-        <FrameChoiceFields choice={choice} count={frameIds.length} onChange={setChoice} />
+        <Flex direction="column" gap="size-200">
+          <Text>{text.intro}</Text>
+          <FrameChoiceFields choice={choice} count={frameIds.length} onChange={setChoice}>
+            <Text>
+              {text.count(frameIds.length)} {text.runHint}
+            </Text>
+          </FrameChoiceFields>
+        </Flex>
       </Content>
       <ButtonGroup>
         <Button variant="secondary" onPress={onClose}>

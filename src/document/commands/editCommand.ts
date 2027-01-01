@@ -1,5 +1,5 @@
 // A command made from a plain edit function. It runs the edit, remembers only what the edit
-// changed (layers, pages, assets, styles, variables), and undo puts exactly those back. Use it for changes
+// changed (layers, pages, assets, styles, variables, sample data), and undo puts exactly those back. Use it for changes
 // that touch many places at once, such as grouping, moving layers between parents,
 // pasting or deleting a page. The edit must give the same result every time it runs on
 // the same document, so new IDs are made before the command is created.
@@ -17,6 +17,8 @@ interface Changes {
   readonly assets: Readonly<Record<string, DxhAsset>> | null;
   readonly styles: DxhDocument['styles'] | null;
   readonly variables: DxhDocument['variables'] | null;
+  /** Set when the sample data changed: what it was before (undefined when there was none). */
+  readonly sampleData: { readonly before: DxhDocument['sampleData'] } | null;
 }
 
 function changedNodes(before: DxhDocument, after: DxhDocument): Map<NodeId, DxhNode | undefined> {
@@ -38,7 +40,14 @@ export function diffDocuments(before: DxhDocument, after: DxhDocument): Changes 
     assets: before.assets === after.assets ? null : before.assets,
     styles: before.styles === after.styles ? null : before.styles,
     variables: before.variables === after.variables ? null : before.variables,
+    sampleData: before.sampleData === after.sampleData ? null : { before: before.sampleData },
   };
+}
+
+function withSampleData(document: DxhDocument, data: DxhDocument['sampleData']): DxhDocument {
+  if (data !== undefined) return { ...document, sampleData: data };
+  const { sampleData, ...rest } = document;
+  return sampleData === undefined ? document : rest;
 }
 
 export function restoreChanges(document: DxhDocument, changes: Changes): DxhDocument {
@@ -55,6 +64,7 @@ export function restoreChanges(document: DxhDocument, changes: Changes): DxhDocu
   if (changes.assets) next = { ...next, assets: changes.assets };
   if (changes.styles) next = { ...next, styles: changes.styles };
   if (changes.variables) next = { ...next, variables: changes.variables };
+  if (changes.sampleData) next = withSampleData(next, changes.sampleData.before);
   return next;
 }
 

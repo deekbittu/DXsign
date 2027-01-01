@@ -40,7 +40,13 @@ marks for the React project export.
   `compareStore.ts` holds the Compare view's choices; `compareSources.ts` turns them into
   documents and lists the frames.
 - `sampleData/sampleGenerators.ts` makes repeatable made-up values (names, emails,
-  amounts, statuses and so on) on this computer.
+  amounts, statuses and so on) on this computer. `sampleDataSets.ts` picks each list's
+  records (imported or made up), writes sample-data.json, reads JSON and CSV and sets
+  the design's `sampleData` (a command).
+- `htmlPrototype/` writes the offline HTML prototype: `htmlMarkup.ts` turns layers into
+  HTML filled with records, `prototypeFile.ts` builds the single file with its styles
+  and script, `prototypeExport.ts` runs the dialog's buttons.
+- `reactExport/listLayout.ts` stacks list rows in a column for both exports.
 - `reactExport/` writes a React and TypeScript project. `dataCommands.ts` sets data marks
   (a command). `dataModel.ts` collects marked lists and forms; `apiFile.ts` writes
   `src/api.ts` from them, `themeFile.ts` the theme, `layerStyles.ts` each layer's CSS,

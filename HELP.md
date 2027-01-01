@@ -113,6 +113,15 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
   functions return made-up sample data until you set `USE_SAMPLE_DATA` to `false` and
   `BASE_URL` to your server. Unzip it and run `npm install` and `npm run dev` in the
   folder. Constraints and prototype animations are not exported.
+- File > Export HTML prototype… saves one HTML file that opens in any browser, with no
+  internet: every frame is a screen, prototype links and Back work, forms show what they
+  would send, and marked lists are filled with sample data. Under Sample data, each list
+  shows made-up records until you import your own: press Import JSON or CSV… (a CSV file
+  needs a first row of field names and goes into the list picked under List for a CSV
+  file). For realistic records, press Save sample-data.json, fill it in yourself or give
+  it to an assistant such as Claude in chat and ask for realistic records in the same
+  shape, then import the result. Imported records are saved in the .dxh file, the React
+  project export uses them too, and Use made-up data (or Ctrl+Z) takes them out.
 - Press Shift+I again to go back to Design mode.
 
 ### Import and export
@@ -285,6 +294,21 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
   disk is full or the browser ran short of memory.
 - **Your work:** safe; nothing in the design changed.
 - **Fix:** try again, or export fewer frames, such as only the frames marked ready for dev.
+
+### DXH-EXPORT-003: The HTML prototype couldn’t be exported
+
+- **Cause:** writing the prototype file or saving it failed, usually because the disk is
+  full or the browser ran short of memory.
+- **Your work:** safe; nothing in the design changed.
+- **Fix:** try again, or export fewer screens, such as only the frames marked ready for dev.
+
+### DXH-DATA-001: The sample data file couldn’t be read, so nothing was imported
+
+- **Cause:** the file isn't valid JSON shaped like sample-data.json (list names with
+  lists of records), or the CSV file has no header row.
+- **Your work:** not changed.
+- **Fix:** save sample-data.json to see the expected shape, or give the CSV file a first
+  row of field names.
 
 ### DXH-IMPORT-001: The file couldn’t be read, so nothing was imported
 

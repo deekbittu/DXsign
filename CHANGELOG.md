@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Phase 3, milestone 3G: offline HTML prototype with sample data
+
+- File > Export HTML prototype…: one HTML file that works offline in any browser, with
+  every frame as a screen, prototype links and Back, forms that show what they would
+  send, inline vectors and embedded images.
+- Marked lists repeat their row for each sample record: made up on this computer, or
+  imported from JSON or CSV (`sampleData`, format 11, undoable). Save sample-data.json to
+  fill it in by hand or with an assistant, then import it. The React export uses the same
+  records.
+- New errors DXH-EXPORT-003 (prototype not exported) and DXH-DATA-001 (sample data
+  unreadable).
+
 ### Phase 3, milestone 3F: export as React project
 
 - Inspect panel Data section: mark frames and groups as lists, list rows or forms and text

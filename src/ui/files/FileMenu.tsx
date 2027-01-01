@@ -6,6 +6,7 @@ import { shortcutLabel } from '../../editor/shortcuts/shortcutLabels';
 import { messages } from '../messages';
 import { useExportProjectDialogStore } from './ExportProjectDialog';
 import { closeDesign, newDesign, openDesign, saveDesign } from './fileCommands';
+import { usePrototypeDialogStore } from './PrototypeDialog';
 import { FILE_SHORTCUT_LABELS } from './useFileShortcuts';
 
 const FILE_MENU_ACTIONS: Record<string, () => Promise<unknown>> = {
@@ -15,6 +16,10 @@ const FILE_MENU_ACTIONS: Record<string, () => Promise<unknown>> = {
   saveAs: () => saveDesign('saveAs'),
   saveWithVersions: () => saveDesign('save', true),
   importFile: importFromPicker,
+  exportHtmlPrototype: () => {
+    usePrototypeDialogStore.getState().setOpen(true);
+    return Promise.resolve();
+  },
   exportReactProject: () => {
     useExportProjectDialogStore.getState().setOpen(true);
     return Promise.resolve();
@@ -26,40 +31,38 @@ function runFileMenuAction(key: Key) {
   void FILE_MENU_ACTIONS[String(key)]?.();
 }
 
-export function FileMenu() {
+interface FileMenuEntry {
+  readonly key: string;
+  readonly label: string;
+  readonly shortcut?: string;
+}
+
+function fileMenuEntries(): FileMenuEntry[] {
   const text = messages.files;
+  return [
+    { key: 'new', label: text.newDesign },
+    { key: 'open', label: text.open, shortcut: FILE_SHORTCUT_LABELS.open },
+    { key: 'save', label: text.save, shortcut: FILE_SHORTCUT_LABELS.save },
+    { key: 'saveAs', label: text.saveAs, shortcut: FILE_SHORTCUT_LABELS.saveAs },
+    { key: 'saveWithVersions', label: text.saveWithVersions },
+    { key: 'importFile', label: text.importFile, shortcut: shortcutLabel('importFile') },
+    { key: 'exportHtmlPrototype', label: text.exportHtmlPrototype },
+    { key: 'exportReactProject', label: text.exportReactProject },
+    { key: 'close', label: text.closeDesign },
+  ];
+}
+
+export function FileMenu() {
   return (
     <MenuTrigger>
-      <ActionButton isQuiet>{text.menuLabel}</ActionButton>
-      <Menu onAction={runFileMenuAction}>
-        <Item key="new" textValue={text.newDesign}>
-          <Text>{text.newDesign}</Text>
-        </Item>
-        <Item key="open" textValue={text.open}>
-          <Text>{text.open}</Text>
-          <Keyboard>{FILE_SHORTCUT_LABELS.open}</Keyboard>
-        </Item>
-        <Item key="save" textValue={text.save}>
-          <Text>{text.save}</Text>
-          <Keyboard>{FILE_SHORTCUT_LABELS.save}</Keyboard>
-        </Item>
-        <Item key="saveAs" textValue={text.saveAs}>
-          <Text>{text.saveAs}</Text>
-          <Keyboard>{FILE_SHORTCUT_LABELS.saveAs}</Keyboard>
-        </Item>
-        <Item key="saveWithVersions" textValue={text.saveWithVersions}>
-          <Text>{text.saveWithVersions}</Text>
-        </Item>
-        <Item key="importFile" textValue={text.importFile}>
-          <Text>{text.importFile}</Text>
-          <Keyboard>{shortcutLabel('importFile')}</Keyboard>
-        </Item>
-        <Item key="exportReactProject" textValue={text.exportReactProject}>
-          <Text>{text.exportReactProject}</Text>
-        </Item>
-        <Item key="close" textValue={text.closeDesign}>
-          <Text>{text.closeDesign}</Text>
-        </Item>
+      <ActionButton isQuiet>{messages.files.menuLabel}</ActionButton>
+      <Menu onAction={runFileMenuAction} items={fileMenuEntries()}>
+        {(entry) => (
+          <Item key={entry.key} textValue={entry.label}>
+            <Text>{entry.label}</Text>
+            {entry.shortcut ? <Keyboard>{entry.shortcut}</Keyboard> : null}
+          </Item>
+        )}
       </Menu>
     </MenuTrigger>
   );
