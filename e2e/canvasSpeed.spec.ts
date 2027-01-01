@@ -2,12 +2,14 @@
 // second. The test pans, then zooms, with the wheel for two seconds each, one event per
 // frame, and records how long frames took. Headless test browsers draw without a GPU, so
 // the result is reported here; the 60 fps target is checked on a real machine (see
-// ARCHITECTURE.md).
-import { expect, test } from '@playwright/test';
+// ARCHITECTURE.md). Phase 2 adds the same check in Prototype mode with 200 link arrows.
+import { expect, test, type Page } from '@playwright/test';
 import { installTestFilePickers, writeTestFile } from './fixtures/filePickers';
 import { buildManyLayersDocument, MANY_LAYERS_COUNT } from './fixtures/manyLayers';
 
 const MEASURE_MS = 2000;
+/** Phase 2 target: pan and zoom stay at the Phase 1 numbers with this many arrows shown. */
+const LINK_COUNT = 200;
 const PERCENTILE_95 = 0.95;
 const MS_PER_SECOND = 1000;
 /** Fails only on a real breakdown, since test browsers have no GPU. */
@@ -64,15 +66,8 @@ function measureGesture(
   });
 }
 
-test('pans and zooms 10,000 layers smoothly', async ({ page }) => {
-  test.setTimeout(120_000);
-  await installTestFilePickers(page);
-  await page.goto('/');
-  await writeTestFile(page, 'Many layers.dxh', buildManyLayersDocument());
-  await page.getByRole('button', { name: 'Open .dxh file' }).click();
+async function measurePanAndZoom(page: Page, label: string) {
   const canvas = page.getByRole('img', { name: 'Design canvas' });
-  await expect(canvas).toHaveAttribute('data-input', 'on', { timeout: 30_000 });
-
   for (const gesture of ['pan', 'zoom'] as const) {
     const stats = await canvas.evaluate(measureGesture, {
       gesture,
@@ -80,9 +75,32 @@ test('pans and zooms 10,000 layers smoothly', async ({ page }) => {
       percentile: PERCENTILE_95,
     });
     const fps = MS_PER_SECOND / stats.averageMs;
-    const summary = `${gesture}, ${String(MANY_LAYERS_COUNT)} layers: ${fps.toFixed(1)} fps average, slowest 5% of frames over ${stats.p95Ms.toFixed(1)} ms`;
+    const summary = `${gesture}, ${label}: ${fps.toFixed(1)} fps average, slowest 5% of frames over ${stats.p95Ms.toFixed(1)} ms`;
     test.info().annotations.push({ type: 'performance', description: summary });
     process.stdout.write(`[performance] ${summary}\n`);
     expect(fps).toBeGreaterThan(MIN_FPS_WITHOUT_GPU);
   }
+}
+
+async function openManyLayers(page: Page, linkCount: number) {
+  await installTestFilePickers(page);
+  await page.goto('/');
+  await writeTestFile(page, 'Many layers.dxh', buildManyLayersDocument(linkCount));
+  await page.getByRole('button', { name: 'Open .dxh file' }).click();
+  const canvas = page.getByRole('img', { name: 'Design canvas' });
+  await expect(canvas).toHaveAttribute('data-input', 'on', { timeout: 30_000 });
+}
+
+test('pans and zooms 10,000 layers smoothly', async ({ page }) => {
+  test.setTimeout(120_000);
+  await openManyLayers(page, 0);
+  await measurePanAndZoom(page, `${String(MANY_LAYERS_COUNT)} layers`);
+});
+
+test('pans and zooms with 200 link arrows in Prototype mode', async ({ page }) => {
+  test.setTimeout(120_000);
+  await openManyLayers(page, LINK_COUNT);
+  await page.keyboard.press('Shift+E');
+  await expect(page.getByRole('radio', { name: 'Prototype' })).toBeChecked();
+  await measurePanAndZoom(page, `${String(MANY_LAYERS_COUNT)} layers, ${String(LINK_COUNT)} links`);
 });

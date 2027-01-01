@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Phase 2, milestone 2F: scrolling, fixed layers, flows, checks
+
+- Frames can scroll horizontally, vertically or both (Prototype panel, Scrolling). In the
+  presentation they scroll with the wheel or by dragging, show thin scroll bars, and stop
+  at the end of their content. Frames inside screens can scroll too.
+- Layers inside a frame can stay in place while it scrolls.
+- "Scroll to" links now scroll the frame to the chosen layer.
+- Start flows: add one for the selected frame, rename or remove it in the Prototype panel.
+  The presentation has a Flow list, and N / Shift+N switch flows.
+- While presenting, the editor behind is out of reach for the keyboard and screen readers.
+- Link arrows are drawn in two batches: with 200 arrows in Prototype mode, panning 10,000
+  layers went from about 27 to 59 fps in the test browser. The speed test checks this.
+- Soak rounds now link two frames and play the link in the presentation.
+
 ### Phase 2, milestone 2E: smart animate
 
 - Smart animate matches layers by name and place in the layer list in the two frames, and

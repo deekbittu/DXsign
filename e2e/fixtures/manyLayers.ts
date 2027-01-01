@@ -1,5 +1,6 @@
 // Builds a version 2 .dxh design with 10,000 rectangles in 100 frames, laid out in a grid,
-// for the pan and zoom speed test.
+// for the pan and zoom speed test. With links, that many rectangles (one per frame, in
+// order) link to the next frame, so Prototype mode draws that many arrows.
 const FRAME_COLUMNS = 10;
 const FRAME_ROWS = 10;
 const LAYERS_PER_SIDE = 10;
@@ -23,6 +24,17 @@ const base = {
 };
 const solid = (color: string) => [{ type: 'solid', color, opacity: 1, visible: true }];
 
+function linkTo(destinationId: string) {
+  return [
+    {
+      id: `link_${destinationId}`,
+      trigger: { type: 'click' },
+      action: { type: 'navigate', destinationId },
+      transition: { type: 'instant', durationMs: 300, easing: { type: 'ease-out' } },
+    },
+  ];
+}
+
 function frameLayers(frameId: string, nodes: Record<string, unknown>): string[] {
   const childIds: string[] = [];
   for (let index = 0; index < LAYERS_PER_SIDE * LAYERS_PER_SIDE; index += 1) {
@@ -44,7 +56,17 @@ function frameLayers(frameId: string, nodes: Record<string, unknown>): string[] 
   return childIds;
 }
 
-export function buildManyLayersDocument(): string {
+function addLinks(nodes: Record<string, unknown>, frameIds: readonly string[], count: number) {
+  for (let index = 0; index < count; index += 1) {
+    const frame = index % frameIds.length;
+    const layer = Math.floor(index / frameIds.length);
+    const id = `${frameIds[frame] ?? ''}_r${String(layer)}`;
+    const destination = frameIds[(frame + 1) % frameIds.length] ?? '';
+    nodes[id] = { ...(nodes[id] as object), reactions: linkTo(destination) };
+  }
+}
+
+export function buildManyLayersDocument(linkCount = 0): string {
   const nodes: Record<string, unknown> = {};
   const pageChildIds: string[] = [];
   for (let frame = 0; frame < FRAME_COLUMNS * FRAME_ROWS; frame += 1) {
@@ -66,6 +88,7 @@ export function buildManyLayersDocument(): string {
       layoutGrids: [],
     };
   }
+  addLinks(nodes, pageChildIds, linkCount);
   return JSON.stringify({
     formatVersion: 3,
     type: 'design',

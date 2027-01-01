@@ -25,15 +25,12 @@ export function linkHandlePoint(scene: SceneIndex, id: NodeId): Point | null {
 }
 
 /** Every link on the page whose two ends are drawn. */
-export function pageLinks(document: DxhDocument, scene: SceneIndex): PageLink[] {
+export function documentLinks(document: DxhDocument): PageLink[] {
   const links: PageLink[] = [];
   for (const node of Object.values(document.nodes)) {
-    if (!node.reactions || !scene.get(node.id)) continue;
-    for (const reaction of node.reactions) {
+    for (const reaction of node.reactions ?? []) {
       const toId = actionTarget(reaction.action);
-      if (toId !== null && scene.get(toId)) {
-        links.push({ fromId: node.id, toId, reactionId: reaction.id });
-      }
+      if (toId !== null) links.push({ fromId: node.id, toId, reactionId: reaction.id });
     }
   }
   return links;

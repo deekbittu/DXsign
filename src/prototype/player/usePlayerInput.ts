@@ -1,8 +1,9 @@
 // Pointer and keyboard input for the presentation: Escape leaves, R restarts, Backspace
 // goes back, and arrow keys move between screens unless the screen has a link for that key.
 // Tab, Enter and Space on a focused button are left to it, and open lists keep their own
-// keys. Editing shortcuts are off while the presentation is open.
-import { useEffect, useRef, type PointerEvent } from 'react';
+// keys. Editing shortcuts are off while the presentation is open. The wheel and dragging
+// scroll frames that have room to scroll.
+import { useEffect, useState, type MouseEvent, type PointerEvent, type WheelEvent } from 'react';
 import type { DxhDocument } from '../../document/documentModel';
 import type { NodeId } from '../../document/nodes/nodeTypes';
 import { childIdsOf } from '../../document/nodes/nodeTree';
@@ -14,6 +15,8 @@ import {
   type PlayerContext,
 } from './playerEvents';
 import { usePlayerStore } from './playerStore';
+import { switchFlow } from './startPresentation';
+import { moveScrollDrag, startScrollDrag, wheelScroll, type ScrollDrag } from './scrollInput';
 
 const CONTROL_KEYS = new Set(['Tab', 'Enter', ' ']);
 const FOCUSABLE_SELECTOR = 'button, input, [role="button"]';
@@ -24,7 +27,7 @@ const PREVIOUS_KEYS = new Set(['ArrowLeft', 'ArrowUp']);
 
 type WhileLink = ReturnType<typeof startWhile>;
 
-function pointOf(event: PointerEvent<HTMLCanvasElement>) {
+function pointOf(event: MouseEvent<HTMLCanvasElement>) {
   const box = event.currentTarget.getBoundingClientRect();
   return { x: event.clientX - box.left, y: event.clientY - box.top };
 }
@@ -51,6 +54,8 @@ function runPlayerKey(key: string, document: DxhDocument): boolean {
   if (key === 'Escape') store.close();
   else if (handleKey(document, key)) return true;
   else if (key === 'r' || key === 'R') store.restart();
+  else if (key === 'n') switchFlow(document, 1);
+  else if (key === 'N') switchFlow(document, -1);
   else if (key === 'Backspace') store.run({ type: 'back' });
   else if (NEXT_KEYS.has(key)) stepScreen(document, pageId, state.screenId, 1);
   else if (PREVIOUS_KEYS.has(key)) stepScreen(document, pageId, state.screenId, -1);
@@ -75,35 +80,54 @@ export function usePlayerKeys(document: DxhDocument): void {
   }, [document]);
 }
 
-/** Pointer handlers for the canvas: click, press while down, hover while over. */
-export function usePlayerPointer(context: PlayerContext | null) {
-  const hover = useRef<WhileLink>(null);
-  const press = useRef<WhileLink>(null);
+function pointerHandlers(context: PlayerContext | null, links: PointerLinks) {
   const endHover = () => {
-    hover.current?.end();
-    hover.current = null;
+    links.hover?.end();
+    links.hover = null;
   };
   return {
     onPointerMove: (event: PointerEvent<HTMLCanvasElement>) => {
-      if (!context || press.current) return;
+      if (!context) return;
       const point = pointOf(event);
-      const active = hover.current;
+      if (links.drag && moveScrollDrag(context, links.drag, point)) return;
+      if (links.press || event.buttons !== 0) return;
+      const active = links.hover;
       if (active && findReaction(context, point, 'hover')?.nodeId === active.found.nodeId) return;
       endHover();
-      hover.current = startWhile(context, point, 'hover');
+      links.hover = startWhile(context, point, 'hover');
     },
     onPointerLeave: endHover,
     onPointerDown: (event: PointerEvent<HTMLCanvasElement>) => {
-      if (context) press.current = startWhile(context, pointOf(event), 'press');
+      if (!context) return;
+      links.press = startWhile(context, pointOf(event), 'press');
+      links.drag = links.press ? null : startScrollDrag(context, pointOf(event));
     },
     onPointerUp: (event: PointerEvent<HTMLCanvasElement>) => {
-      if (!context) return;
-      if (press.current) {
-        press.current.end();
-        press.current = null;
+      const wasDragging = links.drag?.isDragging ?? false;
+      links.drag = null;
+      if (!context || wasDragging) return;
+      if (links.press) {
+        links.press.end();
+        links.press = null;
         return;
       }
       handleClick(context, pointOf(event));
     },
+    onWheel: (event: WheelEvent<HTMLCanvasElement>) => {
+      if (context) wheelScroll(context, pointOf(event), { x: event.deltaX, y: event.deltaY });
+    },
   };
+}
+
+/** What the pointer is doing right now; changed by the handlers, never drawn. */
+interface PointerLinks {
+  hover: WhileLink;
+  press: WhileLink;
+  drag: ScrollDrag | null;
+}
+
+/** Pointer handlers for the canvas: click, press while down, hover while over, scrolling. */
+export function usePlayerPointer(context: PlayerContext | null) {
+  const [links] = useState<PointerLinks>(() => ({ hover: null, press: null, drag: null }));
+  return pointerHandlers(context, links);
 }

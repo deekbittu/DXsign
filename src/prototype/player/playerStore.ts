@@ -4,7 +4,9 @@
 // keeps the view it came from until the animation ends.
 import { create } from 'zustand';
 import type { NodeId } from '../../document/nodes/nodeTypes';
+import type { Point } from '../../document/geometry/matrix';
 import type { Action, Transition } from '../model/reactionTypes';
+import type { ScrollOffsets } from './scrolling';
 import { applyAction, startState, type PlayerState } from './playerState';
 
 /** A change of view that is still animating. */
@@ -20,6 +22,8 @@ export interface PlayerSession {
   readonly startId: NodeId;
   readonly state: PlayerState;
   readonly animation: PlayerAnimation | null;
+  /** How far each scrolled frame is scrolled; a new screen starts at the top. */
+  readonly scroll: ScrollOffsets;
 }
 
 interface PlayerStore {
@@ -32,6 +36,7 @@ interface PlayerStore {
   /** Runs an action; with a transition other than instant, the change animates. */
   run: (action: Action, transition?: Transition) => void;
   finishAnimation: () => void;
+  setScroll: (frameId: NodeId, offset: Point) => void;
   /** Replaces what is on screen, used to undo hover and press links when they end. */
   restore: (state: PlayerState) => void;
   setHints: (hints: readonly NodeId[]) => void;
@@ -44,41 +49,50 @@ function animationFor(from: PlayerState, transition: Transition | undefined) {
   return { from, transition, startedAt: performance.now() };
 }
 
-export const usePlayerStore = create<PlayerStore>()((set) => ({
-  session: null,
-  hints: NO_HINTS,
-  open: (pageId, startId) => {
-    set({
-      session: { pageId, startId, state: startState(startId), animation: null },
-      hints: NO_HINTS,
-    });
-  },
-  close: () => {
-    set({ session: null, hints: NO_HINTS });
-  },
-  restart: () => {
-    set(({ session }) =>
-      session
-        ? { session: { ...session, state: startState(session.startId), animation: null } }
-        : {},
-    );
-  },
-  run: (action, transition) => {
-    set(({ session }) => {
-      if (!session) return {};
-      const state = applyAction(session.state, action);
-      if (state === session.state) return {};
-      const animation = animationFor(session.state, transition);
-      return { session: { ...session, state, animation } };
-    });
-  },
-  finishAnimation: () => {
-    set(({ session }) => (session?.animation ? { session: { ...session, animation: null } } : {}));
-  },
-  restore: (state) => {
-    set(({ session }) => (session ? { session: { ...session, state, animation: null } } : {}));
-  },
-  setHints: (hints) => {
-    set({ hints: hints.length === 0 ? NO_HINTS : hints });
-  },
-}));
+function newSession(pageId: string, startId: NodeId): PlayerSession {
+  return { pageId, startId, state: startState(startId), animation: null, scroll: {} };
+}
+
+function afterAction(session: PlayerSession, action: Action, transition?: Transition) {
+  const state = applyAction(session.state, action);
+  if (state === session.state) return session;
+  const animation = animationFor(session.state, transition);
+  const scroll = state.screenId === session.state.screenId ? session.scroll : {};
+  return { ...session, state, animation, scroll };
+}
+
+type SessionChange = (session: PlayerSession) => PlayerSession;
+
+export const usePlayerStore = create<PlayerStore>()((set) => {
+  const change = (update: SessionChange) => {
+    set(({ session }) => (session ? { session: update(session) } : {}));
+  };
+  return {
+    session: null,
+    hints: NO_HINTS,
+    open: (pageId, startId) => {
+      set({ session: newSession(pageId, startId), hints: NO_HINTS });
+    },
+    close: () => {
+      set({ session: null, hints: NO_HINTS });
+    },
+    restart: () => {
+      change((session) => newSession(session.pageId, session.startId));
+    },
+    run: (action, transition) => {
+      change((session) => afterAction(session, action, transition));
+    },
+    setScroll: (frameId, offset) => {
+      change((session) => ({ ...session, scroll: { ...session.scroll, [frameId]: offset } }));
+    },
+    finishAnimation: () => {
+      change((session) => (session.animation ? { ...session, animation: null } : session));
+    },
+    restore: (state) => {
+      change((session) => ({ ...session, state, animation: null }));
+    },
+    setHints: (hints) => {
+      set({ hints: hints.length === 0 ? NO_HINTS : hints });
+    },
+  };
+});

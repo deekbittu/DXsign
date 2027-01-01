@@ -57,6 +57,13 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
 - Smart animate moves layers that have the same name (at the same place in the layer list)
   in both frames: position, size, rotation, opacity, corner radius, fill colour and stroke
   change smoothly. Layers only one frame has fade out or in. Rename layers to match them.
+- To make a frame scroll, select it in Prototype mode and pick a Scroll direction. In the
+  presentation it scrolls with the wheel or by dragging when its content goes past its
+  edges. Tick "Stay in place when the frame scrolls" on a layer (a header, a tab bar) to
+  keep it still. A "Scroll to" link scrolls its frame to the chosen layer.
+- Start flows: select a frame and press + next to Start flows. Rename a flow in its name
+  field. The presentation starts at the first flow (unless a screen is selected); pick
+  another in the Flow list, or press N and Shift+N.
 
 ### Import and export
 

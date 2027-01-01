@@ -1,5 +1,5 @@
 // One round of everyday use for the soak test: draw, type, move, undo, export and delete
-// layers on the canvas, rename, save, autosave, switch theme, open every settings tab, close
+// layers on the canvas, link two frames and play the link in the presentation, rename, save, autosave, switch theme, open every settings tab, close
 // the design and reopen it from recent files.
 //
 // Elements are found by attribute and text, not with getByRole and a name: to work out an
@@ -54,6 +54,46 @@ async function editCanvas(page: Page, round: number): Promise<void> {
   await expect(page.getByText('This page has no layers yet.').first()).toBeVisible();
 }
 
+async function drag(page: Page, from: [number, number], to: [number, number]) {
+  await page.mouse.move(...from);
+  await page.mouse.down();
+  await page.mouse.move(...to, { steps: DRAG_STEPS });
+  await page.mouse.up();
+}
+
+/** Links a rectangle to a second frame, plays the link in the presentation, then deletes. */
+async function playPrototype(page: Page): Promise<void> {
+  const box = await page.locator('[aria-label="Design canvas"]').first().boundingBox();
+  if (!box) throw new Error('The canvas has no size');
+  const at = (x: number, y: number): [number, number] => [
+    box.x + box.width / 2 + x,
+    box.y + box.height / 2 + y,
+  ];
+  await page.keyboard.press('f');
+  await drag(page, at(-350, -150), at(-50, 150));
+  await page.keyboard.press('f');
+  await drag(page, at(50, -150), at(350, 150));
+  await page.keyboard.press('r');
+  await drag(page, at(-300, -100), at(-200, -50));
+  await page.keyboard.press('Shift+E');
+  await drag(page, at(-200, -75), at(200, 0));
+  await expect(page.getByText('On click: Navigate to Frame').first()).toBeVisible();
+  await page.keyboard.press('Shift+E');
+  await page.mouse.click(...at(0, 250));
+  await button(page, 'Present prototype').click();
+  const canvas = page.locator('[data-testid="presentation-canvas"]').first();
+  const shown = await canvas.boundingBox();
+  if (!shown) throw new Error('The presentation has no size');
+  const screen = await canvas.getAttribute('data-screen');
+  await page.mouse.click(shown.x + shown.width / 2 - 50, shown.y + shown.height / 2 - 75);
+  await expect(canvas).not.toHaveAttribute('data-screen', screen ?? '');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-testid="presentation-canvas"]')).toHaveCount(0);
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Delete');
+  await expect(page.getByText('This page has no layers yet.').first()).toBeVisible();
+}
+
 async function renameAndSave(page: Page, round: number): Promise<void> {
   const nameField = page.locator('input[aria-label="Document name"]').first();
   await nameField.fill(`Soak design ${String(round)}`);
@@ -88,6 +128,7 @@ async function closeAndReopen(page: Page): Promise<void> {
 
 export async function runSoakCycle(page: Page, round: number): Promise<void> {
   await editCanvas(page, round);
+  await playPrototype(page);
   await renameAndSave(page, round);
   await toggleTheme(page);
   await visitSettings(page);

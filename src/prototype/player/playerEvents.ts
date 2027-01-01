@@ -16,20 +16,32 @@ import {
 } from './playerHitTest';
 import { visibleFrames, type PlayerState } from './playerState';
 import { usePlayerStore } from './playerStore';
+import { scrollToLayer } from './scrolling';
 
 /** How long the clickable layers stay highlighted. */
 export const HINT_MS = 700;
 
 export interface PlayerContext {
+  /** The shown frames with scrolled content moved: what is drawn and hit. */
   readonly document: DxhDocument;
+  /** The document as saved, for working out where "scroll to" goes. */
+  readonly source: DxhDocument;
   readonly scene: SceneIndex;
   readonly layout: PlayerLayout;
 }
 
-/** Runs a link: changes the view with its transition, or opens a web address in a new tab. */
-export function runPlayerAction({ action, transition }: Reaction): void {
+/**
+ * Runs a link: changes the view with its transition, scrolls to a layer, or opens a web
+ * address in a new tab.
+ */
+export function runPlayerAction({ action, transition }: Reaction, document: DxhDocument): void {
   if (action.type === 'open-url') {
     window.open(action.url, '_blank', 'noopener,noreferrer');
+    return;
+  }
+  if (action.type === 'scroll-to') {
+    const target = scrollToLayer(document, action.destinationId);
+    if (target) usePlayerStore.getState().setScroll(target.frameId, target.offset);
     return;
   }
   usePlayerStore.getState().run(action, transition);
@@ -67,7 +79,7 @@ export function handleClick(context: PlayerContext, point: Point): void {
   if (!state) return;
   const found = findReaction(context, point, 'click');
   if (found) {
-    runPlayerAction(found.reaction);
+    runPlayerAction(found.reaction, context.source);
     return;
   }
   const hit = hitTestPlayer(context.document, context.scene, context.layout, point);
@@ -93,7 +105,7 @@ export function startWhile(
   const before = currentState();
   const found = findReaction(context, point, trigger);
   if (!before || !found) return null;
-  runPlayerAction(found.reaction);
+  runPlayerAction(found.reaction, context.source);
   return {
     found,
     end: () => {
@@ -110,7 +122,7 @@ export function handleKey(document: DxhDocument, key: string): boolean {
     ({ reaction }) => reaction.trigger.type === 'key' && reaction.trigger.key === key,
   );
   if (!found) return false;
-  runPlayerAction(found.reaction);
+  runPlayerAction(found.reaction, document);
   return true;
 }
 
@@ -119,7 +131,7 @@ export function startDelays(document: DxhDocument, state: PlayerState): () => vo
   const timers = reactionsIn(document, visibleFrames(state), 'delay').map(({ reaction }) =>
     window.setTimeout(
       () => {
-        runPlayerAction(reaction);
+        runPlayerAction(reaction, document);
       },
       reaction.trigger.type === 'delay' ? reaction.trigger.delayMs : 0,
     ),

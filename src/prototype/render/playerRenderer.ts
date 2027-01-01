@@ -6,6 +6,7 @@
 // frame by frame, then tells the player the transition is over.
 import type { CanvasKit, Paint, Surface } from 'canvaskit-wasm';
 import type { DxhDocument } from '../../document/documentModel';
+import type { Rect } from '../../document/geometry/rect';
 import type { NodeId } from '../../document/nodes/nodeTypes';
 import { createGpuContext, type CanvasSize, type GpuContext } from '../../render/canvasRenderer';
 import { drawContent } from '../../render/draw/drawContent';
@@ -25,6 +26,8 @@ import { isInsideFrame } from '../player/playerHitTest';
 
 const HINT_COLOR = '#0e9f9a';
 const HINT_ALPHA = 0.35;
+const SCROLL_BAR_COLOR = '#000000';
+const SCROLL_BAR_ALPHA = 0.35;
 
 export interface PlayerRenderInput {
   readonly document: DxhDocument;
@@ -35,6 +38,8 @@ export interface PlayerRenderInput {
   readonly hints: readonly NodeId[];
   readonly backgroundColor: string;
   readonly animation: PlayerTransitionInput | null;
+  /** Scroll bar thumbs, in CSS pixels. */
+  readonly scrollBars: readonly Rect[];
 }
 
 /** A change of view being animated: the view it came from and how it moves. */
@@ -133,6 +138,7 @@ export class PlayerRenderer {
     canvas.clipRRect(screenClip(canvasKit, layout.device), canvasKit.ClipOp.Intersect, true);
     if (input.animation) this.drawTransition(input, input.animation);
     else this.drawGroup(input, input, null, NO_MOTION, 1);
+    for (const bar of input.scrollBars) this.drawScrollBar(bar);
     canvas.restore();
     canvas.restore();
     surface.flush();
@@ -218,6 +224,15 @@ export class PlayerRenderer {
       this.drawPlacement(input, frames.layout, placement);
       canvas.restore();
     });
+  }
+
+  private drawScrollBar(bar: Rect): void {
+    const { canvasKit, paint } = this;
+    paint.setStyle(canvasKit.PaintStyle.Fill);
+    setPaintColor(canvasKit, paint, SCROLL_BAR_COLOR, SCROLL_BAR_ALPHA);
+    const radius = Math.min(bar.width, bar.height) / 2;
+    const rect = canvasKit.XYWHRect(bar.x, bar.y, bar.width, bar.height);
+    this.surface?.getCanvas().drawRRect(canvasKit.RRectXY(rect, radius, radius), paint);
   }
 
   private fillRect(

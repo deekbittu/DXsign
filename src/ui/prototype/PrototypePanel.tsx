@@ -12,8 +12,10 @@ import { LinkIllustration } from '../empty/illustrations';
 import { messages } from '../messages';
 import { PropertySection } from '../properties/fields';
 import { useSelectedNodes } from '../properties/selectionEdits';
+import { FlowsSection } from './FlowsSection';
 import { OverlayFields } from './OverlayFields';
 import { ReactionEditor } from './ReactionEditor';
+import { ScrollFields } from './ScrollFields';
 
 const text = messages.prototype;
 
@@ -59,10 +61,26 @@ function LinksSection({ node }: { readonly node: DxhNode }) {
 }
 
 export function PrototypePanel() {
+  const document = useDocumentStore(selectDocument);
   const nodes = useSelectedNodes();
   const [only] = nodes;
-  if (nodes.length === 1 && only) return <LinksSection node={only} />;
+  const single = nodes.length === 1 && only ? only : null;
+  const isScreen = single?.type === 'frame' && !document.nodes[single.parentId];
   return (
-    <EmptyState illustration={<LinkIllustration />} title={text.emptyTitle} next={text.emptyHint} />
+    <>
+      {single ? (
+        <>
+          <LinksSection node={single} />
+          <ScrollFields document={document} node={single} />
+        </>
+      ) : (
+        <EmptyState
+          illustration={<LinkIllustration />}
+          title={text.emptyTitle}
+          next={text.emptyHint}
+        />
+      )}
+      <FlowsSection document={document} frameId={isScreen ? single.id : null} />
+    </>
   );
 }

@@ -15,9 +15,12 @@ The Prototype mode parts of the right panel, and the presentation view.
   left.
 - `TransitionFields.tsx` is the link's Animation: kind, direction, duration, easing and
   the custom curve's four points.
+- `ScrollFields.tsx` is the frame's scroll direction and a layer's "stay in place" box.
+- `FlowsSection.tsx` lists the page's start flows (rename, remove) and adds one for the
+  selected frame.
 - `OverlayFields.tsx` edits the overlay settings saved on the overlay frame.
 - `PresentButton.tsx` is the play button in the top bar.
 - `PresentationView.tsx` covers the window while the prototype plays; it mounts the
   player canvas and runs delay links for what is on screen.
-- `PresentationControls.tsx` is the bar above it: restart, back, device size (saved on
+- `PresentationControls.tsx` is the bar above it: restart, back, start flow, device size (saved on
   the page, undoable), full screen and leave.

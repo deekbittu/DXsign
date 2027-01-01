@@ -61,3 +61,14 @@ grab; layers can still be selected and moved.
 - `model/transitionEdits.ts` keeps a link's animation complete when its kind or easing
   changes. The player store keeps the view a change came from until the renderer says the
   animation has ended.
+
+## Scrolling and flows
+
+- `player/scrolling.ts` works out how far a frame can scroll, which frame the pointer
+  scrolls, where a "scroll to" link goes, and the copy of the shown frames (only those)
+  with scrolled content moved; fixed layers stay. That copy is what the player draws and
+  hit tests, so scrolled layers are clicked where they show.
+- `player/scrollInput.ts` handles the wheel and drag-scrolling; `player/scrollBars.ts`
+  places the scroll bar thumbs.
+- `model/flowCommands.ts` adds, renames and removes start flows; `startPresentation.ts`
+  switches between them.

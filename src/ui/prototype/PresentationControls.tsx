@@ -1,11 +1,21 @@
-// The bar above the running prototype: restart, back, the device size, full screen and
-// leave. Changing the device is saved on the page and can be undone.
-import { ActionButton, Flex, Item, Picker, Text, View } from '@adobe/react-spectrum';
+// The bar above the running prototype: restart, back, the start flow, the device size,
+// full screen and leave. Changing the device is saved on the page and can be undone.
+import {
+  ActionButton,
+  Flex,
+  Item,
+  Picker,
+  Text,
+  Tooltip,
+  TooltipTrigger,
+  View,
+} from '@adobe/react-spectrum';
 import Back from '@spectrum-icons/workflow/Back';
 import Close from '@spectrum-icons/workflow/Close';
 import FullScreen from '@spectrum-icons/workflow/FullScreen';
 import Refresh from '@spectrum-icons/workflow/Refresh';
-import type { Key } from 'react';
+import type { Key, ReactElement } from 'react';
+import { selectDocument, useDocumentStore } from '../../document/documentStore';
 import { runCommand } from '../../editor/tools/editorContext';
 import { FRAME_PRESETS } from '../../editor/tools/framePresets';
 import { presentationCommand } from '../../prototype/model/reactionCommands';
@@ -59,35 +69,73 @@ function DevicePicker({ pageId, settings }: PresentationControlsProps) {
   );
 }
 
+function FlowPicker({ pageId }: { readonly pageId: string }) {
+  const text = messages.prototype.presentation;
+  const document = useDocumentStore(selectDocument);
+  const startId = usePlayerStore((state) => state.session?.startId);
+  const flows = document.pages.find((page) => page.id === pageId)?.flows ?? [];
+  if (flows.length === 0) return null;
+  const playing = flows.find((flow) => flow.startFrameId === startId);
+  return (
+    <Picker
+      label={text.flowLabel}
+      labelPosition="side"
+      isQuiet
+      selectedKey={playing?.id ?? null}
+      onSelectionChange={(key) => {
+        const flow = flows.find((candidate) => candidate.id === key);
+        if (flow) usePlayerStore.getState().open(pageId, flow.startFrameId);
+      }}
+    >
+      {flows.map((flow) => (
+        <Item key={flow.id}>{flow.name}</Item>
+      ))}
+    </Picker>
+  );
+}
+
+interface BarButtonProps {
+  readonly label: string;
+  readonly icon: ReactElement;
+  readonly onPress: () => void;
+}
+
+/** An icon button with its name (and key) in a tooltip, to keep the bar short. */
+function BarButton({ label, icon, onPress }: BarButtonProps) {
+  return (
+    <TooltipTrigger>
+      <ActionButton isQuiet aria-label={label} onPress={onPress}>
+        {icon}
+      </ActionButton>
+      <Tooltip>{label}</Tooltip>
+    </TooltipTrigger>
+  );
+}
+
 export function PresentationControls({ pageId, settings }: PresentationControlsProps) {
   const text = messages.prototype.presentation;
   const { restart, close, run } = usePlayerStore.getState();
   return (
     <View backgroundColor="gray-75" paddingX="size-150" borderBottomWidth="thin">
       <Flex alignItems="center" gap="size-100" height="size-600">
-        <ActionButton isQuiet onPress={restart}>
-          <Refresh />
-          <Text>{text.restart}</Text>
-        </ActionButton>
-        <ActionButton
-          isQuiet
+        <BarButton label={text.restart} icon={<Refresh />} onPress={restart} />
+        <BarButton
+          label={text.back}
+          icon={<Back />}
           onPress={() => {
             run({ type: 'back' });
           }}
-        >
-          <Back />
-          <Text>{text.back}</Text>
-        </ActionButton>
+        />
+        <FlowPicker pageId={pageId} />
         <DevicePicker pageId={pageId} settings={settings} />
-        <Text marginStart="auto">{text.hint}</Text>
-        <ActionButton isQuiet onPress={toggleFullScreen}>
-          <FullScreen />
-          <Text>{text.fullScreen}</Text>
-        </ActionButton>
-        <ActionButton isQuiet onPress={close}>
-          <Close />
-          <Text>{text.close}</Text>
-        </ActionButton>
+        <Text
+          marginStart="auto"
+          UNSAFE_style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+        >
+          {text.hint}
+        </Text>
+        <BarButton label={text.fullScreen} icon={<FullScreen />} onPress={toggleFullScreen} />
+        <BarButton label={text.close} icon={<Close />} onPress={close} />
       </Flex>
     </View>
   );

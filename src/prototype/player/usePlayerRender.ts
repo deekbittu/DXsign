@@ -1,5 +1,6 @@
 // Feeds the presentation renderer: places the current view (and, during a transition, the
-// view it came from) in the window, and passes the highlighted layers and background.
+// view it came from) in the window with scrolled content moved, and passes the highlighted
+// layers and background.
 import { useEffect, useMemo, useRef } from 'react';
 import type { DxhDocument } from '../../document/documentModel';
 import { transitionLayers } from '../animation/transitionLayers';
@@ -8,7 +9,10 @@ import type { PlayerContext } from './playerEvents';
 import { playerFrames, presentationOf, type PlayerFrames } from './playerFrames';
 import type { Size } from './playerLayout';
 import { usePlayerStore, type PlayerSession } from './playerStore';
+import { scrollBars } from './scrollBars';
+import { scrolledDocument } from './scrolling';
 import { usePlayerCanvas } from './usePlayerCanvas';
+import { visibleFrames } from './playerState';
 
 function finishAnimation() {
   usePlayerStore.getState().finishAnimation();
@@ -41,8 +45,18 @@ function useFrames(document: DxhDocument, session: PlayerSession, viewport: Size
   }, [document, session, viewport, device]);
 }
 
-export function usePlayerRender(document: DxhDocument, session: PlayerSession) {
+/** The frames on screen (and those being left), with scrolled content moved. */
+function useShownDocument(document: DxhDocument, session: PlayerSession): DxhDocument {
+  return useMemo(() => {
+    const from = session.animation ? visibleFrames(session.animation.from) : [];
+    const frameIds = [...visibleFrames(session.state), ...from];
+    return scrolledDocument(document, session.pageId, frameIds, session.scroll);
+  }, [document, session]);
+}
+
+export function usePlayerRender(source: DxhDocument, session: PlayerSession) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const document = useShownDocument(source, session);
   const { renderer, viewport } = usePlayerCanvas(canvasRef);
   const hints = usePlayerStore((state) => state.hints);
   const settings = presentationOf(document, session.pageId);
@@ -57,9 +71,10 @@ export function usePlayerRender(document: DxhDocument, session: PlayerSession) {
       hints,
       backgroundColor: settings.background,
       animation,
+      scrollBars: scrollBars(document, source, frames.layout, session.scroll),
     });
-  }, [renderer, frames, animation, document, session.pageId, hints, settings.background]);
+  }, [renderer, frames, animation, document, source, session, hints, settings.background]);
   const context: PlayerContext | null =
-    renderer && frames ? { document, scene: renderer.scene, layout: frames.layout } : null;
+    renderer && frames ? { document, source, scene: renderer.scene, layout: frames.layout } : null;
   return { canvasRef, context, settings, hasScreen: frames !== null || !viewport };
 }
