@@ -1,6 +1,7 @@
 // The right panel in Inspect mode: an empty state until a layer is selected, then the
-// layer's name, a color format picker and its values. Values can't be changed here;
-// clicking one copies it.
+// layer's name, a color format picker, its Ready for dev mark (top-level frames) and its
+// values. Values can't be changed here; clicking one copies it. The export queue is
+// always at the bottom.
 import { Flex, Heading, View } from '@adobe/react-spectrum';
 import { useInspectStore } from '../../inspect/editing/inspectState';
 import type { ColorFormat } from '../../inspect/values/colorFormats';
@@ -9,7 +10,9 @@ import { SelectionIllustration } from '../empty/illustrations';
 import { messages } from '../messages';
 import { PickerProp } from '../properties/fields';
 import { useSelectedNodes } from '../properties/selectionEdits';
+import { ExportQueueSection } from './ExportQueueSection';
 import { InspectSections } from './InspectSections';
+import { ReadyForDevSection } from './ReadyForDevSection';
 
 const text = messages.inspect;
 
@@ -42,7 +45,7 @@ function ColorFormatPicker() {
   );
 }
 
-export function InspectPanel() {
+function SelectionValues() {
   const nodes = useSelectedNodes();
   const [first] = nodes;
   if (!first) {
@@ -63,14 +66,24 @@ export function InspectPanel() {
     );
   }
   return (
-    <section aria-label={text.panelLabel}>
+    <>
       <View paddingX="size-200" paddingTop="size-150">
         <Flex direction="column" gap="size-100">
           <PanelTitle title={first.name} />
           <ColorFormatPicker />
         </Flex>
       </View>
+      <ReadyForDevSection node={first} />
       <InspectSections node={first} />
+    </>
+  );
+}
+
+export function InspectPanel() {
+  return (
+    <section aria-label={text.panelLabel} className="dxh-inspect-panel">
+      <SelectionValues />
+      <ExportQueueSection />
     </section>
   );
 }

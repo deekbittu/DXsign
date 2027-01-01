@@ -5,25 +5,28 @@
 React 18, TypeScript (strict), Vite. UI with React Spectrum and React Aria, IBM Plex fonts
 bundled locally. Canvas rendering with CanvasKit (Skia WebAssembly). UI state in Zustand.
 Storage in IndexedDB (Dexie) and the Origin Private File System. PDF export with
-pdf-lib, PDF import with pdf.js, font outlines with opentype.js and woff2-encoder. Tests with Vitest and
-Playwright. All libraries are free and open source (MIT, Apache 2.0, BSD or OFL).
+pdf-lib, PDF import with pdf.js, font outlines with opentype.js and woff2-encoder, zip
+files with fflate. Tests with Vitest and Playwright. All libraries are free and open source
+(MIT, Apache 2.0, BSD or OFL).
 
 ## Folders (by feature)
 
-| Folder          | Job                                                                    |
-| --------------- | ---------------------------------------------------------------------- |
-| `src/document`  | The document data model, commands with undo, history, migrations       |
-| `src/io`        | `.dxh` files, validation, autosave, recovery, import and export        |
-| `src/platform`  | The platform adapter: files, fonts, storage (browser now, Tauri later) |
-| `src/render`    | CanvasKit rendering; reads the document and never changes it           |
-| `src/editor`    | Editor state, camera, tools, snapping, shortcuts and the canvas view   |
-| `src/fonts`     | Bundled, uploaded and local fonts; the missing-font check              |
-| `src/prototype` | Prototype links and modes, and the presentation player                 |
-| `src/inspect`   | Inspect mode: measurements, values and code for developer handoff      |
-| `src/ui`        | App shell, panels, dialogs, theme, and every user-facing message       |
+| Folder          | Job                                                                      |
+| --------------- | ------------------------------------------------------------------------ |
+| `src/document`  | The document data model, commands with undo, history, migrations         |
+| `src/io`        | `.dxh` files, validation, autosave, recovery, import and export          |
+| `src/platform`  | The platform adapter: files, fonts, storage (browser now, Tauri later)   |
+| `src/render`    | CanvasKit rendering; reads the document and never changes it             |
+| `src/editor`    | Editor state, camera, tools, snapping, shortcuts and the canvas view     |
+| `src/fonts`     | Bundled, uploaded and local fonts; the missing-font check                |
+| `src/prototype` | Prototype links and modes, and the presentation player                   |
+| `src/inspect`   | Inspect mode: measurements, values, code, Ready for dev and export queue |
+| `src/ui`        | App shell, panels, dialogs, theme, and every user-facing message         |
 
 The whiteboard folder is added in its phase. Inspect mode only reads the document: its
-canvas input never starts a drag, and editing shortcuts are off while it is on. Prototype links live in the
+canvas input never starts a drag, and editing shortcuts (except undo and redo) are off
+while it is on. Its one edit, the Ready for dev mark, is a command like any other; the
+export queue is kept in app settings, not the document. Prototype links live in the
 document, so they go through commands like any edit; `settleDocument` drops links whose
 target was deleted in the same command, so undo restores both.
 

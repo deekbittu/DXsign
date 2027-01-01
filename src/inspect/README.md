@@ -1,7 +1,7 @@
 # inspect
 
-Inspect mode, for handing a finished design to a developer. It only reads the document:
-nothing here runs a command, so switching to Inspect can never change a file.
+Inspect mode, for handing a finished design to a developer. It only reads the document,
+with one exception: the Ready for dev mark, which is a command and can be undone.
 
 - `editing/inspectTool.ts` answers the canvas pointer in Inspect mode: a click selects the
   deepest layer under it, pointing at a layer sets it as the hovered one, and nothing
@@ -26,3 +26,10 @@ nothing here runs a command, so switching to Inspect can never change a file.
   `tailwindCode.ts`, `swiftUiCode.ts`, `composeCode.ts`; `layerCode.ts` picks one.
   `codeShared.ts` has token names in code form, color numbers, gradient angles and the
   visible paints; `units.ts` writes px or rem. `codeFixture.ts` is the shared test design.
+- `readyForDev/readyCommands.ts` marks and unmarks top-level frames (a command) and lists
+  the marked ones; `readyFilter.ts` (Zustand) holds the layers panel's filter;
+  `drawReadyBadges.ts` draws the green badge above marked frames in every mode.
+- `exportQueue/queueStore.ts` (Zustand) holds the queued layer IDs and saves them in the
+  app settings per document, never in the .dxh. `zipExport.ts` lists the queue's files
+  with unique names and packs them with fflate; `queueActions.ts` adds the selection and
+  saves the zip.

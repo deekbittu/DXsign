@@ -1,5 +1,6 @@
 // Left panel: the pages list, then either the layers of the current page as a tree (with
-// an empty state while the page has none) or the Assets panel.
+// an empty state while the page has none, and a Ready for dev filter while the page has
+// marked frames) or the Assets panel.
 import { Flex, View } from '@adobe/react-spectrum';
 import { useState } from 'react';
 import { selectDocument, useDocumentStore } from '../../document/documentStore';
@@ -9,6 +10,7 @@ import { EmptyState } from '../empty/EmptyState';
 import { LayersIllustration } from '../empty/illustrations';
 import { LayerTree } from '../layers/LayerTree';
 import { PagesSection } from '../layers/PagesSection';
+import { ReadyFilter, usePageHasReadyFrames } from '../layers/ReadyFilter';
 import { AssetsPanel } from '../library/AssetsPanel';
 import { ChoiceGroup } from '../properties/ChoiceGroup';
 import { messages } from '../messages';
@@ -26,6 +28,7 @@ function usePageHasLayers(): boolean {
 
 export function LayersPanel() {
   const hasLayers = usePageHasLayers();
+  const hasReady = usePageHasReadyFrames();
   const [tab, setTab] = useState<keyof typeof TABS>('layers');
   return (
     <View gridArea="layers" backgroundColor="gray-75" borderEndWidth="thin" borderColor="default">
@@ -40,6 +43,7 @@ export function LayersPanel() {
           />
         </View>
         {tab === 'assets' ? <AssetsPanel /> : null}
+        {tab === 'layers' && hasReady ? <ReadyFilter /> : null}
         <View flex={1} minHeight={0} paddingX="size-50" isHidden={tab === 'assets'}>
           {hasLayers ? (
             <LayerTree />

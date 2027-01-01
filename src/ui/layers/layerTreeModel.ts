@@ -1,9 +1,10 @@
 // Turns the layer tree of a page into rows for the layers panel (front-most layer first,
-// as people expect a list of layers to read), and turns a drop in the panel back into a
-// place in the document's back-to-front order.
+// as people expect a list of layers to read; optionally only frames ready for dev), and
+// turns a drop in the panel back into a place in the document's back-to-front order.
 import type { DxhDocument } from '../../document/documentModel';
 import { childIdsOf } from '../../document/nodes/nodeTree';
 import { isContainer, type DxhNode, type NodeId } from '../../document/nodes/nodeTypes';
+import { isReadyForDev } from '../../inspect/readyForDev/readyCommands';
 
 export interface LayerRow {
   readonly id: NodeId;
@@ -34,13 +35,19 @@ function rowsOf(
   return rows;
 }
 
-/** The page's rows, with the children of the rows in `expanded` listed under them. */
+/**
+ * The page's rows, with the children of the rows in `expanded` listed under them. With
+ * `readyOnly`, only the page's frames marked ready for dev (and what is inside them).
+ */
 export function layerRows(
   document: DxhDocument,
   pageId: string,
   expanded: ReadonlySet<unknown>,
+  readyOnly = false,
 ): LayerRow[] {
-  return rowsOf(document, childIdsOf(document, pageId), expanded);
+  const ids = childIdsOf(document, pageId);
+  const shown = readyOnly ? ids.filter((id) => isReadyForDev(document.nodes[id])) : ids;
+  return rowsOf(document, shown, expanded);
 }
 
 export type DropPosition = 'before' | 'after' | 'on';

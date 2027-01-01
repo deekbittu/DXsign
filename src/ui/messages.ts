@@ -78,6 +78,37 @@ export const messages = {
     },
     manySelected: (count: number) => `${String(count)} layers selected`,
     pickOne: 'Select one layer to see its values and code.',
+    queue: {
+      heading: 'Export queue',
+      add: (count: number) =>
+        count === 1 ? 'Add to export queue' : `Add ${String(count)} layers to export queue`,
+      added: (count: number) =>
+        count === 1
+          ? 'Added 1 layer to the export queue.'
+          : `Added ${String(count)} layers to the export queue.`,
+      remove: (name: string) => `Remove ${name} from the export queue`,
+      clear: 'Clear queue',
+      exportZip: (count: number) =>
+        count === 1 ? 'Export 1 file as zip' : `Export ${String(count)} files as zip`,
+      exporting: 'Exporting…',
+      exported: (count: number) =>
+        count === 1 ? 'Exported 1 file in one zip.' : `Exported ${String(count)} files in one zip.`,
+      settings: (files: string) => `Exports ${files}`,
+      zipName: (name: string) => `${name} export.zip`,
+      zipDescription: 'Zip archive',
+      listLabel: 'Layers in the export queue',
+    },
+    ready: {
+      heading: 'Ready for dev',
+      mark: 'Mark ready for dev',
+      unmark: 'Remove ready for dev',
+      badge: 'Ready for dev',
+      markedOn: (date: string) => `Marked ready on ${date}.`,
+      notMarked: 'Mark this frame when its design is finished, so developers know to build it.',
+      topFramesOnly: 'Only frames placed directly on the page can be marked ready for dev.',
+      marked: 'Marked ready for dev.',
+      unmarked: 'Removed the ready for dev mark.',
+    },
   },
   prototype: {
     modeLabel: 'Editor mode',
@@ -197,6 +228,8 @@ export const messages = {
   layerTree: {
     label: 'Layers',
     nameLabel: 'Layer name',
+    readyOnly: 'Show only ready for dev',
+    readyMark: 'Ready for dev',
     hide: (name: string) => `Hide ${name}`,
     show: (name: string) => `Show ${name}`,
     lock: (name: string) => `Lock ${name}`,
@@ -294,6 +327,10 @@ export const messages = {
     properties: {
       title: 'Nothing is selected.',
       hint: 'Select a layer to see and change its properties.',
+    },
+    exportQueue: {
+      title: 'The export queue is empty.',
+      hint: 'Select layers and press Add to export queue. Each layer uses its own export settings.',
     },
     inspect: {
       title: 'Select a layer to see its measurements and code.',
@@ -400,6 +437,8 @@ export const messages = {
   },
   commands: {
     renameDocument: 'Rename document',
+    markReady: 'Mark ready for dev',
+    unmarkReady: 'Remove ready for dev',
     addLink: 'Add prototype link',
     changeLink: 'Change prototype link',
     removeLink: 'Remove prototype link',
@@ -765,21 +804,6 @@ export const messages = {
       linear: 'Linear gradient',
       radial: 'Radial gradient',
       image: 'Image',
-      code: {
-        heading: 'Code',
-        language: 'Language',
-        languages: {
-          css: 'CSS',
-          tailwind: 'Tailwind',
-          swiftui: 'SwiftUI',
-          compose: 'Jetpack Compose',
-        },
-        units: 'Units',
-        unitNames: { px: 'px', rem: 'rem' },
-        copy: 'Copy code',
-        copied: 'Copied the code.',
-        label: (language: string) => `${language} code for the selected layer`,
-      },
     },
     scaleModes: { fill: 'Fill', fit: 'Fit', stretch: 'Stretch', tile: 'Tile' },
     strokeAligns: { inside: 'Inside', center: 'Center', outside: 'Outside' },

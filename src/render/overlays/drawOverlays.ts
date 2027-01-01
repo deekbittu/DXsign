@@ -1,5 +1,5 @@
 // Draws every editor mark on top of the design, in screen pixels: grids, hover, frame
-// names, smart guides, the selection box (or a path's points while they are edited) and
+// names and Ready for dev badges, smart guides, the selection box (or a path's points while they are edited) and
 // the selection rectangle. In Prototype mode the selection has no handles, and links are
 // drawn instead; in Inspect mode, measurements to the hovered layer.
 import type { DxhDocument } from '../../document/documentModel';
@@ -12,6 +12,8 @@ import { drawFrameLabels, drawGuides } from './drawGuides';
 import { drawHover, drawMarquee, drawSelectionFrame, drawSelectionOutline } from './drawSelection';
 import { drawPrototypeMarks } from '../../prototype/overlays/drawLinks';
 import { drawInspectMarks } from '../../inspect/measure/measureOverlay';
+import { drawReadyBadges } from '../../inspect/readyForDev/drawReadyBadges';
+import { isReadyForDev } from '../../inspect/readyForDev/readyCommands';
 import { drawTextEditing } from './drawTextEditing';
 import { drawVectorPoints } from './drawVectorPoints';
 import type { OverlayState } from './overlayTypes';
@@ -69,6 +71,8 @@ export function drawOverlays(
     (id) => document.nodes[id]?.type === 'frame',
   );
   drawFrameLabels(painter, scene, topLevelFrames, selected, colors);
+  const readyFrames = topLevelFrames.filter((id) => isReadyForDev(document.nodes[id]));
+  drawReadyBadges(painter, scene, readyFrames, colors);
   drawGuides(painter, overlay.guides, colors);
   drawModeMarks(painter, scene, document, overlay);
   if (overlay.marquee) drawMarquee(painter, overlay.marquee, colors);

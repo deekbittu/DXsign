@@ -1,54 +1,23 @@
 // Exporting the selected layers: each layer's export settings (or one PNG at 1x) become
 // files saved through the platform adapter, and Copy as SVG puts SVG text on the
-// clipboard. File names are the layer name plus the setting's ending. The PDF writer
-// loads only when a PDF is exported.
+// clipboard. The files themselves are made in io/export/renderExport.
 import type { DxhDocument } from '../../document/documentModel';
-import type { DxhNode, ExportFormat, ExportSetting } from '../../document/nodes/nodeTypes';
+import type { DxhNode, ExportSetting } from '../../document/nodes/nodeTypes';
+import {
+  EXPORT_MIME_TYPES,
+  exportFileName,
+  exportSettingsOf,
+  renderExportFile,
+  type ExportOptions,
+} from '../../io/export/renderExport';
 import { exportSvg } from '../../io/export/svgExport';
 import { getPlatform } from '../../platform/getPlatform';
-import { exportRaster } from '../../render/exportRaster';
 import { getProblemReporter, showProblemToast, showSuccessToast } from '../../ui/feedback/problems';
 import { messages } from '../../ui/messages';
 import { useEditorStore } from '../editorStore';
 import { currentDocument } from '../tools/editorContext';
 
-export const DEFAULT_EXPORT: ExportSetting = { format: 'png', scale: 1, suffix: '' };
-
-const MIME_TYPES: Readonly<Record<ExportFormat, string>> = {
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  svg: 'image/svg+xml',
-  pdf: 'application/pdf',
-};
-/** Characters that file systems refuse in names. */
-const UNSAFE_NAME = /[\\/:*?"<>|]+/g;
-
-export interface ExportOptions {
-  readonly outlineText: boolean;
-}
-
-export function exportFileName(node: DxhNode, setting: ExportSetting): string {
-  const base = `${node.name}${setting.suffix}`.replace(UNSAFE_NAME, '-').trim() || 'export';
-  return `${base}.${setting.format}`;
-}
-
-async function renderFile(
-  document: DxhDocument,
-  node: DxhNode,
-  setting: ExportSetting,
-  options: ExportOptions,
-): Promise<Blob | null> {
-  const type = MIME_TYPES[setting.format];
-  if (setting.format === 'svg') {
-    const text = await exportSvg(document, node.id, options);
-    return text === null ? null : new Blob([text], { type });
-  }
-  const bytes =
-    setting.format === 'pdf'
-      ? await (await import('../../io/export/pdfExport')).exportPdf(document, node.id)
-      : await exportRaster(document, node.id, setting.scale, setting.format);
-  return bytes ? new Blob([bytes.slice()], { type }) : null;
-}
+export { DEFAULT_EXPORT, exportFileName, type ExportOptions } from '../../io/export/renderExport';
 
 async function saveOne(
   document: DxhDocument,
@@ -56,14 +25,15 @@ async function saveOne(
   setting: ExportSetting,
   options: ExportOptions,
 ) {
-  const blob = await renderFile(document, node, setting, options);
-  if (!blob) throw new Error(`Nothing to export for ${node.name}`);
+  const bytes = await renderExportFile(document, node, setting, options);
+  if (!bytes) throw new Error(`Nothing to export for ${node.name}`);
+  const blob = new Blob([bytes.slice()], { type: EXPORT_MIME_TYPES[setting.format] });
   const name = exportFileName(node, setting);
   return getPlatform().files.saveBinaryFileAs(blob, {
     suggestedName: name,
     description: messages.exchange.fileDescriptions[setting.format],
     extensions: [`.${setting.format}`],
-    mimeType: MIME_TYPES[setting.format],
+    mimeType: EXPORT_MIME_TYPES[setting.format],
   });
 }
 
@@ -74,8 +44,7 @@ export async function exportSelection(options: ExportOptions): Promise<number> {
   let saved = 0;
   try {
     for (const node of nodes) {
-      const settings = node.exportSettings?.length ? node.exportSettings : [DEFAULT_EXPORT];
-      for (const setting of settings) {
+      for (const setting of exportSettingsOf(node)) {
         const location = await saveOne(document, node, setting, options);
         if (!location) return saved;
         saved += 1;

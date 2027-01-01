@@ -1,4 +1,4 @@
-// A small version 10 .dxh design for the Inspect tests: a card frame with Auto Layout
+// A small version 11 .dxh design for the Inspect tests: a card frame with Auto Layout
 // holding a heading (text style), a line of body text and a button rectangle that uses a
 // fill style, a radius variable and a drop shadow.
 const PAGE_ID = 'page_inspect';
@@ -102,7 +102,7 @@ export function buildInspectDocument(): string {
     },
   };
   return JSON.stringify({
-    formatVersion: 10,
+    formatVersion: 11,
     type: 'design',
     id: 'doc_inspect',
     name: 'Inspect sample',

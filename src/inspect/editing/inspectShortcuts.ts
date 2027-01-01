@@ -1,6 +1,7 @@
 // Which editor shortcuts still work in Inspect mode: the ones that leave the document
-// alone (picking, copying, zooming, views and switching modes). Drawing tools, undo and
-// every change to layers are off, so nothing can be edited by accident while measuring.
+// alone (picking, copying, zooming, views and switching modes), plus undo and redo, so a
+// Ready for dev mark can be taken back. Drawing tools and every change to layers are off,
+// so nothing can be edited by accident while measuring.
 import type { ShortcutId } from '../../editor/shortcuts/shortcutNames';
 
 const INSPECT_SHORTCUTS: ReadonlySet<ShortcutId> = new Set<ShortcutId>([
@@ -10,6 +11,8 @@ const INSPECT_SHORTCUTS: ReadonlySet<ShortcutId> = new Set<ShortcutId>([
   'copyAsSvg',
   'selectAll',
   'deselect',
+  'undo',
+  'redo',
   'zoomIn',
   'zoomOut',
   'zoom100',

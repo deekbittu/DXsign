@@ -82,3 +82,37 @@
 .dxh-inspect-code:focus-visible {
   outline: 2px solid var(--spectrum-alias-focus-color);
 }
+
+/* The export queue: one row per queued layer with what it exports and a remove button. */
+.dxh-queue-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dxh-queue-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spectrum-global-dimension-size-100);
+  padding-block: var(--spectrum-global-dimension-size-25);
+}
+
+.dxh-queue-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dxh-queue-files,
+.dxh-queue-empty,
+.dxh-ready-note {
+  color: var(--spectrum-global-color-gray-700);
+  font-size: var(--spectrum-global-dimension-font-size-75);
+}
+
+.dxh-queue-empty p,
+.dxh-ready-note {
+  margin: 0;
+}

@@ -1,4 +1,4 @@
-// Checks the layers panel model: rows read front to back, and drops map to the right
+// Checks the layers panel model: rows read front to back, the Ready for dev filter, and drops map to the right
 // place in the document's back-to-front order.
 import { sampleDesign } from '../../testing/sampleDesign';
 import { ancestorIds, dropPlace, layerRows } from './layerTreeModel';
@@ -11,6 +11,16 @@ describe('layer tree model', () => {
     expect(rows[1]?.children?.map((row) => row.id)).toEqual([inner.id]);
     expect(rows[0]?.children).toBeUndefined();
     expect(rows[0]?.hasChildren).toBe(false);
+  });
+
+  it('lists only frames ready for dev when filtered', () => {
+    const { document, pageId, frame } = sampleDesign();
+    expect(layerRows(document, pageId, new Set(), true)).toEqual([]);
+    const marked = {
+      ...document,
+      nodes: { ...document.nodes, [frame.id]: { ...frame, readyForDev: { markedAt: 'now' } } },
+    };
+    expect(layerRows(marked, pageId, new Set(), true).map((row) => row.id)).toEqual([frame.id]);
   });
 
   it('leaves out the layers inside closed frames', () => {

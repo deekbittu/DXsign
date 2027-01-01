@@ -1,4 +1,4 @@
-// Tests that Inspect mode keeps only the shortcuts that leave the document alone.
+// Tests that Inspect mode keeps only the shortcuts that leave the document alone, plus undo.
 import { describe, expect, it } from 'vitest';
 import { worksInInspect } from './inspectShortcuts';
 
@@ -9,9 +9,13 @@ describe('worksInInspect', () => {
     expect(worksInInspect('inspectMode')).toBe(true);
   });
 
-  it('turns off drawing tools, undo and layer changes', () => {
+  it('keeps undo and redo, so Ready for dev marks can be taken back', () => {
+    expect(worksInInspect('undo')).toBe(true);
+    expect(worksInInspect('redo')).toBe(true);
+  });
+
+  it('turns off drawing tools and layer changes', () => {
     expect(worksInInspect('rectangle')).toBe(false);
-    expect(worksInInspect('undo')).toBe(false);
     expect(worksInInspect('delete')).toBe(false);
     expect(worksInInspect('nudge')).toBe(false);
   });

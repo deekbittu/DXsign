@@ -69,6 +69,11 @@ export interface ExportSetting {
   readonly suffix: string;
 }
 
+/** When a frame was marked ready for developers, as an ISO date and time. */
+export interface ReadyForDev {
+  readonly markedAt: string;
+}
+
 /** Fields every layer has. */
 export interface NodeBase {
   readonly id: NodeId;
@@ -165,6 +170,8 @@ export interface FrameNode extends NodeBase {
   readonly scrolling?: FrameScrolling;
   /** In a prototype: how the frame shows when it opens as an overlay. */
   readonly overlay?: OverlaySettings;
+  /** Top-level frames only: the design is finished and can be built (missing: not marked). */
+  readonly readyForDev?: ReadyForDev;
 }
 
 /** A point of a vector path. Handles are absolute positions; a missing handle means a sharp corner. */

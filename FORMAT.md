@@ -239,6 +239,14 @@ Linked values are always copied into the layers' own fields, and an instance's l
 saved as full copies (with IDs made from the instance ID and the component layer's ID).
 A reader that ignores styles, variables and components still draws the design correctly.
 
+## Handoff
+
+| Where           | Property      | Meaning                                                                                                |
+| --------------- | ------------- | ------------------------------------------------------------------------------------------------------ |
+| Top-level frame | `readyForDev` | `{ "markedAt": ISO date and time }` when the design is finished and can be built; missing: not marked. |
+
+The export queue is kept in the app on each computer and is never written to the file.
+
 ## Prototype
 
 All prototype fields are optional; a reader that ignores them still draws the design.
@@ -395,3 +403,4 @@ again. A file from a newer DXH Studio is not opened (DXH-FILE-004) so nothing in
 |         | `variables` set with one Default mode.                                                                 |
 | 9       | Export settings on layers (`exportSettings`). Version 8 files open unchanged.                          |
 | 10      | Prototype links, scrolling, overlays, flows and presentation settings. Version 9 files open unchanged. |
+| 11      | Handoff: Ready for dev marks on frames (`readyForDev`). Version 10 files open unchanged.               |

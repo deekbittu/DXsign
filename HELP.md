@@ -84,6 +84,14 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
   properties with the value as fallback, SwiftUI and Compose in comments. Press Copy code
   to copy it all. An Auto Layout frame gives its stack with a note of how many children
   it has; select a child to get its own code.
+- Select a frame placed directly on the page and press Mark ready for dev when its design
+  is finished. A green Ready for dev badge shows above it on the canvas and a check in the
+  layers panel; Show only ready for dev (above the layer list) hides everything else.
+  Ctrl+Z takes the mark back. Undo and redo work in Inspect mode for this reason.
+- The Export queue at the bottom of the panel collects layers to export together. Select
+  layers and press Add to export queue; each layer uses its own export settings (or PNG
+  at 1x). Export as zip saves every file in one zip where you choose. The queue is kept
+  on this computer for each design and is not saved in the .dxh file.
 - Press Shift+I again to go back to Design mode.
 
 ### Import and export

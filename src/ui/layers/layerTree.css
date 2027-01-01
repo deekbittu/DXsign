@@ -120,3 +120,10 @@
 .dxh-layer-drop {
   outline: 1px solid var(--spectrum-global-color-seafoam-600);
 }
+
+/* Frames marked ready for dev get a small green check before the hide and lock buttons. */
+.dxh-layer-ready {
+  display: inline-flex;
+  flex: none;
+  color: var(--spectrum-global-color-green-600);
+}

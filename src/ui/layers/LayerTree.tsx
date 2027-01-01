@@ -4,6 +4,8 @@
 // frame or group, except in Inspect mode, where layers can't be changed.
 import { useMemo, useState } from 'react';
 import { usePrototypeModeStore } from '../../prototype/editing/prototypeMode';
+import { useReadyFilterStore } from '../../inspect/readyForDev/readyFilter';
+import { readyFrameIds } from '../../inspect/readyForDev/readyCommands';
 import {
   Collection,
   DropIndicator,
@@ -106,7 +108,13 @@ export function LayerTree() {
       ? editorPageId
       : (document.pages[0]?.id ?? '');
   const [expanded, setExpanded] = useExpandedLayers(selectedIds);
-  const rows = useMemo(() => layerRows(document, pageId, expanded), [document, pageId, expanded]);
+  // The filter applies only while the page has marked frames, so the list never goes blank.
+  const readyOnly =
+    useReadyFilterStore((state) => state.readyOnly) && readyFrameIds(document, pageId).length > 0;
+  const rows = useMemo(
+    () => layerRows(document, pageId, expanded, readyOnly),
+    [document, pageId, expanded, readyOnly],
+  );
   const dragAndDropHooks = useLayerDragAndDrop();
   const isInspect = usePrototypeModeStore((state) => state.mode === 'inspect');
   return (

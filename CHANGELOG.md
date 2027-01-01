@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Phase 3, milestone 3D: export queue and Ready for dev
+
+- Format version 11: frames placed directly on a page can carry a `readyForDev` mark.
+  Version 10 files open unchanged.
+- Inspect panel: Mark ready for dev (undoable) for top-level frames, with a green badge on
+  the canvas, a check in the layers panel and a Show only ready for dev filter.
+- Export queue: add selected layers, see what each exports, and export the whole queue as
+  one zip (fflate, MIT). 50 frames at 2x zip in about 1.3 s. The queue is kept per design
+  on this computer.
+- Undo and redo now work in Inspect mode.
+
 ### Phase 3, milestone 3C: code snippets
 
 - The Inspect panel has a Code section: CSS, Tailwind, SwiftUI or Jetpack Compose for

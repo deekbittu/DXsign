@@ -1,8 +1,10 @@
 // One row of the layers panel: open/close arrow, layer type icon, name (double-click or
-// Enter to rename), and buttons to hide or lock the layer.
+// Enter to rename), a mark on frames that are ready for dev, and buttons to hide or lock
+// the layer.
 import { useState, type KeyboardEvent, type ReactElement } from 'react';
 import { Button, TreeItemContent } from 'react-aria-components';
 import Artboard from '@spectrum-icons/workflow/Artboard';
+import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import ChevronDown from '@spectrum-icons/workflow/ChevronDown';
 import ChevronRight from '@spectrum-icons/workflow/ChevronRight';
 import Ellipse from '@spectrum-icons/workflow/Ellipse';
@@ -18,6 +20,7 @@ import StarOutline from '@spectrum-icons/workflow/StarOutline';
 import Visibility from '@spectrum-icons/workflow/Visibility';
 import VisibilityOff from '@spectrum-icons/workflow/VisibilityOff';
 import type { DxhNode, NodeType } from '../../document/nodes/nodeTypes';
+import { isReadyForDev } from '../../inspect/readyForDev/readyCommands';
 import { renameLayer, setLayersLocked, setLayersVisible } from '../../editor/actions/layerActions';
 import { messages } from '../messages';
 import { useLayerRenameStore } from './layerRenameStore';
@@ -123,6 +126,11 @@ export function LayerRowContent({ row }: { row: LayerRow }) {
           ) : (
             <span className="dxh-layer-name">{node.name}</span>
           )}
+          {isReadyForDev(node) ? (
+            <span className="dxh-layer-ready">
+              <CheckmarkCircle size="XS" aria-label={messages.layerTree.readyMark} />
+            </span>
+          ) : null}
           <LayerFlags node={node} />
         </div>
       )}
