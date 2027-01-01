@@ -2707,7 +2707,18 @@
         },
         "sample": {
           "description": "Fields only: the kind of sample value to show.",
-          "enum": ["text", "name", "email", "phone", "company", "address", "date", "amount", "number", "status"]
+          "enum": [
+            "text",
+            "name",
+            "email",
+            "phone",
+            "company",
+            "address",
+            "date",
+            "amount",
+            "number",
+            "status"
+          ]
         }
       }
     },
