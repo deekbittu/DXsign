@@ -44,6 +44,8 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
 - Press Shift+E, or pick Prototype at the top of the right panel.
 - Select a layer, then drag the dot on its right edge to a frame. The Prototype panel lists
   the layer's links; the minus button removes one.
+- Each link has When (click, hover, press, delay, key) and Then (navigate, overlays, back,
+  scroll to, open a web address) fields. The + button adds a link that goes back.
 
 ### Import and export
 

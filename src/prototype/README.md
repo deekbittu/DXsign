@@ -14,6 +14,9 @@ save and undo like any other change.
   layers are deleted, links to them and flows starting at them are removed in the same
   step, so undo brings both back. `countLinksTo` lets the delete action say how many links
   went with the layers.
+- `model/reactionEdits.ts` switches a link's trigger or action and fills in what the new
+  type needs (a delay, a key, a destination), lists the frames a layer can link to and the
+  layers it can scroll to, and checks web addresses (https, http, mailto only).
 - `model/reactionText.ts` turns a link into plain words for the panel, such as
   "On click: Navigate to Checkout".
 - `editing/prototypeMode.ts` (Zustand) holds Design or Prototype mode and the link being

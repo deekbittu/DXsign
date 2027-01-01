@@ -1,0 +1,16 @@
+# ui/prototype
+
+The Prototype mode parts of the right panel.
+
+- `ModeSwitch.tsx` is the Design / Prototype switch at the top of the right panel (also
+  Shift+E).
+- `PrototypePanel.tsx` shows the selected layer's links, the + button that adds a Back
+  link, and an empty state that explains how to make a link.
+- `ReactionEditor.tsx` is one link: its summary in plain words, a remove button, and the
+  fields below.
+- `TriggerFields.tsx` is "When": the trigger picker, the delay and the key field, which
+  records the next key pressed in it (Tab and Escape keep their usual job).
+- `ActionFields.tsx` is "Then": the action picker (actions with nothing to point at are
+  left out), the destination or layer, and the web address, checked when the field is
+  left.
+- `OverlayFields.tsx` edits the overlay settings saved on the overlay frame.

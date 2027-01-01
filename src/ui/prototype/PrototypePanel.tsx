@@ -1,52 +1,60 @@
-// Right panel in Prototype mode: the selected layer's links, each in plain words with a
-// button to remove it. With nothing linked yet it explains how to make a link.
-import { ActionButton, Flex, Text, View } from '@adobe/react-spectrum';
-import Remove from '@spectrum-icons/workflow/Remove';
+// Right panel in Prototype mode: the selected layer's links, each with its "When" and
+// "Then" fields, plus overlay settings for links that open an overlay. The + button adds
+// a link; with nothing linked yet the panel explains how to make one.
 import { selectDocument, useDocumentStore } from '../../document/documentStore';
-import type { DxhNode } from '../../document/nodes/nodeTypes';
+import type { DxhDocument } from '../../document/documentModel';
+import type { DxhNode, FrameNode } from '../../document/nodes/nodeTypes';
 import { runCommand } from '../../editor/tools/editorContext';
-import { removeReactionCommand } from '../../prototype/model/reactionCommands';
-import { reactionSummary } from '../../prototype/model/reactionText';
+import { addReactionCommand } from '../../prototype/model/reactionCommands';
+import { newBackReaction } from '../../prototype/model/reactionDefaults';
 import { EmptyState } from '../empty/EmptyState';
 import { LinkIllustration } from '../empty/illustrations';
 import { messages } from '../messages';
 import { PropertySection } from '../properties/fields';
 import { useSelectedNodes } from '../properties/selectionEdits';
+import { OverlayFields } from './OverlayFields';
+import { ReactionEditor } from './ReactionEditor';
 
 const text = messages.prototype;
+
+/** Frames that the layer's links open as overlays, each listed once. */
+function overlayFrames(document: DxhDocument, node: DxhNode): FrameNode[] {
+  const frames = new Map<string, FrameNode>();
+  for (const { action } of node.reactions ?? []) {
+    if (action.type !== 'open-overlay' && action.type !== 'swap-overlay') continue;
+    const frame = document.nodes[action.destinationId];
+    if (frame?.type === 'frame') frames.set(frame.id, frame);
+  }
+  return [...frames.values()];
+}
 
 function LinksSection({ node }: { readonly node: DxhNode }) {
   const document = useDocumentStore(selectDocument);
   const reactions = node.reactions ?? [];
-  if (reactions.length === 0) {
-    return (
-      <EmptyState
-        illustration={<LinkIllustration />}
-        title={text.layerEmptyTitle(node.name)}
-        next={text.emptyHint}
-      />
-    );
-  }
   return (
-    <PropertySection title={text.linksHeading}>
-      {reactions.map((reaction) => {
-        const summary = reactionSummary(document, reaction);
-        return (
-          <Flex key={reaction.id} alignItems="center" justifyContent="space-between" gap="size-100">
-            <Text>{summary}</Text>
-            <ActionButton
-              isQuiet
-              aria-label={text.removeLink(summary)}
-              onPress={() => {
-                runCommand(removeReactionCommand(node.id, reaction.id));
-              }}
-            >
-              <Remove />
-            </ActionButton>
-          </Flex>
-        );
-      })}
-    </PropertySection>
+    <>
+      <PropertySection
+        title={text.linksHeading}
+        addLabel={text.addLink}
+        onAdd={() => {
+          runCommand(addReactionCommand(node.id, newBackReaction()));
+        }}
+      >
+        {reactions.length === 0 ? (
+          <EmptyState
+            illustration={<LinkIllustration />}
+            title={text.layerEmptyTitle(node.name)}
+            next={text.emptyHint}
+          />
+        ) : null}
+        {reactions.map((reaction) => (
+          <ReactionEditor key={reaction.id} document={document} node={node} reaction={reaction} />
+        ))}
+      </PropertySection>
+      {overlayFrames(document, node).map((frame) => (
+        <OverlayFields key={frame.id} frame={frame} />
+      ))}
+    </>
   );
 }
 
@@ -55,12 +63,6 @@ export function PrototypePanel() {
   const [only] = nodes;
   if (nodes.length === 1 && only) return <LinksSection node={only} />;
   return (
-    <View>
-      <EmptyState
-        illustration={<LinkIllustration />}
-        title={text.emptyTitle}
-        next={text.emptyHint}
-      />
-    </View>
+    <EmptyState illustration={<LinkIllustration />} title={text.emptyTitle} next={text.emptyHint} />
   );
 }

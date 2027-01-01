@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Phase 2, milestone 2B: triggers and actions
+
+- Each link in the Prototype panel has "When" and "Then" fields. When: on click, while
+  hovering, while pressing, after a delay (in ms) or on a key press (click the Key field
+  and press the key).
+- Then: navigate to, open overlay, swap overlay with, close overlay, back, scroll to (a
+  layer on the same screen) or open a web address. Web addresses are checked when you
+  leave the field; only https, http and mailto links are accepted.
+- Links that open an overlay show its settings: position (center, top, bottom or manual
+  X and Y), close when clicking outside, and dim the background. They are saved on the
+  overlay frame, so every link to it shows it the same way.
+- The + button next to Links adds a link that goes back.
+
 ### Phase 2, milestone 2A: prototype mode and links
 
 - Design / Prototype switch at the top of the right panel, or Shift+E.
