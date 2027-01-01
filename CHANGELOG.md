@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Phase 3, milestone 3C: code snippets
+
+- The Inspect panel has a Code section: CSS, Tailwind, SwiftUI or Jetpack Compose for
+  the selected layer, generated locally. Copy code copies it.
+- CSS and Tailwind use px or rem. Style and variable names become custom properties with
+  the value as fallback (`var(--brand-primary, #0E9F9A)`); SwiftUI and Compose name them in
+  comments.
+- Auto Layout frames become flexbox, VStack/HStack or Column/Row.
+
 ### Phase 3, milestone 3B: Inspect panel values
 
 - The Inspect panel lists size and position (with corner radius, opacity, blend mode and

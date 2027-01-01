@@ -78,6 +78,12 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
   and effects. Padding is written top, right, bottom, left, as in CSS. When a value comes
   from a style or variable, its name is shown above the value.
 - Click any value to copy it. Pick Hex, RGB or HSL under Color format.
+- The Code section at the bottom writes the selected layer as CSS, Tailwind, SwiftUI or
+  Jetpack Compose, made on your computer. CSS and Tailwind can use px or rem (16 px).
+  Values from styles and variables use their names: CSS and Tailwind as custom
+  properties with the value as fallback, SwiftUI and Compose in comments. Press Copy code
+  to copy it all. An Auto Layout frame gives its stack with a note of how many children
+  it has; select a child to get its own code.
 - Press Shift+I again to go back to Design mode.
 
 ### Import and export

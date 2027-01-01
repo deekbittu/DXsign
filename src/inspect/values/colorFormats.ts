@@ -27,7 +27,8 @@ interface Rgb {
   readonly b: number;
 }
 
-function parseHex(hex: string): Rgb {
+/** Red, green and blue from 0 to 255. */
+export function parseHex(hex: string): Rgb {
   const channel = (start: number) => parseInt(hex.slice(start, start + CHANNEL_DIGITS), HEX_RADIX);
   return { r: channel(RED_START), g: channel(GREEN_START), b: channel(BLUE_START) };
 }

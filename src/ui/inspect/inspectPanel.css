@@ -63,3 +63,22 @@
   border-radius: var(--spectrum-alias-border-radius-small);
   box-shadow: inset 0 0 0 1px var(--spectrum-global-color-gray-400);
 }
+
+/* Code keeps its line breaks and scrolls sideways, as in a code editor. */
+.dxh-inspect-code {
+  margin: 0;
+  padding: var(--spectrum-global-dimension-size-100);
+  max-height: var(--spectrum-global-dimension-size-3600);
+  overflow: auto;
+  border-radius: var(--spectrum-alias-border-radius-regular);
+  background: var(--spectrum-global-color-gray-50);
+  color: var(--spectrum-global-color-gray-800);
+  font-family: var(--spectrum-global-font-family-code);
+  font-size: var(--spectrum-global-dimension-font-size-75);
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.dxh-inspect-code:focus-visible {
+  outline: 2px solid var(--spectrum-alias-focus-color);
+}

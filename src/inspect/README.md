@@ -22,3 +22,7 @@ nothing here runs a command, so switching to Inspect can never change a file.
   `layoutValues.ts` (size, position, look, Auto Layout), `styleValues.ts` (typography,
   fills, strokes, effects), `layerValues.ts` (all sections in order). `tokenNames.ts`
   finds style and variable names; `colorFormats.ts` writes colors as hex, rgb or hsl.
+- `code/` writes one layer as code: `cssCode.ts` (declarations, used by Tailwind too),
+  `tailwindCode.ts`, `swiftUiCode.ts`, `composeCode.ts`; `layerCode.ts` picks one.
+  `codeShared.ts` has token names in code form, color numbers, gradient angles and the
+  visible paints; `units.ts` writes px or rem. `codeFixture.ts` is the shared test design.

@@ -9,4 +9,6 @@ The Inspect mode panel on the right.
   layer being measured to.
 - `ValueRow.tsx` is one value: its name, the style or variable name and the value in the
   code font. The row is a button; `copyValue.ts` copies the value and shows a toast.
-- `inspectPanel.css` styles the rows with Spectrum theme variables.
+- `CodeSection.tsx` is the Code section: language and units pickers, the generated code
+  and the Copy code button.
+- `inspectPanel.css` styles the rows and the code block with Spectrum theme variables.

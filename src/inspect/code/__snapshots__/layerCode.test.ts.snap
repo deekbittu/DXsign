@@ -1,0 +1,106 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`layerCode > writes compose for a button, a heading and an Auto Layout card 1`] = `
+"// Button
+Box(
+    modifier = Modifier
+        .size(width = 140.dp, height = 40.dp)
+        .shadow(elevation = 6.dp, shape = RoundedCornerShape(8.dp)) // approximates the drop shadow
+        .clip(RoundedCornerShape(8.dp)) // radius/md
+        .background(Color(0xFF0E9F9A)) // Brand / Primary
+        .border(1.dp, Color(0xFF000000), RoundedCornerShape(8.dp))
+)
+
+// Title
+Text(
+    text = "Order <summary>",
+    modifier = Modifier
+        .size(width = 272.dp, height = 28.dp),
+    color = Color(0xFF000000),
+    fontSize = 20.sp, // Heading / M
+    fontWeight = FontWeight.SemiBold,
+    fontFamily = FontFamily.Default, // IBM Plex Sans
+    lineHeight = 28.sp,
+    letterSpacing = 0.sp,
+    textAlign = TextAlign.Start,
+)
+
+// Card
+Column(
+    modifier = Modifier
+        .size(width = 400.dp, height = 300.dp)
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color(0xFFFFFFFF))
+        .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 24.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+) {
+    // 2 child layers
+}"
+`;
+
+exports[`layerCode > writes css for a button, a heading and an Auto Layout card 1`] = `
+"/* Button */
+width: 140px;
+height: 40px;
+border-radius: var(--radius-md, 8px);
+background: var(--brand-primary, #0E9F9A);
+border: 1px solid #000000;
+box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.2);
+
+/* Title */
+width: 272px;
+height: 28px;
+color: #000000;
+font-family: 'IBM Plex Sans', sans-serif;
+font-size: 20px;
+font-weight: 600;
+line-height: 28px;
+letter-spacing: 0;
+text-align: left;
+
+/* Card */
+width: 400px;
+height: 300px;
+border-radius: 16px;
+display: flex;
+flex-direction: column;
+gap: 12px;
+padding: 24px 24px 24px 24px;
+justify-content: flex-start;
+align-items: center;
+background: #FFFFFF;"
+`;
+
+exports[`layerCode > writes swiftui for a button, a heading and an Auto Layout card 1`] = `
+"// Button
+RoundedRectangle(cornerRadius: 8) // radius/md
+    .fill(Color(red: 0.055, green: 0.624, blue: 0.604)) // Brand / Primary
+    .frame(width: 140, height: 40)
+    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(red: 0, green: 0, blue: 0), lineWidth: 1))
+    .shadow(color: Color(red: 0, green: 0, blue: 0).opacity(0.2), radius: 3, x: 0, y: 2)
+
+// Title
+Text("Order <summary>")
+    .font(.custom("IBM Plex Sans", size: 20).weight(.semibold)) // Heading / M
+    .lineSpacing(8)
+    .foregroundStyle(Color(red: 0, green: 0, blue: 0))
+    .frame(width: 272, height: 28)
+
+// Card
+VStack(alignment: .center, spacing: 12) {
+    // 2 child layers
+}
+.padding(EdgeInsets(top: 24, leading: 24, bottom: 24, trailing: 24))
+.frame(width: 400, height: 300)
+.background(Color(red: 1, green: 1, blue: 1))
+.clipShape(RoundedRectangle(cornerRadius: 16))"
+`;
+
+exports[`layerCode > writes tailwind for a button, a heading and an Auto Layout card 1`] = `
+"<div class="w-[140px] h-[40px] rounded-[var(--radius-md,_8px)] bg-[color:var(--brand-primary,_#0E9F9A)] [border:1px_solid_#000000] shadow-[0_2px_6px_0_rgba(0,_0,_0,_0.2)]"></div>
+
+<p class="w-[272px] h-[28px] text-[#000000] font-['IBM_Plex_Sans',_sans-serif] text-[20px] font-[600] leading-[28px] tracking-[0] text-left">Order &lt;summary&gt;</p>
+
+<div class="w-[400px] h-[300px] rounded-[16px] flex flex-col gap-[12px] p-[24px_24px_24px_24px] justify-start items-center bg-[#FFFFFF]"></div>"
+`;

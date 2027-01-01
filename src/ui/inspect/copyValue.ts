@@ -4,10 +4,10 @@ import { getPlatform } from '../../platform/getPlatform';
 import { getProblemReporter, showProblemToast, showSuccessToast } from '../feedback/problems';
 import { messages } from '../messages';
 
-export async function copyValue(label: string, value: string): Promise<void> {
+export async function copyValue(label: string, value: string, done?: string): Promise<void> {
   try {
     await getPlatform().clipboard.writeText(value);
-    showSuccessToast(messages.inspect.copied(label));
+    showSuccessToast(done ?? messages.inspect.copied(label));
   } catch (error) {
     showProblemToast(getProblemReporter().report('valueNotCopied', error, 'Inspect panel'));
   }

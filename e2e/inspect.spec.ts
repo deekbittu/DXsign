@@ -3,6 +3,8 @@
 // its parent frame). Drawing tools and editing shortcuts are off while inspecting.
 import { expect, test } from '@playwright/test';
 import { drag, savedLayers, startDesign } from './fixtures/designSession';
+import { installTestFilePickers, writeTestFile } from './fixtures/filePickers';
+import { buildInspectDocument } from './fixtures/inspectDesign';
 
 test('measures between layers without changing them', async ({ page }) => {
   const center = await startDesign(page);
@@ -60,5 +62,32 @@ test.describe('values', () => {
     await page.getByRole('button', { name: 'Copy Width: 100' }).click();
     await expect(page.getByText('Copied Width.')).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('100');
+  });
+});
+
+test.describe('code', () => {
+  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+
+  test('generates code with token names and copies it', async ({ page }) => {
+    await installTestFilePickers(page);
+    await page.goto('/');
+    await writeTestFile(page, 'Inspect sample.dxh', buildInspectDocument());
+    await page.getByRole('button', { name: 'Open .dxh file' }).click();
+    const canvas = page.getByRole('img', { name: 'Design canvas' });
+    await expect(canvas).toHaveAttribute('data-input', 'on', { timeout: 30_000 });
+    await page.keyboard.press('Shift+I');
+    await page.getByRole('row', { name: 'Card' }).click();
+    await page.keyboard.press('ArrowRight');
+    await page.getByRole('row', { name: 'Button' }).click();
+    const css = page.getByLabel('CSS code for the selected layer');
+    await expect(css).toContainText('background: var(--brand-primary, #0E9F9A);');
+    await page.getByRole('button', { name: /Language/ }).click();
+    await page.getByRole('option', { name: 'SwiftUI' }).click();
+    const swift = page.getByLabel('SwiftUI code for the selected layer');
+    await expect(swift).toContainText('RoundedRectangle(cornerRadius: 8) // radius/md');
+    await page.getByRole('button', { name: 'Copy code' }).click();
+    await expect(page.getByText('Copied the code.')).toBeVisible();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toContain('// Brand / Primary');
   });
 });

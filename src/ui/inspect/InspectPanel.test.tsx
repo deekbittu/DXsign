@@ -77,3 +77,20 @@ describe('InspectPanel', () => {
     expect(screen.getByText(messages.inspect.pickOne)).toBeInTheDocument();
   });
 });
+
+describe('Code section', () => {
+  it('shows CSS for the selected layer and copies it', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    setPlatform({ clipboard: { writeText } } as unknown as PlatformAdapter);
+    const { document, inner } = sampleDesign();
+    useDocumentStore.getState().loadDocument(document);
+    useEditorStore.getState().select([inner.id]);
+    renderPanel();
+    const code = screen.getByLabelText(messages.inspect.code.label('CSS'));
+    expect(code.textContent).toContain('width: 50px;');
+    fireEvent.click(screen.getByRole('button', { name: messages.inspect.code.copy }));
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith(code.textContent);
+    });
+  });
+});

@@ -1,16 +1,22 @@
 // Inspect mode's own editor state: whether Alt is held, which measures from the selected
-// layer to its parent instead of to the hovered layer, and the color format the panel
-// uses. Not part of the document.
+// layer to its parent instead of to the hovered layer, and the color format, code
+// language and units the panel uses. Not part of the document.
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { usePrototypeModeStore } from '../../prototype/editing/prototypeMode';
 import type { ColorFormat } from '../values/colorFormats';
+import type { CodeLanguage } from '../code/codeShared';
+import type { WebUnit } from '../code/units';
 
 interface InspectState {
   measureToParent: boolean;
   setMeasureToParent: (measureToParent: boolean) => void;
   colorFormat: ColorFormat;
   setColorFormat: (colorFormat: ColorFormat) => void;
+  codeLanguage: CodeLanguage;
+  setCodeLanguage: (codeLanguage: CodeLanguage) => void;
+  webUnit: WebUnit;
+  setWebUnit: (webUnit: WebUnit) => void;
 }
 
 export const useInspectStore = create<InspectState>()((set) => ({
@@ -21,6 +27,14 @@ export const useInspectStore = create<InspectState>()((set) => ({
   colorFormat: 'hex',
   setColorFormat: (colorFormat) => {
     set({ colorFormat });
+  },
+  codeLanguage: 'css',
+  setCodeLanguage: (codeLanguage) => {
+    set({ codeLanguage });
+  },
+  webUnit: 'px',
+  setWebUnit: (webUnit) => {
+    set({ webUnit });
   },
 }));
 

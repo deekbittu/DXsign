@@ -10,6 +10,7 @@ import { formatNumber, type InspectSection } from '../../inspect/values/valueTyp
 import { messages } from '../messages';
 import { PropertySection } from '../properties/fields';
 import { ValueRow } from './ValueRow';
+import { CodeSection } from './CodeSection';
 
 const text = messages.inspect;
 
@@ -50,6 +51,7 @@ export function InspectSections({ node }: { readonly node: DxhNode }) {
         <SectionView key={section.id} section={section} />
       ))}
       <SpacingValues />
+      <CodeSection node={node} />
     </>
   );
 }
