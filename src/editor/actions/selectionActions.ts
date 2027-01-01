@@ -1,7 +1,9 @@
 // Commands on the selection used by keyboard shortcuts: select all, delete and nudge.
 import { deleteNodesCommand } from '../../document/commands/deleteNodes';
 import { updateNodesCommand } from '../../document/commands/updateNodes';
-import { childIdsOf } from '../../document/nodes/nodeTree';
+import { childIdsOf, subtreeIds } from '../../document/nodes/nodeTree';
+import { countLinksTo } from '../../prototype/model/reactionCleanup';
+import { showInfoToast } from '../../ui/feedback/problems';
 import type { NodeId } from '../../document/nodes/nodeTypes';
 import { messages } from '../../ui/messages';
 import { useEditorStore } from '../editorStore';
@@ -25,8 +27,12 @@ export function selectAll(): void {
 export function deleteSelection(): void {
   const { selectedIds, select } = useEditorStore.getState();
   if (selectedIds.length === 0) return;
+  const document = currentDocument();
+  const deleted = new Set(selectedIds.flatMap((id) => subtreeIds(document, id)));
+  const linkCount = countLinksTo(document, deleted);
   runCommand(deleteNodesCommand(selectedIds));
   select([]);
+  if (linkCount > 0) showInfoToast(messages.prototype.linksRemoved(linkCount));
 }
 
 export function nudgeSelection(deltaX: number, deltaY: number): void {

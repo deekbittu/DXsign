@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Phase 2, milestone 2A: prototype mode and links
+
+- Design / Prototype switch at the top of the right panel, or Shift+E.
+- In Prototype mode, drag the dot on the right edge of the selected layer to a frame to
+  make a link. Links show as curved arrows; the selected layer's are stronger.
+- The Prototype panel lists the selected layer's links in plain words, with a button to
+  remove each. Adding and removing links can be undone.
+- Deleting a frame removes the links that went to it, in the same undo step, and a note
+  says how many.
+- File format 10: prototype links, frame scrolling and overlay settings, fixed layers,
+  start flows and presentation settings (FORMAT.md, "Prototype"). Version 9 files open
+  unchanged.
+- The Properties title above the right panel is replaced by the mode switch.
+
 ### Phase 1, milestone 1I: verification
 
 - New input-delay test: drags a frame and nudges 100 frames in a 10,000-layer design and

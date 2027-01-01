@@ -1,4 +1,5 @@
-// Keyboard shortcuts for align, distribute, Auto Layout, Create component, Copy as SVG
+// Keyboard shortcuts for align, distribute, Auto Layout, Create component, the Design /
+// Prototype switch (Shift+E), Copy as SVG
 // (Ctrl/Cmd+Alt+C, since Chrome keeps Ctrl+Shift+C for its developer tools) and Import (Ctrl/Cmd+Shift+K). Align uses Alt with a letter
 // (A left, D right, W top, S bottom, H and V centers), as many design tools do.
 import { addAutoLayout, alignSelection, distributeSelection } from '../actions/layoutActions';
@@ -8,6 +9,7 @@ import { createComponentFromSelection } from '../actions/libraryActions';
 import type { AlignEdge, DistributeAxis } from '../../document/layout/align';
 import type { KeyCombo, Shortcut } from './editorShortcuts';
 import type { ShortcutId } from './shortcutNames';
+import { toggleEditorMode } from '../../prototype/editing/prototypeMode';
 
 const alt = (code: string, shift = false): KeyCombo => ({ code, alt: true, shift });
 const later = (action: () => Promise<void>) => () => {
@@ -56,6 +58,12 @@ export const LAYOUT_SHORTCUTS: readonly Shortcut[] = [
     group: 'arrange',
     combos: [{ code: 'KeyK', command: true, alt: true }],
     run: createComponentFromSelection,
+  },
+  {
+    id: 'prototypeMode',
+    group: 'view',
+    combos: [{ code: 'KeyE', shift: true }],
+    run: toggleEditorMode,
   },
   {
     id: 'copyAsSvg',

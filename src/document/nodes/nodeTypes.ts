@@ -2,31 +2,19 @@
 // page, or the frame the layer sits in); rotation is in degrees, clockwise, around the
 // layer's center. Colors are "#rrggbb" with a separate opacity, so files stay readable.
 import type { ModeId, StyleLinks, VariableBindings } from '../library/libraryTypes';
+import type { Constraints, LayoutGrid, LayoutSizing, AutoLayout } from './layoutTypes';
 import type { Effect, Paint, Stroke } from './paintTypes';
+import type {
+  FrameScrolling,
+  OverlaySettings,
+  Reaction,
+  ScrollBehavior,
+} from '../../prototype/model/reactionTypes';
 
 export type * from './paintTypes';
+export type * from './layoutTypes';
 
 export type NodeId = string;
-
-export interface ColumnsOrRowsGrid {
-  readonly type: 'columns' | 'rows';
-  readonly count: number;
-  readonly gutter: number;
-  readonly margin: number;
-  readonly color: string;
-  readonly opacity: number;
-  readonly visible: boolean;
-}
-
-export interface SquareGrid {
-  readonly type: 'grid';
-  readonly size: number;
-  readonly color: string;
-  readonly opacity: number;
-  readonly visible: boolean;
-}
-
-export type LayoutGrid = ColumnsOrRowsGrid | SquareGrid;
 
 export const BLEND_MODES = [
   'normal',
@@ -48,44 +36,6 @@ export const BLEND_MODES = [
 ] as const;
 
 export type BlendMode = (typeof BLEND_MODES)[number];
-
-/** How a layer follows its frame when the frame is resized (missing: left and top). */
-export interface Constraints {
-  readonly horizontal: 'left' | 'right' | 'left-right' | 'center' | 'scale';
-  readonly vertical: 'top' | 'bottom' | 'top-bottom' | 'center' | 'scale';
-}
-
-/**
- * Sizing on each axis: fixed keeps the size, hug fits an Auto Layout frame to its
- * content, fill stretches a layer in an Auto Layout frame to share the free space.
- */
-export type LayoutSizingMode = 'fixed' | 'hug' | 'fill';
-
-export interface LayoutSizing {
-  readonly horizontal: LayoutSizingMode;
-  readonly vertical: LayoutSizingMode;
-}
-
-export interface Padding {
-  readonly top: number;
-  readonly right: number;
-  readonly bottom: number;
-  readonly left: number;
-}
-
-/** Places a frame's children in a row or column, like CSS flexbox. */
-export interface AutoLayout {
-  readonly direction: 'horizontal' | 'vertical';
-  /** Space between children. */
-  readonly gap: number;
-  readonly padding: Padding;
-  /** Horizontal layouts only: start a new row when children don't fit. */
-  readonly wrap: boolean;
-  /** Along the direction. */
-  readonly primaryAlign: 'start' | 'center' | 'end' | 'space-between';
-  /** Across the direction. */
-  readonly counterAlign: 'start' | 'center' | 'end';
-}
 
 /** A property people set on each instance: show a layer, or change a text. */
 export interface ComponentProperty {
@@ -152,6 +102,10 @@ export interface NodeBase {
   readonly sourceId?: NodeId;
   /** Files to make when this layer is exported. */
   readonly exportSettings?: readonly ExportSetting[];
+  /** Prototype links: what happens when someone interacts with this layer. */
+  readonly reactions?: readonly Reaction[];
+  /** Inside a scrolling frame: stays put while the frame scrolls (missing: scrolls). */
+  readonly scrollBehavior?: ScrollBehavior;
 }
 
 export interface RectangleNode extends NodeBase {
@@ -207,6 +161,10 @@ export interface FrameNode extends NodeBase {
   readonly componentSet?: true;
   /** Present when this frame is an instance of a component. */
   readonly instance?: InstanceInfo;
+  /** In a prototype: which way the frame scrolls when its content is larger (missing: none). */
+  readonly scrolling?: FrameScrolling;
+  /** In a prototype: how the frame shows when it opens as an overlay. */
+  readonly overlay?: OverlaySettings;
 }
 
 /** A point of a vector path. Handles are absolute positions; a missing handle means a sharp corner. */

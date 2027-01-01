@@ -10,6 +10,7 @@ import { useThemeStore } from '../ui/theme/themeStore';
 import { useEditorStore } from './editorStore';
 import { useTextEditStore } from './text/textEditState';
 import { usePointEditStore } from './vector/pointEditState';
+import { usePrototypeOverlay } from '../prototype/editing/prototypeMode';
 
 /** The editor's marks drawn over the design: selection, hover, guides, grids, points. */
 function useOverlayState(): OverlayState {
@@ -23,6 +24,7 @@ function useOverlayState(): OverlayState {
   const selectedPoint = usePointEditStore((state) => state.selected);
   const editedText = useTextEditStore((state) => state.original);
   const textSelection = useTextEditStore((state) => state.selection);
+  const prototype = usePrototypeOverlay();
   return useMemo(
     () => ({
       selectedIds,
@@ -33,6 +35,7 @@ function useOverlayState(): OverlayState {
       colors: OVERLAY_COLORS[colorScheme],
       pointEdit: editedLayerId ? { layerId: editedLayerId, selected: selectedPoint } : null,
       textEdit: editedText ? { layerId: editedText.id, selection: textSelection } : null,
+      prototype,
     }),
     [
       colorScheme,
@@ -45,6 +48,7 @@ function useOverlayState(): OverlayState {
       selectedPoint,
       editedText,
       textSelection,
+      prototype,
     ],
   );
 }

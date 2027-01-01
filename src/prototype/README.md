@@ -1,0 +1,30 @@
+# prototype
+
+Prototyping: links from layers to frames, and (in later milestones) the presentation view
+that plays them. Everything the prototype needs is saved in the document, so links open,
+save and undo like any other change.
+
+- `model/reactionTypes.ts` describes the saved data: a link (reaction) is one trigger, one
+  action and one transition; frames can scroll and open as overlays; pages have start
+  flows and presentation settings. `FORMAT.md` documents the same fields.
+- `model/reactionCommands.ts` adds, changes and removes links as undoable commands, each
+  link found by its stable ID. `model/reactionDefaults.ts` is the link a new connection
+  starts with: on click, navigate, instant.
+- `model/reactionCleanup.ts` runs inside every command (through `settleDocument`): when
+  layers are deleted, links to them and flows starting at them are removed in the same
+  step, so undo brings both back. `countLinksTo` lets the delete action say how many links
+  went with the layers.
+- `model/reactionText.ts` turns a link into plain words for the panel, such as
+  "On click: Navigate to Checkout".
+- `editing/prototypeMode.ts` (Zustand) holds Design or Prototype mode and the link being
+  dragged. Shift+E or the switch at the top of the right panel changes mode.
+- `editing/linkGeometry.ts` works out where links start (the middle of the layer's right
+  edge), where they end (the near side of the target frame) and which top-level frame a
+  dragged link is over. A layer can't link to the frame it sits in.
+- `editing/linkDragSession.ts` is the move tool's session for dragging the dot on the
+  selected layer; releasing over a frame adds a link.
+- `overlays/drawLinks.ts` draws the links as curved arrows (the selected layer's
+  stronger), the dot, and the link being dragged with its target outlined.
+
+In Prototype mode the selection has no resize or rotate handles, so the dot is easy to
+grab; layers can still be selected and moved.

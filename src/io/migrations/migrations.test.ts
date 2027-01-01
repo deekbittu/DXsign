@@ -3,7 +3,7 @@ import { migrateToCurrent, type Migration } from './migrations';
 
 describe('migrateToCurrent', () => {
   it('leaves a current file unchanged', () => {
-    const document = { formatVersion: 9, name: 'Poster' };
+    const document = { formatVersion: 10, name: 'Poster' };
     expect(migrateToCurrent(document)).toEqual({ ok: true, document, migratedFrom: null });
   });
 
@@ -23,7 +23,7 @@ describe('migrateToCurrent', () => {
   });
 
   it('refuses files from a newer version', () => {
-    expect(migrateToCurrent({ formatVersion: 10 })).toMatchObject({
+    expect(migrateToCurrent({ formatVersion: 11 })).toMatchObject({
       ok: false,
       reason: 'newer-version',
     });

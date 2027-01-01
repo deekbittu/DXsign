@@ -31,10 +31,39 @@ export const messages = {
     switchToDark: 'Switch to dark theme',
   },
   shell: {
-    propertiesTitle: 'Properties',
     canvasLabel: 'Design canvas',
     documentNameLabel: 'Document name',
     documentNameRequired: 'Enter a name for this document.',
+  },
+  prototype: {
+    modeLabel: 'Editor mode',
+    modes: { design: 'Design', prototype: 'Prototype' },
+    linksHeading: 'Links',
+    triggers: {
+      click: 'On click',
+      hover: 'While hovering',
+      press: 'While pressing',
+      delay: 'After delay',
+      key: 'On key press',
+    },
+    actions: {
+      navigate: 'Navigate to',
+      'open-overlay': 'Open overlay',
+      'swap-overlay': 'Swap overlay with',
+      'close-overlay': 'Close overlay',
+      back: 'Back',
+      'scroll-to': 'Scroll to',
+      'open-url': 'Open link',
+    },
+    missingTarget: 'a deleted layer',
+    removeLink: (summary: string) => `Remove link: ${summary}`,
+    emptyTitle: 'Nothing is connected yet.',
+    emptyHint: 'Drag the dot from a layer to a frame.',
+    layerEmptyTitle: (name: string) => `${name} has no links yet.`,
+    linksRemoved: (count: number) =>
+      count === 1
+        ? 'The link to the deleted layers was removed too. Undo brings it back.'
+        : `${String(count)} links to the deleted layers were removed too. Undo brings them back.`,
   },
   pages: {
     title: 'Pages',
@@ -131,6 +160,7 @@ export const messages = {
       distributeVertical: 'Distribute vertically',
       autoLayout: 'Add Auto Layout',
       createComponent: 'Create component',
+      prototypeMode: 'Switch between Design and Prototype mode',
       copyAsSvg: 'Copy as SVG',
       importFile: 'Import image, SVG or PDF',
     },
@@ -245,6 +275,9 @@ export const messages = {
   },
   commands: {
     renameDocument: 'Rename document',
+    addLink: 'Add prototype link',
+    changeLink: 'Change prototype link',
+    removeLink: 'Remove prototype link',
     addLayer: (name: string) => `Add ${name}`,
     moveLayers: 'Move layers',
     resizeLayers: 'Resize layers',

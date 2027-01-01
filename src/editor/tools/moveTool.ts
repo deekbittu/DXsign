@@ -1,7 +1,8 @@
 // The move tool (V): click to select (Shift adds, Ctrl/Cmd picks the deepest layer), drag
 // layers to move them, drag handles to resize, drag just outside a corner to rotate, and
 // drag on empty canvas to select with a rectangle. While a vector is open for point
-// editing, presses go to its points first (see pointEditTool).
+// editing, presses go to its points first (see pointEditTool). In Prototype mode there are
+// no resize handles; the dot on the selected layer drags out a prototype link instead.
 import { useEditorStore } from '../editorStore';
 import { hitTestPoint } from '../selection/hitTest';
 import { hitTestFrame, resizeCursor } from '../selection/handleHitTest';
@@ -17,8 +18,11 @@ import { startMoveSession } from './moveSession';
 import { startResizeSession } from './resizeSession';
 import { startRotateSession } from './rotateSession';
 import type { PointerInfo, Tool, ToolSession } from './toolTypes';
+import { linkHandleAt, startLinkDragSession } from '../../prototype/editing/linkDragSession';
+import { isPrototypeMode } from '../../prototype/editing/prototypeMode';
 
 const ROTATE_CURSOR = 'alias';
+const LINK_CURSOR = 'crosshair';
 /** How far from a thin shape, in screen pixels, a click still picks it. */
 const HIT_TOLERANCE_PX = 4;
 
@@ -27,7 +31,9 @@ function layerAt(info: PointerInfo) {
   return hitTestPoint(currentDocument(), syncedScene(), info.page, info.commandKey, tolerance);
 }
 
+/** Resize and rotate handles; Prototype mode has none. */
 function frameHitAt(info: PointerInfo) {
+  if (isPrototypeMode()) return null;
   const { selectedIds, camera } = useEditorStore.getState();
   const frame = selectionFrame(syncedScene(), selectedIds);
   if (!frame) return null;
@@ -55,6 +61,7 @@ export const moveTool: Tool = {
   hover(info) {
     if (usePointEditStore.getState().layerId) return 'default';
     if (isEditingText()) return 'text';
+    if (linkHandleAt(info)) return LINK_CURSOR;
     const frameHit = frameHitAt(info);
     if (frameHit) {
       useEditorStore.getState().setHovered(null);
@@ -75,6 +82,8 @@ export const moveTool: Tool = {
       const pointSession = pressPointEdit(info);
       if (pointSession !== undefined) return pointSession;
     }
+    const linkFrom = linkHandleAt(info);
+    if (linkFrom) return startLinkDragSession(linkFrom, info);
     const { selectedIds } = useEditorStore.getState();
     const frameHit = frameHitAt(info);
     if (frameHit?.hit.kind === 'resize')

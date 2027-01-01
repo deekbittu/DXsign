@@ -36,6 +36,19 @@ export function LayersIllustration() {
   );
 }
 
+/** Two screens with a dashed arrow between them: nothing is linked yet. */
+export function LinkIllustration() {
+  return (
+    <Illustration>
+      <rect x="10" y="26" width="26" height="44" rx="4" />
+      <rect x="60" y="26" width="26" height="44" rx="4" />
+      <circle cx="36" cy="48" r="3" />
+      <path d="M39 48c8 0 10-14 21-14" strokeDasharray="4 5" />
+      <path d="M54 30l6 4-6 4" />
+    </Illustration>
+  );
+}
+
 /** A pointer next to an empty selection box: nothing is selected. */
 export function SelectionIllustration() {
   return (

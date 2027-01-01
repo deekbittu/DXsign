@@ -31,6 +31,11 @@ export function showProblemToast(problem: ReportedProblem): void {
 }
 
 /** Replaces the previous success toast, so saving often never builds a queue of old news. */
+/** A note about something that happened alongside the person's action; closes by itself. */
+export function showInfoToast(text: string): void {
+  ToastQueue.info(text, { timeout: SUCCESS_TOAST_TIMEOUT_MS });
+}
+
 export function showSuccessToast(text: string): void {
   closePreviousSuccess?.();
   closePreviousSuccess = ToastQueue.positive(text, { timeout: SUCCESS_TOAST_TIMEOUT_MS });

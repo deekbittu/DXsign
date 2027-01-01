@@ -95,6 +95,16 @@ function drawSizeLabel(painter: ScreenPainter, frame: SelectionFrame, colors: Ov
   );
 }
 
+/** The selection box alone, without handles or size, for Prototype mode. */
+export function drawSelectionOutline(
+  painter: ScreenPainter,
+  frame: SelectionFrame,
+  colors: OverlayColors,
+): void {
+  strokeStyle(painter, colors.selection);
+  drawPagePolygon(painter, frameCorners(frame));
+}
+
 export function drawSelectionFrame(
   painter: ScreenPainter,
   frame: SelectionFrame,

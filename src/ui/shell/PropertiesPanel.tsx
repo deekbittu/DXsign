@@ -1,5 +1,6 @@
 // Right panel: properties of the selected layers. While the frame tool is active with
-// nothing selected it lists frame sizes; otherwise it shows an empty state.
+// nothing selected it lists frame sizes; otherwise it shows an empty state. In Prototype
+// mode it shows the Prototype panel instead; the Design / Prototype switch sits on top.
 import { View } from '@adobe/react-spectrum';
 import { useEditorStore } from '../../editor/editorStore';
 import { EmptyState } from '../empty/EmptyState';
@@ -8,7 +9,9 @@ import { messages } from '../messages';
 import { FramePresetsSection } from '../properties/FramePresetsSection';
 import { SelectionProperties } from '../properties/SelectionProperties';
 import { useSelectedNodes } from '../properties/selectionEdits';
-import { PanelHeader } from './PanelHeader';
+import { PrototypePanel } from '../prototype/PrototypePanel';
+import { ModeSwitch } from '../prototype/ModeSwitch';
+import { usePrototypeModeStore } from '../../prototype/editing/prototypeMode';
 
 function PanelContent() {
   const nodes = useSelectedNodes();
@@ -25,6 +28,7 @@ function PanelContent() {
 }
 
 export function PropertiesPanel() {
+  const isPrototype = usePrototypeModeStore((state) => state.mode === 'prototype');
   return (
     <View
       gridArea="properties"
@@ -33,8 +37,10 @@ export function PropertiesPanel() {
       borderColor="default"
       overflow="auto"
     >
-      <PanelHeader title={messages.shell.propertiesTitle} />
-      <PanelContent />
+      <View paddingX="size-100" paddingY="size-50" borderBottomWidth="thin" borderColor="default">
+        <ModeSwitch />
+      </View>
+      {isPrototype ? <PrototypePanel /> : <PanelContent />}
     </View>
   );
 }

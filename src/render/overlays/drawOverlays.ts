@@ -1,6 +1,7 @@
 // Draws every editor mark on top of the design, in screen pixels: grids, hover, frame
 // names, smart guides, the selection box (or a path's points while they are edited) and
-// the selection rectangle.
+// the selection rectangle. In Prototype mode the selection has no handles, and links are
+// drawn instead.
 import type { DxhDocument } from '../../document/documentModel';
 import { childIdsOf } from '../../document/nodes/nodeTree';
 import { selectionFrame } from '../../editor/selection/selectionFrame';
@@ -8,7 +9,8 @@ import type { SceneIndex } from '../scene/sceneIndex';
 import { visiblePageRect, type ViewportSize } from '../../editor/camera/camera';
 import { drawLayoutGrids, drawPixelGrid } from './drawGrids';
 import { drawFrameLabels, drawGuides } from './drawGuides';
-import { drawHover, drawMarquee, drawSelectionFrame } from './drawSelection';
+import { drawHover, drawMarquee, drawSelectionFrame, drawSelectionOutline } from './drawSelection';
+import { drawPrototypeMarks } from '../../prototype/overlays/drawLinks';
 import { drawTextEditing } from './drawTextEditing';
 import { drawVectorPoints } from './drawVectorPoints';
 import type { OverlayState } from './overlayTypes';
@@ -39,6 +41,11 @@ export function drawOverlays(
     drawTextEditing(painter, scene, overlay.textEdit, colors);
   } else if (overlay.pointEdit) {
     drawVectorPoints(painter, scene, overlay.pointEdit, colors);
+  } else if (overlay.prototype) {
+    const frame = selectionFrame(scene, overlay.selectedIds);
+    if (frame) drawSelectionOutline(painter, frame, colors);
+    const prototype = { overlay: overlay.prototype, colors };
+    drawPrototypeMarks(painter, document, scene, overlay.selectedIds, prototype);
   } else {
     const frame = selectionFrame(scene, overlay.selectedIds);
     if (frame) drawSelectionFrame(painter, frame, colors);

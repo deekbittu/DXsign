@@ -20,7 +20,7 @@ editor. The exact rules are published as a JSON Schema in
 
 | Property        | Type          | Meaning                                                  |
 | --------------- | ------------- | -------------------------------------------------------- |
-| `formatVersion` | number        | Format version. The current version is `8`.              |
+| `formatVersion` | number        | Format version. The current version is `10`.             |
 | `type`          | text          | `"design"` for design files, `"board"` for whiteboards.  |
 | `id`            | text          | The document's ID, for example `"doc_V1StGXR8Z5jdHi6B"`. |
 | `name`          | text          | The document's name.                                     |
@@ -239,6 +239,47 @@ Linked values are always copied into the layers' own fields, and an instance's l
 saved as full copies (with IDs made from the instance ID and the component layer's ID).
 A reader that ignores styles, variables and components still draws the design correctly.
 
+## Prototype
+
+All prototype fields are optional; a reader that ignores them still draws the design.
+
+| Where                | Property         | Meaning                                                                                                                                                       |
+| -------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Any layer            | `reactions`      | Prototype links from this layer (see below).                                                                                                                  |
+| Layer inside a frame | `scrollBehavior` | `scrolls` (the default) or `fixed`: stays put while the frame scrolls.                                                                                        |
+| Frame                | `scrolling`      | `none` (the default), `horizontal`, `vertical` or `both`.                                                                                                     |
+| Frame                | `overlay`        | How the frame shows as an overlay: `{ "position": center/top/bottom/manual, "x", "y", "closeOnOutsideClick", "background": { "color", "opacity" } or null }`. |
+| Page                 | `flows`          | Start flows, each `{ "id", "name", "startFrameId" }`.                                                                                                         |
+| Page                 | `presentation`   | `{ "device": { "width", "height" } or null, "background" }`.                                                                                                  |
+
+Each link is `{ "id", "trigger", "action", "transition" }`:
+
+- `trigger`: `{ "type": "click" }`, `"hover"` or `"press"` (last while the pointer is over
+  or down on the layer), `{ "type": "delay", "delayMs": 800 }` or
+  `{ "type": "key", "key": "ArrowRight" }` (a KeyboardEvent key).
+- `action`: `{ "type": "navigate", "destinationId": "node_…" }`; the same shape for
+  `open-overlay`, `swap-overlay` and `scroll-to`; `{ "type": "close-overlay" }`,
+  `{ "type": "back" }`, or `{ "type": "open-url", "url": "https://…" }`.
+- `transition`: `{ "type", "direction", "durationMs", "easing" }`. `type` is `instant`,
+  `dissolve`, `smart-animate`, `move-in`, `move-out`, `push`, `slide-in` or `slide-out`;
+  `direction` (`left`, `right`, `up`, `down`) is for move, push and slide. `easing` is
+  `{ "type": "linear" / "ease-in" / "ease-out" / "ease-in-out" }` or
+  `{ "type": "custom", "curve": [x1, y1, x2, y2] }` as in CSS `cubic-bezier`.
+
+```json
+"reactions": [
+  {
+    "id": "link_4Fq2",
+    "trigger": { "type": "click" },
+    "action": { "type": "navigate", "destinationId": "node_checkout" },
+    "transition": { "type": "instant", "durationMs": 300, "easing": { "type": "ease-out" } }
+  }
+]
+```
+
+DXH Studio removes links and flows whose target layer no longer exists when it saves a
+change, so a link never points at a missing layer.
+
 ## Assets
 
 | Property   | Type | Meaning                                                                    |
@@ -338,18 +379,19 @@ Each asset has either `data` or `path`, never both.
 so DXH Studio always opens files made by older versions and upgrades them when they are saved
 again. A file from a newer DXH Studio is not opened (DXH-FILE-004) so nothing in it is lost.
 
-| Version | Changes                                                                       |
-| ------- | ----------------------------------------------------------------------------- |
-| 1       | First version.                                                                |
-| 2       | Frames and rectangles with position, size, rotation, fills and layout grids.  |
-|         | Version 1 layers open as frames (if they were frames) or rectangles at 0, 0.  |
-| 3       | Ellipse, polygon, star and line layers; gradient and image fills; strokes;    |
-|         | shadows and blurs; blend modes. Version 2 layers get `blendMode: "normal"`    |
-|         | and no strokes or effects.                                                    |
-| 4       | Group layers. Version 3 files have no groups and open unchanged.              |
-| 5       | Vector layers and masks (`isMask`). Version 4 files open unchanged.           |
-| 6       | Text layers. Version 5 files open unchanged.                                  |
-| 7       | Constraints, layout sizing and Auto Layout. Version 6 files open unchanged.   |
-| 8       | Styles, variables and components. Version 7 files get empty `styles` and a    |
-|         | `variables` set with one Default mode.                                        |
-| 9       | Export settings on layers (`exportSettings`). Version 8 files open unchanged. |
+| Version | Changes                                                                                                |
+| ------- | ------------------------------------------------------------------------------------------------------ |
+| 1       | First version.                                                                                         |
+| 2       | Frames and rectangles with position, size, rotation, fills and layout grids.                           |
+|         | Version 1 layers open as frames (if they were frames) or rectangles at 0, 0.                           |
+| 3       | Ellipse, polygon, star and line layers; gradient and image fills; strokes;                             |
+|         | shadows and blurs; blend modes. Version 2 layers get `blendMode: "normal"`                             |
+|         | and no strokes or effects.                                                                             |
+| 4       | Group layers. Version 3 files have no groups and open unchanged.                                       |
+| 5       | Vector layers and masks (`isMask`). Version 4 files open unchanged.                                    |
+| 6       | Text layers. Version 5 files open unchanged.                                                           |
+| 7       | Constraints, layout sizing and Auto Layout. Version 6 files open unchanged.                            |
+| 8       | Styles, variables and components. Version 7 files get empty `styles` and a                             |
+|         | `variables` set with one Default mode.                                                                 |
+| 9       | Export settings on layers (`exportSettings`). Version 8 files open unchanged.                          |
+| 10      | Prototype links, scrolling, overlays, flows and presentation settings. Version 9 files open unchanged. |

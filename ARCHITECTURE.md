@@ -10,17 +10,20 @@ Playwright. All libraries are free and open source (MIT, Apache 2.0, BSD or OFL)
 
 ## Folders (by feature)
 
-| Folder         | Job                                                                    |
-| -------------- | ---------------------------------------------------------------------- |
-| `src/document` | The document data model, commands with undo, history, migrations       |
-| `src/io`       | `.dxh` files, validation, autosave, recovery, import and export        |
-| `src/platform` | The platform adapter: files, fonts, storage (browser now, Tauri later) |
-| `src/render`   | CanvasKit rendering; reads the document and never changes it           |
-| `src/editor`   | Editor state, camera, tools, snapping, shortcuts and the canvas view   |
-| `src/fonts`    | Bundled, uploaded and local fonts; the missing-font check              |
-| `src/ui`       | App shell, panels, dialogs, theme, and every user-facing message       |
+| Folder          | Job                                                                    |
+| --------------- | ---------------------------------------------------------------------- |
+| `src/document`  | The document data model, commands with undo, history, migrations       |
+| `src/io`        | `.dxh` files, validation, autosave, recovery, import and export        |
+| `src/platform`  | The platform adapter: files, fonts, storage (browser now, Tauri later) |
+| `src/render`    | CanvasKit rendering; reads the document and never changes it           |
+| `src/editor`    | Editor state, camera, tools, snapping, shortcuts and the canvas view   |
+| `src/fonts`     | Bundled, uploaded and local fonts; the missing-font check              |
+| `src/prototype` | Prototype links and modes; later the presentation player               |
+| `src/ui`        | App shell, panels, dialogs, theme, and every user-facing message       |
 
-Folders for prototyping, inspect and whiteboard are added in their phases.
+Folders for inspect and whiteboard are added in their phases. Prototype links live in the
+document, so they go through commands like any edit; `settleDocument` drops links whose
+target was deleted in the same command, so undo restores both.
 
 ## Rules
 

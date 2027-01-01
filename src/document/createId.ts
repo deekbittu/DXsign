@@ -3,7 +3,8 @@ import { nanoid } from 'nanoid';
 
 const ID_LENGTH = 16;
 
-export type IdPrefix = 'doc' | 'page' | 'node' | 'asset' | 'style' | 'var' | 'mode';
+export type IdPrefix =
+  'doc' | 'page' | 'node' | 'asset' | 'style' | 'var' | 'mode' | 'link' | 'flow';
 
 /** IDs start with their kind (for example "page_") so a .dxh file is easy to read. */
 export function createId(prefix: IdPrefix): string {

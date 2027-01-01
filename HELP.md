@@ -39,6 +39,12 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
 - The Assets tab in the left panel lists the design's components, color and text styles,
   and variables.
 
+### Prototypes
+
+- Press Shift+E, or pick Prototype at the top of the right panel.
+- Select a layer, then drag the dot on its right edge to a frame. The Prototype panel lists
+  the layer's links; the minus button removes one.
+
 ### Import and export
 
 - File > Import (Ctrl+Shift+K), or drop files on the canvas: PNG, JPG, WebP, SVG and PDF.
