@@ -122,15 +122,16 @@ which the main thread parses faster than the browser can copy a large object tre
 
 ## Quality checks
 
-| Check        | Command              | Target                                                    |
-| ------------ | -------------------- | --------------------------------------------------------- |
-| Unit tests   | `npm test`           | All pass                                                  |
-| Browser      | `npm run test:e2e`   | All pass (includes the performance tests)                 |
-| Performance  | `npm run test:perf`  | Ready in under 2 s; a 50 MB `.dxh` opens in under 3 s     |
-| Canvas speed | `npm run test:speed` | 10,000 layers: pan and zoom at 60 fps on a real GPU       |
-| Input delay  | `npm run test:speed` | 10,000 layers: a drag or key shows within 2 frames (GPU)  |
-| Soak, CI     | `npm run soak`       | 20 min: no errors, heap growth under 15 MB, DOM size flat |
-| Soak, local  | `npm run soak:local` | Same checks over 8 hours; report in `soak-results/`       |
+| Check        | Command              | Target                                                          |
+| ------------ | -------------------- | --------------------------------------------------------------- |
+| Unit tests   | `npm test`           | All pass                                                        |
+| Browser      | `npm run test:e2e`   | All pass (includes the performance tests)                       |
+| Performance  | `npm run test:perf`  | Ready in under 2 s; a 50 MB `.dxh` opens in under 3 s           |
+| Canvas speed | `npm run test:speed` | 10,000 layers: pan and zoom at 60 fps on a real GPU             |
+| Input delay  | `npm run test:speed` | 10,000 layers: a drag or key shows within 2 frames (GPU)        |
+| Transitions  | `npm run test:speed` | Smart animate, 500 layers per frame: 60 fps, starts in 2 frames |
+| Soak, CI     | `npm run soak`       | 20 min: no errors, heap growth under 15 MB, DOM size flat       |
+| Soak, local  | `npm run soak:local` | Same checks over 8 hours; report in `soak-results/`             |
 
 "No held DOM" means the page size stays flat and Chrome DevTools finds no removed elements
 still held by the app (`DOM.getDetachedDomNodes`). Chrome's raw node counter is reported

@@ -20,6 +20,7 @@ import type { OverlaySettings, Transition } from '../model/reactionTypes';
 import type { PlayerFrames } from '../player/playerFrames';
 import { placedRect, type Placement, type PlayerLayout } from '../player/playerLayout';
 import { drawDeviceFrame, screenClip } from './deviceFrame';
+import { SmartAnimateScenes } from './smartAnimateScenes';
 import { isInsideFrame } from '../player/playerHitTest';
 
 const HINT_COLOR = '#0e9f9a';
@@ -60,6 +61,7 @@ export class PlayerRenderer {
   private readonly paths: ShapePaths;
   private readonly images: ImageCache;
   readonly scene = new SceneIndex();
+  private readonly smart = new SmartAnimateScenes();
 
   constructor(
     private readonly canvasKit: CanvasKit,
@@ -143,6 +145,10 @@ export class PlayerRenderer {
     const progress = ease(transition.easing, time);
     const motion = transitionMotion(transition, input.layout.device, progress);
     this.drawGroup(input, input, layers.still, NO_MOTION, 1);
+    if (transition.type === 'smart-animate' && this.drawSmart(input, animation, progress)) {
+      this.continueTransition(animation, time);
+      return;
+    }
     const drawLeaving = () => {
       this.drawGroup(input, from, layers.leaving, motion.leaving, 1 - progress);
     };
@@ -156,11 +162,35 @@ export class PlayerRenderer {
       drawLeaving();
       drawArriving();
     }
+    this.continueTransition(animation, time);
+  }
+
+  private continueTransition(animation: PlayerTransitionInput, time: number): void {
     if (time < 1) this.requestRender();
     else if (this.finished !== animation) {
       this.finished = animation;
       animation.onFinish();
     }
+  }
+
+  /**
+   * Smart animate between the first frame leaving and the first arriving; other frames
+   * dissolve. False when there is no such pair (an overlay only opening or closing).
+   */
+  private drawSmart(input: PlayerRenderInput, animation: PlayerTransitionInput, p: number) {
+    const { layers, from } = animation;
+    const [fromId, ...otherLeaving] = layers.leaving;
+    const [toId, ...otherArriving] = layers.arriving;
+    const target = input.layout.placements.find((placement) => placement.frameId === toId);
+    const source = from.layout.placements.find((placement) => placement.frameId === fromId);
+    if (!fromId || !toId || !target || !source) return false;
+    this.smart.update(input.document, input.pageId, { fromId, toId }, animation, p);
+    this.drawGroup(input, from, otherLeaving, { ...NO_MOTION, alpha: 1 - p }, 1 - p);
+    this.drawPlacement(input, input.layout, target, this.smart.arriving);
+    const leftovers = { ...source, origin: target.origin };
+    this.drawPlacement(input, input.layout, leftovers, this.smart.leftovers);
+    this.drawGroup(input, input, otherArriving, { ...NO_MOTION, alpha: p }, p);
+    return true;
   }
 
   /** Draws the frames in `ids` (all when null), moved and faded as the motion says. */
@@ -203,7 +233,12 @@ export class PlayerRenderer {
       .drawRect(canvasKit.XYWHRect(rect.x, rect.y, rect.width, rect.height), paint);
   }
 
-  private drawPlacement(input: PlayerRenderInput, layout: PlayerLayout, placement: Placement) {
+  private drawPlacement(
+    input: PlayerRenderInput,
+    layout: PlayerLayout,
+    placement: Placement,
+    scene: SceneIndex = this.scene,
+  ) {
     const canvas = this.surface?.getCanvas();
     if (!canvas) return;
     const rect = placedRect(layout, placement);
@@ -224,7 +259,7 @@ export class PlayerRenderer {
       images: this.images,
       assets: input.document.assets,
     };
-    drawContent(context, this.scene, placement.bounds);
+    drawContent(context, scene, placement.bounds);
     this.drawHints(input, placement);
     canvas.restore();
   }

@@ -54,7 +54,9 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
 - Animation (under each link) sets how the change looks: Instant, Dissolve, Move in, Move
   out, Push, Slide in or Slide out, with a direction for the moving kinds, a duration in
   milliseconds and an easing. Custom curve takes the four numbers of a CSS cubic-bezier.
-  Smart animate dissolves for now.
+- Smart animate moves layers that have the same name (at the same place in the layer list)
+  in both frames: position, size, rotation, opacity, corner radius, fill colour and stroke
+  change smoothly. Layers only one frame has fade out or in. Rename layers to match them.
 
 ### Import and export
 

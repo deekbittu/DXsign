@@ -54,6 +54,10 @@ grab; layers can still be selected and moved.
   faded, at a given progress for each kind of transition.
 - `animation/transitionLayers.ts` decides what moves: the whole view when the screen
   changes, only the overlay that opens or closes otherwise.
+- `animation/smartAnimate.ts` matches layers by name path and builds, for each frame of
+  the animation, the arriving frame with in-between layers (`animation/tween.ts`) and the
+  leaving frame's unmatched layers fading out. `render/smartAnimateScenes.ts` keeps the two
+  small scenes the renderer draws them from.
 - `model/transitionEdits.ts` keeps a link's animation complete when its kind or easing
   changes. The player store keeps the view a change came from until the renderer says the
   animation has ended.

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Phase 2, milestone 2E: smart animate
+
+- Smart animate matches layers by name and place in the layer list in the two frames, and
+  moves each one from its first look to its second: position, size, rotation, opacity,
+  corner radius, solid fill colour and strokes. Layers found in only one frame fade out or
+  in. Layers inside instances match the same way.
+- Works when a link navigates to another screen and when it swaps one overlay for another;
+  an overlay that only opens or closes dissolves.
+- Speed: 500 layers per frame smart animate at about 61 fps in the test browser (no GPU),
+  starting 1 frame after the click (`npm run test:speed`).
+
 ### Phase 2, milestone 2D: transitions
 
 - Each link has an Animation: instant, dissolve, move in, move out, push, slide in or
