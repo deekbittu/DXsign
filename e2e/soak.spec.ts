@@ -127,6 +127,7 @@ async function logPageSummary(page: Page): Promise<void> {
 
 async function startDesign(page: Page): Promise<void> {
   await installTestFilePickers(page);
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
   await page.evaluate(() => {
     window.nextPickedFileName = 'Soak.dxh';
