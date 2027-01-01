@@ -1,6 +1,6 @@
 // The right panel in Inspect mode: an empty state until a layer is selected, then the
-// layer's name, a color format picker, its Ready for dev mark (top-level frames) and its
-// values. Values can't be changed here; clicking one copies it. The export queue and
+// layer's name, a color format picker, its Ready for dev mark (top-level frames), its
+// data mark (for React export) and its values. Values can't be changed here; clicking one copies it. The export queue and
 // saved versions (with Compare) are always at the bottom.
 import { Flex, Heading, View } from '@adobe/react-spectrum';
 import { useInspectStore } from '../../inspect/editing/inspectState';
@@ -10,6 +10,7 @@ import { SelectionIllustration } from '../empty/illustrations';
 import { messages } from '../messages';
 import { PickerProp } from '../properties/fields';
 import { useSelectedNodes } from '../properties/selectionEdits';
+import { DataSection } from './DataSection';
 import { ExportQueueSection } from './ExportQueueSection';
 import { InspectSections } from './InspectSections';
 import { ReadyForDevSection } from './ReadyForDevSection';
@@ -75,6 +76,7 @@ function SelectionValues() {
         </Flex>
       </View>
       <ReadyForDevSection node={first} />
+      <DataSection node={first} />
       <InspectSections node={first} />
     </>
   );

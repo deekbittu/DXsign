@@ -241,9 +241,17 @@ A reader that ignores styles, variables and components still draws the design co
 
 ## Handoff
 
-| Where           | Property      | Meaning                                                                                                |
-| --------------- | ------------- | ------------------------------------------------------------------------------------------------------ |
-| Top-level frame | `readyForDev` | `{ "markedAt": ISO date and time }` when the design is finished and can be built; missing: not marked. |
+| Where              | Property      | Meaning                                                                                                |
+| ------------------ | ------------- | ------------------------------------------------------------------------------------------------------ |
+| Top-level frame    | `readyForDev` | `{ "markedAt": ISO date and time }` when the design is finished and can be built; missing: not marked. |
+| Frame, group, text | `dataBinding` | `{ "role", "name", "sample"? }` for the React project export; missing: not marked.                     |
+
+`dataBinding.role` is `list` (a frame or group whose rows repeat over data), `item` (the
+row of a list that repeats; without one, the front-most child is used), `form` (a frame
+or group sent as a form) or `field` (a text layer inside a row or form that shows or
+takes one value). `name` is the name in code, such as "Orders" or "email". `sample`,
+for fields only, is the kind of made-up value the sample data uses: `text`, `name`,
+`email`, `phone`, `company`, `address`, `date`, `amount`, `number` or `status`.
 
 The export queue is kept in the app on each computer and is never written to the file.
 
@@ -392,20 +400,20 @@ Each asset has either `data` or `path`, never both.
 so DXH Studio always opens files made by older versions and upgrades them when they are saved
 again. A file from a newer DXH Studio is not opened (DXH-FILE-004) so nothing in it is lost.
 
-| Version | Changes                                                                                                        |
-| ------- | -------------------------------------------------------------------------------------------------------------- |
-| 1       | First version.                                                                                                 |
-| 2       | Frames and rectangles with position, size, rotation, fills and layout grids.                                   |
-|         | Version 1 layers open as frames (if they were frames) or rectangles at 0, 0.                                   |
-| 3       | Ellipse, polygon, star and line layers; gradient and image fills; strokes;                                     |
-|         | shadows and blurs; blend modes. Version 2 layers get `blendMode: "normal"`                                     |
-|         | and no strokes or effects.                                                                                     |
-| 4       | Group layers. Version 3 files have no groups and open unchanged.                                               |
-| 5       | Vector layers and masks (`isMask`). Version 4 files open unchanged.                                            |
-| 6       | Text layers. Version 5 files open unchanged.                                                                   |
-| 7       | Constraints, layout sizing and Auto Layout. Version 6 files open unchanged.                                    |
-| 8       | Styles, variables and components. Version 7 files get empty `styles` and a                                     |
-|         | `variables` set with one Default mode.                                                                         |
-| 9       | Export settings on layers (`exportSettings`). Version 8 files open unchanged.                                  |
-| 10      | Prototype links, scrolling, overlays, flows and presentation settings. Version 9 files open unchanged.         |
-| 11      | Handoff: Ready for dev marks (`readyForDev`) and saved versions (`versions`). Version 10 files open unchanged. |
+| Version | Changes                                                                                                                                    |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1       | First version.                                                                                                                             |
+| 2       | Frames and rectangles with position, size, rotation, fills and layout grids.                                                               |
+|         | Version 1 layers open as frames (if they were frames) or rectangles at 0, 0.                                                               |
+| 3       | Ellipse, polygon, star and line layers; gradient and image fills; strokes;                                                                 |
+|         | shadows and blurs; blend modes. Version 2 layers get `blendMode: "normal"`                                                                 |
+|         | and no strokes or effects.                                                                                                                 |
+| 4       | Group layers. Version 3 files have no groups and open unchanged.                                                                           |
+| 5       | Vector layers and masks (`isMask`). Version 4 files open unchanged.                                                                        |
+| 6       | Text layers. Version 5 files open unchanged.                                                                                               |
+| 7       | Constraints, layout sizing and Auto Layout. Version 6 files open unchanged.                                                                |
+| 8       | Styles, variables and components. Version 7 files get empty `styles` and a                                                                 |
+|         | `variables` set with one Default mode.                                                                                                     |
+| 9       | Export settings on layers (`exportSettings`). Version 8 files open unchanged.                                                              |
+| 10      | Prototype links, scrolling, overlays, flows and presentation settings. Version 9 files open unchanged.                                     |
+| 11      | Handoff: Ready for dev marks (`readyForDev`), saved versions (`versions`) and data marks (`dataBinding`). Version 10 files open unchanged. |

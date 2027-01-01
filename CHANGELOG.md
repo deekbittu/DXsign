@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Phase 3, milestone 3F: export as React project
+
+- Inspect panel Data section: mark frames and groups as lists, list rows or forms and text
+  layers as fields, with a name in code and a kind of sample data (`dataBinding`, format
+  11). Undoable.
+- File > Export as React project…: a zip with a Vite, React 18 and strict TypeScript
+  project. One page per frame (all, or ready for dev), components from components, CSS
+  modules per page, a theme from colour styles and variables, a hash router from
+  prototype links, and `src/api.ts` with typed get and submit functions that return local
+  sample data until connected. 20 frames export in about 0.15 s (target 5 s).
+- CI builds an exported 20-screen project with `npm install` and `npm run build`.
+- New error DXH-EXPORT-002 (project not exported).
+
 ### Phase 3, milestone 3E: save versions and compare
 
 - Inspect panel Versions section: Save version (named, dated), kept on this computer in

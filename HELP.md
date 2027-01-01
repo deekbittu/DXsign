@@ -102,6 +102,17 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
   on the right names the layers that were added, removed, moved, resized, restyled or
   had their text changed. Layers are matched by ID, or by their names inside the frame
   when comparing two different files.
+- The Data section marks what the React project export should connect to an API. Pick a
+  frame or group and set Use as to List (its rows repeat over data), List row (the row
+  that repeats) or Form; pick a text layer inside it and set Use as to Field, then give
+  it a Name in code and the kind of Sample data it shows. Ctrl+Z takes marks back.
+- File > Export as React project… saves a zip with a React and TypeScript project: one
+  page per frame (all frames on the page, or only those marked ready for dev), your
+  components, a theme from colour styles and variables, links between screens from the
+  prototype, and `src/api.ts` with a typed function for each marked list and form. The
+  functions return made-up sample data until you set `USE_SAMPLE_DATA` to `false` and
+  `BASE_URL` to your server. Unzip it and run `npm install` and `npm run dev` in the
+  folder. Constraints and prototype animations are not exported.
 - Press Shift+I again to go back to Design mode.
 
 ### Import and export
@@ -267,6 +278,13 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
   large or the browser ran short of memory.
 - **Your work:** safe; nothing in the design changed.
 - **Fix:** try again, export a smaller part of the design, or choose another format.
+
+### DXH-EXPORT-002: The React project couldn’t be exported
+
+- **Cause:** writing the project's files or saving the zip failed, usually because the
+  disk is full or the browser ran short of memory.
+- **Your work:** safe; nothing in the design changed.
+- **Fix:** try again, or export fewer frames, such as only the frames marked ready for dev.
 
 ### DXH-IMPORT-001: The file couldn’t be read, so nothing was imported
 

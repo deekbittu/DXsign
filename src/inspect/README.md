@@ -1,7 +1,8 @@
 # inspect
 
 Inspect mode, for handing a finished design to a developer. It only reads the document,
-with one exception: the Ready for dev mark, which is a command and can be undone.
+with two exceptions, both commands that can be undone: the Ready for dev mark and data
+marks for the React project export.
 
 - `editing/inspectTool.ts` answers the canvas pointer in Inspect mode: a click selects the
   deepest layer under it, pointing at a layer sets it as the hovered one, and nothing
@@ -38,3 +39,11 @@ with one exception: the Ready for dev mark, which is a command and can be undone
   in a frame between two documents (matched by ID, then by name path).
   `compareStore.ts` holds the Compare view's choices; `compareSources.ts` turns them into
   documents and lists the frames.
+- `sampleData/sampleGenerators.ts` makes repeatable made-up values (names, emails,
+  amounts, statuses and so on) on this computer.
+- `reactExport/` writes a React and TypeScript project. `dataCommands.ts` sets data marks
+  (a command). `dataModel.ts` collects marked lists and forms; `apiFile.ts` writes
+  `src/api.ts` from them, `themeFile.ts` the theme, `layerStyles.ts` each layer's CSS,
+  `layerMarkup.ts` its JSX, `screenFiles.ts` pages and components (CSS modules),
+  `staticFiles.ts` the rest of the project. `projectFiles.ts` puts them together and
+  `projectExport.ts` zips and saves them. `reactExportFixture.ts` is the test design.

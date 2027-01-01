@@ -37,3 +37,23 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+  react-export:
+    # Exports the 20-screen test design as a React project, then installs and builds it,
+    # so exported projects keep compiling with strict TypeScript and Vite.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run src/inspect/reactExport/projectFiles.test.ts
+        env:
+          REACT_EXPORT_DIR: ${{ runner.temp }}/react-export
+      - run: npm install --no-audit --no-fund
+        working-directory: ${{ runner.temp }}/react-export
+      - run: npm run build
+        working-directory: ${{ runner.temp }}/react-export

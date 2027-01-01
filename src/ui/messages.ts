@@ -145,6 +145,55 @@ export const messages = {
       marked: 'Marked ready for dev.',
       unmarked: 'Removed the ready for dev mark.',
     },
+    data: {
+      heading: 'Data',
+      note: 'Mark lists, rows, fields and forms so Export as React project writes API calls for them.',
+      role: 'Use as',
+      roles: {
+        none: 'Nothing',
+        list: 'List',
+        item: 'List row',
+        field: 'Field',
+        form: 'Form',
+      },
+      name: 'Name in code',
+      sample: 'Sample data',
+      samples: {
+        text: 'Short text',
+        name: 'Person name',
+        email: 'Email',
+        phone: 'Phone number',
+        company: 'Company',
+        address: 'Address',
+        date: 'Date',
+        amount: 'Amount',
+        number: 'Number',
+        status: 'Status',
+      },
+      fieldNote: 'Mark text inside a list row or form as a field, so it shows data from the API.',
+    },
+  },
+  reactExport: {
+    heading: 'Export as React project',
+    intro:
+      'Writes a React and TypeScript project with one page per frame, your components, a theme from styles and variables, and API calls for marked lists and forms.',
+    frames: 'Frames to export',
+    frameChoices: {
+      all: 'All frames on this page',
+      ready: 'Frames marked ready for dev',
+    },
+    count: (count: number) =>
+      count === 1 ? '1 frame will be exported.' : `${String(count)} frames will be exported.`,
+    export: 'Export project',
+    exporting: 'Exporting…',
+    cancel: 'Cancel',
+    exported: (count: number) =>
+      count === 1
+        ? 'Exported a React project with 1 page.'
+        : `Exported a React project with ${String(count)} pages.`,
+    zipName: (name: string) => `${name} React project.zip`,
+    zipDescription: 'Zip file',
+    runHint: 'Unzip it, then run npm install and npm run dev in the folder.',
   },
   prototype: {
     modeLabel: 'Editor mode',
@@ -356,6 +405,10 @@ export const messages = {
     },
   },
   emptyStates: {
+    reactExport: {
+      title: 'No frames to export.',
+      hint: 'Draw a frame on this page, or mark frames ready for dev in Inspect mode.',
+    },
     layers: {
       title: 'This page has no layers yet.',
       hint: 'Press F to draw a frame or R for a rectangle.',
@@ -396,6 +449,7 @@ export const messages = {
     save: 'Save',
     saveAs: 'Save as…',
     saveWithVersions: 'Save with versions',
+    exportReactProject: 'Export as React project…',
     closeDesign: 'Close design',
     importFile: 'Import…',
     pickerDescription: 'DXH Studio design',
@@ -483,6 +537,7 @@ export const messages = {
   commands: {
     renameDocument: 'Rename document',
     markReady: 'Mark ready for dev',
+    setDataBinding: 'Change data mark',
     unmarkReady: 'Remove ready for dev',
     addLink: 'Add prototype link',
     changeLink: 'Change prototype link',
@@ -1064,6 +1119,12 @@ export const messages = {
       code: 'DXH-EXPORT-001',
       what: 'The layer couldn’t be exported.',
       fix: 'Try again. If it keeps happening, export a smaller part of the design or choose another format.',
+      workSafety: 'Your work is safe. Nothing in the design was changed.',
+    },
+    projectNotExported: {
+      code: 'DXH-EXPORT-002',
+      what: 'The React project couldn’t be exported.',
+      fix: 'Try again. If it keeps happening, export fewer frames at a time, such as only the frames marked ready for dev.',
       workSafety: 'Your work is safe. Nothing in the design was changed.',
     },
     importUnreadable: {

@@ -4,6 +4,7 @@ import { ActionButton, Item, Keyboard, Menu, MenuTrigger, Text } from '@adobe/re
 import { importFromPicker } from '../../editor/actions/importActions';
 import { shortcutLabel } from '../../editor/shortcuts/shortcutLabels';
 import { messages } from '../messages';
+import { useExportProjectDialogStore } from './ExportProjectDialog';
 import { closeDesign, newDesign, openDesign, saveDesign } from './fileCommands';
 import { FILE_SHORTCUT_LABELS } from './useFileShortcuts';
 
@@ -14,6 +15,10 @@ const FILE_MENU_ACTIONS: Record<string, () => Promise<unknown>> = {
   saveAs: () => saveDesign('saveAs'),
   saveWithVersions: () => saveDesign('save', true),
   importFile: importFromPicker,
+  exportReactProject: () => {
+    useExportProjectDialogStore.getState().setOpen(true);
+    return Promise.resolve();
+  },
   close: closeDesign,
 };
 
@@ -48,6 +53,9 @@ export function FileMenu() {
         <Item key="importFile" textValue={text.importFile}>
           <Text>{text.importFile}</Text>
           <Keyboard>{shortcutLabel('importFile')}</Keyboard>
+        </Item>
+        <Item key="exportReactProject" textValue={text.exportReactProject}>
+          <Text>{text.exportReactProject}</Text>
         </Item>
         <Item key="close" textValue={text.closeDesign}>
           <Text>{text.closeDesign}</Text>

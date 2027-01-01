@@ -11,17 +11,17 @@ files with fflate. Tests with Vitest and Playwright. All libraries are free and 
 
 ## Folders (by feature)
 
-| Folder          | Job                                                                      |
-| --------------- | ------------------------------------------------------------------------ |
-| `src/document`  | The document data model, commands with undo, history, migrations         |
-| `src/io`        | `.dxh` files, validation, autosave, recovery, import and export          |
-| `src/platform`  | The platform adapter: files, fonts, storage (browser now, Tauri later)   |
-| `src/render`    | CanvasKit rendering; reads the document and never changes it             |
-| `src/editor`    | Editor state, camera, tools, snapping, shortcuts and the canvas view     |
-| `src/fonts`     | Bundled, uploaded and local fonts; the missing-font check                |
-| `src/prototype` | Prototype links and modes, and the presentation player                   |
-| `src/inspect`   | Inspect mode: measurements, values, code, Ready for dev and export queue |
-| `src/ui`        | App shell, panels, dialogs, theme, and every user-facing message         |
+| Folder          | Job                                                                                           |
+| --------------- | --------------------------------------------------------------------------------------------- |
+| `src/document`  | The document data model, commands with undo, history, migrations                              |
+| `src/io`        | `.dxh` files, validation, autosave, recovery, import and export                               |
+| `src/platform`  | The platform adapter: files, fonts, storage (browser now, Tauri later)                        |
+| `src/render`    | CanvasKit rendering; reads the document and never changes it                                  |
+| `src/editor`    | Editor state, camera, tools, snapping, shortcuts and the canvas view                          |
+| `src/fonts`     | Bundled, uploaded and local fonts; the missing-font check                                     |
+| `src/prototype` | Prototype links and modes, and the presentation player                                        |
+| `src/inspect`   | Inspect mode: measurements, values, code, Ready for dev, export queue, versions, React export |
+| `src/ui`        | App shell, panels, dialogs, theme, and every user-facing message                              |
 
 The whiteboard folder is added in its phase. Inspect mode only reads the document: its
 canvas input never starts a drag, and editing shortcuts (except undo and redo) are off

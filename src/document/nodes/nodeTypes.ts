@@ -4,6 +4,7 @@
 import type { ModeId, StyleLinks, VariableBindings } from '../library/libraryTypes';
 import type { Constraints, LayoutGrid, LayoutSizing, AutoLayout } from './layoutTypes';
 import type { Effect, Paint, Stroke } from './paintTypes';
+import type { DataBinding } from './dataTypes';
 import type {
   FrameScrolling,
   OverlaySettings,
@@ -13,6 +14,7 @@ import type {
 
 export type * from './paintTypes';
 export type * from './layoutTypes';
+export type * from './dataTypes';
 
 export type NodeId = string;
 
@@ -172,6 +174,8 @@ export interface FrameNode extends NodeBase {
   readonly overlay?: OverlaySettings;
   /** Top-level frames only: the design is finished and can be built (missing: not marked). */
   readonly readyForDev?: ReadyForDev;
+  /** A list, list item or form for code export. */
+  readonly dataBinding?: DataBinding;
 }
 
 /** A point of a vector path. Handles are absolute positions; a missing handle means a sharp corner. */
@@ -224,6 +228,8 @@ export interface TextNode extends NodeBase {
   readonly textAlign: TextAlign;
   readonly verticalAlign: TextVerticalAlign;
   readonly sizing: TextSizing;
+  /** A field for code export, shown from data. */
+  readonly dataBinding?: DataBinding;
 }
 
 /**
@@ -233,6 +239,8 @@ export interface TextNode extends NodeBase {
 export interface GroupNode extends NodeBase {
   readonly type: 'group';
   readonly childIds: readonly NodeId[];
+  /** A list, list item or form for code export. */
+  readonly dataBinding?: DataBinding;
 }
 
 export type ShapeNode =

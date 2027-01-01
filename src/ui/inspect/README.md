@@ -19,4 +19,6 @@ The Inspect mode panel on the right.
   code font. The row is a button; `copyValue.ts` copies the value and shows a toast.
 - `CodeSection.tsx` is the Code section: language and units pickers, the generated code
   and the Copy code button.
+- `DataSection.tsx` is the Data section: Use as, Name in code and Sample data for the
+  React project export.
 - `inspectPanel.css` styles the rows and the code block with Spectrum theme variables.

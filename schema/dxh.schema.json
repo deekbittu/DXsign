@@ -757,6 +757,9 @@
             "$ref": "#/$defs/exportSetting"
           }
         },
+        "dataBinding": {
+          "$ref": "#/$defs/dataBinding"
+        },
         "reactions": {
           "description": "Prototype links from this layer.",
           "type": "array",
@@ -1946,6 +1949,9 @@
             "$ref": "#/$defs/exportSetting"
           }
         },
+        "dataBinding": {
+          "$ref": "#/$defs/dataBinding"
+        },
         "reactions": {
           "description": "Prototype links from this layer.",
           "type": "array",
@@ -2436,6 +2442,9 @@
             "$ref": "#/$defs/exportSetting"
           }
         },
+        "dataBinding": {
+          "$ref": "#/$defs/dataBinding"
+        },
         "reactions": {
           "description": "Prototype links from this layer.",
           "type": "array",
@@ -2680,6 +2689,25 @@
           "additionalProperties": {
             "$ref": "#/$defs/variable"
           }
+        }
+      }
+    },
+    "dataBinding": {
+      "description": "Marks a frame, group or text layer for code export: a list, list item, form or field.",
+      "type": "object",
+      "required": ["role", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": ["list", "item", "field", "form"]
+        },
+        "name": {
+          "description": "The name used in code, such as orders or email.",
+          "type": "string"
+        },
+        "sample": {
+          "description": "Fields only: the kind of sample value to show.",
+          "enum": ["text", "name", "email", "phone", "company", "address", "date", "amount", "number", "status"]
         }
       }
     },

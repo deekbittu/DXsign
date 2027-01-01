@@ -12,6 +12,9 @@ const OPTION_LISTS = {
   colorFormats: messages.inspect.colorFormats,
   exportFormats: messages.exchange.formats,
   exportScales: messages.exchange.scales,
+  dataRoles: messages.inspect.data.roles,
+  dataSamples: messages.inspect.data.samples,
+  frameChoices: messages.reactExport.frameChoices,
 };
 
 describe('messages', () => {
