@@ -136,3 +136,15 @@ export const HIGHLIGHT_COLORS: readonly string[] = [
 export const SOFT_COLORS: readonly string[] = STICKY_COLORS.map(
   (color) => STICKY_COLOR_VALUES[color],
 );
+
+/** A board table is a frame with `boardTable` set; its children are its cells, row by row. */
+export interface BoardTableInfo {
+  readonly rows: number;
+  readonly columns: number;
+}
+
+/** A table cell is a frame with `tableCell` set, holding one text layer. */
+export interface TableCellInfo {
+  readonly row: number;
+  readonly column: number;
+}

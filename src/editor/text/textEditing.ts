@@ -12,7 +12,7 @@ import { messages } from '../../ui/messages';
 import { useEditorStore } from '../editorStore';
 import { currentDocument, runCommand, showPreview } from '../tools/editorContext';
 import { useTextEditStore, type TextRange } from './textEditState';
-import { textHolderOf } from '../../whiteboard/model/textHolders';
+import { textHolderOf, wholeElementOf } from '../../whiteboard/model/textHolders';
 
 /** Longest layer name taken from a new layer's text. */
 const NAME_LENGTH = 40;
@@ -92,10 +92,10 @@ function stickyRename(original: TextNode, characters: string) {
   return { [sticky.id]: { name } };
 }
 
-/** What to select after editing `id`: the note or shape it belongs to, or the text itself. */
+/** What to select after editing `id`: the note, shape or table it is in, or the text itself. */
 export function selectionAfterEditing(id: string): string {
   const document = currentDocument();
-  return textHolderOf(document, document.nodes[id])?.id ?? id;
+  return wholeElementOf(document, document.nodes[id])?.id ?? id;
 }
 
 /** Ends editing and keeps what was typed. Safe to call when nothing is being edited. */

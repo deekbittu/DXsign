@@ -16,6 +16,7 @@ import {
   type PointHit,
 } from '../vector/pointEditing';
 import { isTextHolder } from '../../whiteboard/model/textHolders';
+import { cellAt } from '../../whiteboard/tables/tables';
 import { editHolderText } from '../../whiteboard/editing/holderEditing';
 import { startTextEditing } from '../text/textEditing';
 import { usePointEditStore } from '../vector/pointEditState';
@@ -93,12 +94,16 @@ export function pressPointEdit(info: PointerInfo): ToolSession | null | undefine
  * Opens the single selected layer for editing: text for typing, a vector for point
  * editing. Used by double-click and Enter.
  */
-export function startPointEditing(): boolean {
+export function startPointEditing(at?: Point): boolean {
   const [id, ...others] = useEditorStore.getState().selectedIds;
   const node = id ? currentDocument().nodes[id] : undefined;
   if (others.length > 0 || !node || node.locked) return false;
   if (node.type === 'text') {
     startTextEditing(node, false);
+    return true;
+  }
+  if (node.type === 'frame' && node.boardTable) {
+    editHolderText(cellAt(currentDocument(), node, at));
     return true;
   }
   if (isTextHolder(node)) {

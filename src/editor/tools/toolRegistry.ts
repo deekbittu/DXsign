@@ -14,6 +14,8 @@ import { connectorTool } from '../../whiteboard/editing/connectorTool';
 import { highlighterTool, markerTool } from '../../whiteboard/ink/inkTool';
 import { sectionTool } from '../../whiteboard/sections/sectionTool';
 import { stampTool } from '../../whiteboard/stamps/stampTool';
+import { tableTool } from '../../whiteboard/tables/tableTool';
+import { voteTool } from '../../whiteboard/voting/voteTool';
 
 export const TOOLS: Readonly<Record<ToolId, Tool>> = {
   move: moveTool,
@@ -35,4 +37,6 @@ export const TOOLS: Readonly<Record<ToolId, Tool>> = {
   stamp: stampTool,
   marker: markerTool,
   highlighter: highlighterTool,
+  table: tableTool,
+  vote: voteTool,
 };

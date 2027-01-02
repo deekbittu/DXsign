@@ -13,6 +13,7 @@ import { drawFrameLabels, drawGuides } from './drawGuides';
 import { drawHover, drawMarquee, drawSelectionFrame, drawSelectionOutline } from './drawSelection';
 import { drawPrototypeMarks } from '../../prototype/overlays/drawLinks';
 import { drawInspectMarks } from '../../inspect/measure/measureOverlay';
+import { drawVoteDots } from '../../whiteboard/voting/drawVoteDots';
 import { drawReadyBadges } from '../../inspect/readyForDev/drawReadyBadges';
 import { isReadyForDev } from '../../inspect/readyForDev/readyCommands';
 import { drawTextEditing } from './drawTextEditing';
@@ -76,6 +77,7 @@ export function drawOverlays(
   drawFrameLabels(painter, scene, topLevelFrames, selected, colors);
   const readyFrames = topLevelFrames.filter((id) => isReadyForDev(document.nodes[id]));
   drawReadyBadges(painter, scene, readyFrames, colors);
+  if (document.type === 'board') drawVoteDots(painter, scene, document);
   drawGuides(painter, overlay.guides, colors);
   drawModeMarks(painter, scene, document, overlay);
   if (overlay.marquee) drawMarquee(painter, overlay.marquee, colors);

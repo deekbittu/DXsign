@@ -152,6 +152,14 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
   board. Pick the stamp in the right panel; each stamp keeps your name from Settings.
 - Marker (M) and highlighter (Shift+M): drag to draw freehand. Highlighter ink is wide,
   see-through and stays behind notes. Pick the color in the right panel.
+- Table (toolbar): click to add a 3 × 3 table with a header row. Double-click a cell to
+  type in it. The Table panel sets how many rows and columns it has.
+- Voting (dot button, top right): set "Voting as" and the votes each person has, then
+  Start voting. Click notes or shapes to vote; Shift+click takes a vote back. Vote counts
+  show on the notes, and the results are listed most votes first. End voting to go back
+  to selecting; Clear votes removes them all.
+- Timer (clock button, top right): set the minutes and start. The time left shows in the
+  top bar; when it is up, a chime plays (unless muted) and a message says so.
 - Settings > Whiteboard > Your name signs new notes with your name (kept on this device
   only). Leave it empty for unsigned notes.
 

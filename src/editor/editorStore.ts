@@ -22,7 +22,9 @@ export type ToolId =
   | 'section'
   | 'stamp'
   | 'marker'
-  | 'highlighter';
+  | 'highlighter'
+  | 'table'
+  | 'vote';
 
 export interface ViewOptions {
   readonly showRulers: boolean;

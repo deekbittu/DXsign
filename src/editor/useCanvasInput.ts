@@ -105,8 +105,9 @@ function pointerListeners(canvas: HTMLCanvasElement, holder: SessionHolder): Lis
     {
       target: canvas,
       type: 'dblclick',
-      handler: () => {
-        if (useEditorStore.getState().tool === 'move' && !isInspectMode()) startPointEditing();
+      handler: (event: PointerEvent) => {
+        if (useEditorStore.getState().tool !== 'move' || isInspectMode()) return;
+        startPointEditing(pointerInfo(canvas, event).page);
       },
     },
     {

@@ -14,6 +14,7 @@ import NoteAdd from '@spectrum-icons/workflow/NoteAdd';
 import Shapes from '@spectrum-icons/workflow/Shapes';
 import GraphPathing from '@spectrum-icons/workflow/GraphPathing';
 import Stamp from '@spectrum-icons/workflow/Stamp';
+import Table from '@spectrum-icons/workflow/Table';
 import AnnotatePen from '@spectrum-icons/workflow/AnnotatePen';
 import Brush from '@spectrum-icons/workflow/Brush';
 import Line from '@spectrum-icons/workflow/Line';
@@ -56,6 +57,7 @@ const BOARD_ONLY_BUTTONS: readonly ToolButton[] = [
   { id: 'stamp', label: messages.tools.stamp, icon: <Stamp /> },
   { id: 'marker', label: messages.tools.marker, icon: <AnnotatePen /> },
   { id: 'highlighter', label: messages.tools.highlighter, icon: <Brush /> },
+  { id: 'table', label: messages.tools.table, icon: <Table /> },
 ];
 const ALL_BUTTONS = [...TOOL_BUTTONS, ...BOARD_ONLY_BUTTONS];
 

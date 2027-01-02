@@ -3,7 +3,8 @@
 // show only position, size and layer settings. Text layers add the Text section, frames
 // the Auto Layout section; constraints and sizing show where they apply. Sticky notes
 // show their color and author, board shapes their outline and fill, connectors their
-// path, arrows and label, sections their title and color, stamps which stamp they are.
+// path, arrows and label, sections their title and color, stamps which stamp they are, tables their rows and
+// columns.
 import { selectVisibleDocument, useDocumentStore } from '../../document/documentStore';
 import type { DxhNode } from '../../document/nodes/nodeTypes';
 import { messages } from '../messages';
@@ -25,6 +26,8 @@ import { ShapeSection } from '../whiteboard/ShapeSection';
 import { ConnectorSection } from '../whiteboard/ConnectorSection';
 import { SectionPanel } from '../whiteboard/SectionPanel';
 import { StampPanel } from '../whiteboard/StampPanel';
+import { TablePanel } from '../whiteboard/TablePanel';
+import { isTable } from '../../whiteboard/tables/tables';
 import { isSection } from '../../whiteboard/sections/sections';
 import { isSticky } from '../../whiteboard/stickies/stickyFit';
 import type { FrameNode, GroupNode } from '../../document/nodes/nodeTypes';
@@ -68,6 +71,18 @@ function SectionProperties({ nodes }: { readonly nodes: readonly DxhNode[] }) {
   );
 }
 
+function TableProperties({ table }: { readonly table: FrameNode }) {
+  return (
+    <>
+      <TablePanel table={table} />
+      <AlignSection nodes={[table]} />
+      <TransformSection nodes={[table]} />
+      <LayerSection nodes={[table]} />
+      <ExportSection nodes={[table]} />
+    </>
+  );
+}
+
 function StampProperties({ nodes }: { readonly nodes: readonly DxhNode[] }) {
   return (
     <>
@@ -98,6 +113,8 @@ export function SelectionProperties({ nodes }: { readonly nodes: readonly DxhNod
   if (nodes.length > 0 && nodes.every(isConnector)) return <ConnectorProperties nodes={nodes} />;
   if (nodes.length > 0 && nodes.every(isSection)) return <SectionProperties nodes={nodes} />;
   if (nodes.length > 0 && nodes.every(isStamp)) return <StampProperties nodes={nodes} />;
+  const [only] = nodes;
+  if (nodes.length === 1 && isTable(only)) return <TableProperties table={only} />;
   return <DesignProperties nodes={nodes} />;
 }
 

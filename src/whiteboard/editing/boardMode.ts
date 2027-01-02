@@ -14,6 +14,7 @@ export const BOARD_TOOLS: readonly ToolId[] = [
   'stamp',
   'marker',
   'highlighter',
+  'table',
   'text',
   'hand',
 ];

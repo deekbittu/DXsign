@@ -7,11 +7,13 @@ import type { Effect, Paint, Stroke } from './paintTypes';
 import type { DataBinding } from './dataTypes';
 import type {
   BoardShapeInfo,
+  BoardTableInfo,
   ConnectorInfo,
   InkInfo,
   SectionInfo,
   StampInfo,
   StickyInfo,
+  TableCellInfo,
 } from '../../whiteboard/model/boardTypes';
 import type {
   FrameScrolling,
@@ -192,6 +194,11 @@ export interface FrameNode extends NodeBase {
   readonly section?: SectionInfo;
   /** On boards: this frame is a stamp. */
   readonly stamp?: StampInfo;
+  /** On boards: this frame is a table, or one of its cells. */
+  readonly boardTable?: BoardTableInfo;
+  readonly tableCell?: TableCellInfo;
+  /** On boards: the names of the people who voted for this element, once per vote. */
+  readonly votes?: readonly string[];
 }
 
 /** A point of a vector path. Handles are absolute positions; a missing handle means a sharp corner. */

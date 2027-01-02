@@ -854,6 +854,45 @@
               "type": "string"
             }
           }
+        },
+        "boardTable": {
+          "description": "Boards: this frame is a table; its children are its cells, row by row.",
+          "type": "object",
+          "required": ["rows", "columns"],
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "tableCell": {
+          "description": "Boards: this frame is a table cell holding one text layer.",
+          "type": "object",
+          "required": ["row", "column"],
+          "additionalProperties": false,
+          "properties": {
+            "row": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "column": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "votes": {
+          "description": "Boards: the name of the voter, once for each vote on this element.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },

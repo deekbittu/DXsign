@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Phase 4, milestone 4D: tables, timer and voting
+
+- Table tool on boards: tables with a header row, typed in by double-clicking a cell;
+  Table panel for rows and columns (`boardTable`, `tableCell`, format 12).
+- Voting: "Voting as", votes each, Start and End voting, Shift+click to take a vote back,
+  vote counts on notes and shapes, results list and Clear votes (`votes`, format 12).
+- Board timer in the top bar with pause, reset, a chime made by the browser, a mute switch
+  and a "Time is up." message.
+
 ### Phase 4, milestone 4C: sections, stamps, marker and highlighter
 
 - Section tool (Shift+S on boards): titled, colored areas that take in the elements

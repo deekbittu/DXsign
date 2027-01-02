@@ -34,8 +34,14 @@ commands, renderer and canvas as designs; this folder adds what only boards need
   move tool); `sections/sectionTool.ts` is the Shift+S tool.
 - `stamps/stamps.ts` builds stamps and switches their kind; `stamps/stampTool.ts` is the E
   tool. `ink/inkTool.ts` is the marker (M) and highlighter (Shift+M).
+- `tables/tables.ts` builds tables, lays out their cells (inside `settleDocument`) and
+  adds or removes rows and columns; `tables/tableTool.ts` adds one.
+- `voting/` holds the voting session (`votingStore.ts`), votes on elements (`votes.ts`),
+  the vote tool and the vote count badges drawn on the canvas.
+- `timer/` holds the board timer (`timerStore.ts`) and its chime (`chime.ts`, Web Audio).
 - `settleBoard.ts` is the one step `settleDocument` calls for all of this.
 
 The panels for boards are in `src/ui/whiteboard`: the empty board state, the + buttons,
 the connector tool's side dots, the Sticky note, Shape, Connector, Section and Stamp
-sections, and the stamp and ink tool panels.
+sections, the stamp and ink tool panels, the Table panel and the Voting and Timer
+buttons.
