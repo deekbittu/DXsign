@@ -26,7 +26,9 @@ files with fflate. Tests with Vitest and Playwright. All libraries are free and 
 
 Boards are the same document type with `"type": "board"`: sticky notes are frames with
 `sticky` set, so moving, copying, undo and export need nothing new, and `settleDocument`
-fits each note's text after every command. Inspect mode only reads the document: its
+fits each note's and shape's text after every command. Connectors are groups whose
+children are rebuilt from their ends in the same step, so they follow moved layers and
+undo with them. Inspect mode only reads the document: its
 canvas input never starts a drag, and editing shortcuts (except undo and redo) are off
 while it is on. Its one edit, the Ready for dev mark, is a command like any other; the
 export queue is kept in app settings, not the document. Prototype links live in the

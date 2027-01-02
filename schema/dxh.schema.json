@@ -815,6 +815,17 @@
               "type": "string"
             }
           }
+        },
+        "boardShape": {
+          "description": "Boards: this frame is a shape with text. Its first child draws the outline, its second is the text.",
+          "type": "object",
+          "required": ["shape"],
+          "additionalProperties": false,
+          "properties": {
+            "shape": {
+              "enum": ["rectangle", "rounded", "ellipse", "diamond", "triangle", "bubble"]
+            }
+          }
         }
       }
     },
@@ -1978,6 +1989,20 @@
         "dataBinding": {
           "$ref": "#/$defs/dataBinding"
         },
+        "connector": {
+          "description": "Boards: this group is a connector. Its children are rebuilt from these settings after every change.",
+          "type": "object",
+          "required": ["start", "end", "route", "startArrow", "endArrow", "label"],
+          "additionalProperties": false,
+          "properties": {
+            "start": { "$ref": "#/$defs/connectorEnd" },
+            "end": { "$ref": "#/$defs/connectorEnd" },
+            "route": { "enum": ["straight", "elbow", "curved"] },
+            "startArrow": { "type": "boolean" },
+            "endArrow": { "type": "boolean" },
+            "label": { "type": "string" }
+          }
+        },
         "reactions": {
           "description": "Prototype links from this layer.",
           "type": "array",
@@ -2717,6 +2742,29 @@
           }
         }
       }
+    },
+    "connectorEnd": {
+      "description": "A connector end: attached to the side of a layer, or a free point on the page.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["nodeId", "side"],
+          "additionalProperties": false,
+          "properties": {
+            "nodeId": { "type": "string" },
+            "side": { "enum": ["top", "right", "bottom", "left", "auto"] }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["x", "y"],
+          "additionalProperties": false,
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" }
+          }
+        }
+      ]
     },
     "dataBinding": {
       "description": "Marks a frame, group or text layer for code export: a list, list item, form or field.",

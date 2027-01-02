@@ -179,6 +179,32 @@ largest text size (32 down to 8) that fits whenever the note or its text changes
 reader that ignores `sticky` still draws the note correctly. The frame's fill is the
 note's paper color.
 
+### Board shapes (boards)
+
+A board shape is a frame with `boardShape: { "shape": ... }`, where the shape is
+`rectangle`, `rounded`, `ellipse`, `diamond`, `triangle` or `bubble` (speech bubble). The
+frame has no fill of its own. Its first child draws the outline (a rectangle, ellipse,
+polygon or vector with the fill and border) and its second child is the text. DXH Studio
+sizes the outline to the frame and fits the text inside (24 down to 8) after every change.
+
+### Connectors (boards)
+
+A connector is a group with a `connector` property:
+
+| Property     | Type       | Meaning                                                                    |
+| ------------ | ---------- | -------------------------------------------------------------------------- |
+| `start`      | end        | `{ "nodeId", "side" }` to attach to a layer, or `{ "x", "y" }` on the page |
+| `end`        | end        | The same, for the other end.                                               |
+| `route`      | text       | `straight`, `elbow` or `curved`                                            |
+| `startArrow` | true/false | Draws an arrowhead at the start.                                           |
+| `endArrow`   | true/false | Draws an arrowhead at the end.                                             |
+| `label`      | text       | Text in the middle of the line; empty for none.                            |
+
+`side` is `top`, `right`, `bottom`, `left` or `auto` (the side facing the other end). The
+group's children (the line, arrowheads and label) are rebuilt from these settings whenever
+the connector or a layer it attaches to changes, so the connector follows moved layers.
+When an attached layer is deleted, that end becomes a free point where it was.
+
 ### Group (`"type": "group"`)
 
 | Property   | Type        | Meaning                                  |
@@ -437,4 +463,4 @@ again. A file from a newer DXH Studio is not opened (DXH-FILE-004) so nothing in
 | 9       | Export settings on layers (`exportSettings`). Version 8 files open unchanged.                                                                                          |
 | 10      | Prototype links, scrolling, overlays, flows and presentation settings. Version 9 files open unchanged.                                                                 |
 | 11      | Handoff: Ready for dev marks (`readyForDev`), saved versions (`versions`), data marks (`dataBinding`) and sample data (`sampleData`). Version 10 files open unchanged. |
-| 12      | Whiteboards: sticky notes (`sticky` on frames). Version 11 files open unchanged.                                                                                       |
+| 12      | Whiteboards: sticky notes (`sticky`), shapes (`boardShape`), connectors (`connector`). Version 11 files open unchanged.                                                |

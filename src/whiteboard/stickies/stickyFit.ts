@@ -5,6 +5,7 @@
 import type { DxhDocument } from '../../document/documentModel';
 import type { DxhNode, FrameNode, NodeId, TextNode } from '../../document/nodes/nodeTypes';
 import { measureText } from '../../document/nodes/textFit';
+import { fittedFontSize } from '../model/textHolders';
 
 const MARGIN = 16;
 const AUTHOR_HEIGHT = 16;
@@ -37,16 +38,6 @@ export function stickyBodyOf(document: DxhDocument, sticky: FrameNode): TextNode
   return body?.type === 'text' ? body : null;
 }
 
-function fittedFontSize(body: TextNode): number {
-  if (body.characters.trim() === '') return LARGEST_FONT_SIZE;
-  for (const fontSize of STICKY_FONT_SIZES) {
-    const size = measureText({ ...body, fontSize }, body.width);
-    if (!size) return body.fontSize;
-    if (size.height <= body.height) return fontSize;
-  }
-  return SMALLEST_FONT_SIZE;
-}
-
 function placedBody(sticky: FrameNode, body: TextNode, hasAuthor: boolean): TextNode {
   const authorSpace = hasAuthor ? AUTHOR_HEIGHT + AUTHOR_GAP : 0;
   const box = {
@@ -56,7 +47,7 @@ function placedBody(sticky: FrameNode, body: TextNode, hasAuthor: boolean): Text
     height: Math.max(1, sticky.height - MARGIN * 2 - authorSpace),
   };
   const placed = { ...body, ...box, sizing: 'fixed' as const };
-  return { ...placed, fontSize: fittedFontSize(placed) };
+  return { ...placed, fontSize: fittedFontSize(placed, STICKY_FONT_SIZES, measureText) };
 }
 
 function placedAuthor(sticky: FrameNode, label: TextNode): TextNode {

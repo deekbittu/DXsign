@@ -1,7 +1,7 @@
 // The design canvas in the middle of the window. It draws the current page with CanvasKit,
 // passes pointer and keyboard input to the tools, imports dropped files, shows rulers, or
 // explains why it can't draw. Boards add their empty state and the + buttons around a
-// selected sticky note.
+// selected sticky note, and the connector tool's side dots.
 import { useEffect, useRef } from 'react';
 import { Button, View } from '@adobe/react-spectrum';
 import { useFonts } from '../fonts/useFonts';
@@ -20,6 +20,7 @@ import { useFileDrop } from './useFileDrop';
 import { useRenderInput } from './useRenderInput';
 import { BoardEmptyState } from '../ui/whiteboard/BoardEmptyState';
 import { StickyAddButtons } from '../ui/whiteboard/StickyAddButtons';
+import { ConnectorDots } from '../ui/whiteboard/ConnectorDots';
 
 const fillParent = { display: 'block', width: '100%', height: '100%' } as const;
 
@@ -79,6 +80,7 @@ export function CanvasView() {
       />
       <TextEditor />
       {isReady ? <StickyAddButtons /> : null}
+      {isReady ? <ConnectorDots /> : null}
       {isReady ? <BoardEmptyState /> : null}
       <Rulers />
       {status.state === 'failed' ? <CanvasProblem details={status.details} /> : null}

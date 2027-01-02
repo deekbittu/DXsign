@@ -60,9 +60,9 @@ function onKeyDown(event: KeyboardEvent): void {
     if (!event.repeat) useEditorStore.getState().setSpacePanning(true);
     return;
   }
-  const shortcut = findShortcut(event);
+  const isBoard = isBoardOpen();
+  const shortcut = findShortcut(event, ({ id }) => worksInDocument(id, isBoard));
   if (!shortcut || (isInspectMode() && !worksInInspect(shortcut.id))) return;
-  if (!worksInDocument(shortcut.id, isBoardOpen())) return;
   event.preventDefault();
   shortcut.run();
 }

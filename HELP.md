@@ -138,6 +138,13 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
 - The Sticky note section in the properties panel changes the paper color of the selected
   notes; new notes use the last color you picked. Notes are named after their text in the
   Layers panel.
+- Shape (R): drag to draw a shape, or click for one at the standard size, and type its
+  text. The Shape section switches the outline (rectangle, rounded rectangle, ellipse,
+  diamond, triangle, speech bubble) and the fill; new shapes use the last ones you picked.
+- Connector (C): drag from one element to another. Point at an element to see a dot on
+  each side: starting or ending on a dot attaches to that side, anywhere else the
+  connector uses the side facing the other end. Connectors follow elements as they move.
+  The Connector section sets the path (straight, elbow, curved), arrowheads and a label.
 - Settings > Whiteboard > Your name signs new notes with your name (kept on this device
   only). Leave it empty for unsigned notes.
 

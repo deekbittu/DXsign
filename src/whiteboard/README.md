@@ -19,5 +19,17 @@ commands, renderer and canvas as designs; this folder adds what only boards need
   the author name and the last sticky color; `editing/authorPreference.ts` saves the name
   in app settings on this device.
 
-The panels for boards are in `src/ui/whiteboard`: the empty board state, the + buttons
-and the Sticky note section.
+- `model/textHolders.ts` covers both sticky notes and board shapes: elements with text
+  that are picked whole and edited by double-clicking (`editing/holderEditing.ts`).
+- `shapes/boardShapes.ts` builds a board shape (frame, outline layer, text), fits it inside
+  `settleDocument` and switches its outline; `shapes/shapeOutline.ts` makes each outline
+  and says where its text goes. `editing/boardShapeTool.ts` is the R tool.
+- `connectors/connectorRouting.ts` resolves each end (a side of a layer or a free point)
+  and routes the line; `connectors/connectorParts.ts` turns the line into layers (line,
+  arrowheads, label chip) with IDs made from the connector's ID;
+  `connectors/connectorSettle.ts` rebuilds connectors whose ends changed, inside
+  `settleDocument`. `editing/connectorTool.ts` is the C tool.
+- `settleBoard.ts` is the one step `settleDocument` calls for all of this.
+
+The panels for boards are in `src/ui/whiteboard`: the empty board state, the + buttons,
+the connector tool's side dots and the Sticky note, Shape and Connector sections.

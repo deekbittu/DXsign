@@ -9,6 +9,8 @@ import { shapeTool } from './shapeTool';
 import { textTool } from './textTool';
 import type { Tool } from './toolTypes';
 import { stickyTool } from '../../whiteboard/editing/stickyTool';
+import { boardShapeTool } from '../../whiteboard/editing/boardShapeTool';
+import { connectorTool } from '../../whiteboard/editing/connectorTool';
 
 export const TOOLS: Readonly<Record<ToolId, Tool>> = {
   move: moveTool,
@@ -24,4 +26,6 @@ export const TOOLS: Readonly<Record<ToolId, Tool>> = {
   pencil: pencilTool,
   text: textTool,
   sticky: stickyTool,
+  boardShape: boardShapeTool,
+  connector: connectorTool,
 };

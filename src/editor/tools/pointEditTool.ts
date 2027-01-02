@@ -15,8 +15,8 @@ import {
   movePoint,
   type PointHit,
 } from '../vector/pointEditing';
-import { isSticky } from '../../whiteboard/stickies/stickyFit';
-import { editSticky } from '../../whiteboard/stickies/stickyActions';
+import { isTextHolder } from '../../whiteboard/model/textHolders';
+import { editHolderText } from '../../whiteboard/editing/holderEditing';
 import { startTextEditing } from '../text/textEditing';
 import { usePointEditStore } from '../vector/pointEditState';
 import { currentDocument, runCommand, showPreview } from './editorContext';
@@ -101,8 +101,8 @@ export function startPointEditing(): boolean {
     startTextEditing(node, false);
     return true;
   }
-  if (isSticky(node)) {
-    editSticky(node.id);
+  if (isTextHolder(node)) {
+    editHolderText(node.id);
     return true;
   }
   if (node.type !== 'vector') return false;

@@ -16,6 +16,13 @@ import { WhiteboardSettings } from '../settings/WhiteboardSettings';
 import { BoardEmptyState } from './BoardEmptyState';
 import { StickyAddButtons } from './StickyAddButtons';
 import { StickySection } from './StickySection';
+import { ShapeSection } from './ShapeSection';
+import { ConnectorSection } from './ConnectorSection';
+import { insertNodesCommand } from '../../document/commands/insertNodes';
+import { runCommand } from '../../editor/tools/editorContext';
+import { createBoardShapeNodes, outlineOf } from '../../whiteboard/shapes/boardShapes';
+import { createConnector } from '../../whiteboard/connectors/connectorActions';
+import type { FrameNode, GroupNode } from '../../document/nodes/nodeTypes';
 
 const text = messages.whiteboard;
 
@@ -109,5 +116,46 @@ describe('board panels', () => {
     fireEvent.change(field, { target: { value: 'Dev' } });
     expect(useBoardStore.getState().authorName).toBe('Dev');
     expect(screen.getByText(messages.settings.authorNameHelp)).toBeInTheDocument();
+  });
+
+  it('changes a shape outline and fill', () => {
+    openBoard();
+    const pageId = useEditorStore.getState().currentPageId ?? '';
+    const nodes = createBoardShapeNodes(
+      { parentId: pageId, x: 0, y: 0, width: 100, height: 100 },
+      'rectangle',
+    );
+    act(() => {
+      runCommand(insertNodesCommand('', nodes));
+      useEditorStore.getState().select([nodes[0]?.id ?? '']);
+    });
+    const shape = () =>
+      useDocumentStore.getState().history.document.nodes[nodes[0]?.id ?? ''] as FrameNode;
+    show(<ShapeSection shapes={[shape()]} />);
+    expect(screen.getByText(text.shapeSection)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('option')[2] as HTMLElement);
+    const outline = outlineOf(useDocumentStore.getState().history.document, shape());
+    expect(outline?.fills[0]).toMatchObject({ color: STICKY_COLOR_VALUES.yellow });
+  });
+
+  it('changes a connector path, arrows and label', () => {
+    openBoard();
+    const pageId = useEditorStore.getState().currentPageId ?? '';
+    const connector = createConnector(pageId, { x: 0, y: 0 }, { x: 100, y: 100 });
+    act(() => {
+      runCommand(insertNodesCommand('', [connector]));
+      useEditorStore.getState().select([connector.id]);
+    });
+    const current = () =>
+      useDocumentStore.getState().history.document.nodes[connector.id] as GroupNode;
+    show(<ConnectorSection connectors={[current()]} />);
+    fireEvent.click(screen.getByRole('checkbox', { name: text.startArrowLabel }));
+    expect(current().connector?.startArrow).toBe(true);
+    const field = screen.getByRole('textbox', { name: text.connectorText });
+    fireEvent.change(field, { target: { value: 'Yes' } });
+    fireEvent.blur(field);
+    expect(current().connector?.label).toBe('Yes');
+    expect(screen.getAllByText(text.routeLabel).length).toBeGreaterThan(0);
+    expect(screen.getByText(text.endArrowLabel)).toBeInTheDocument();
   });
 });

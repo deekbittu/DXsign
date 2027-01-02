@@ -8,7 +8,17 @@ import type { SnapGuide } from './snapping/snapTypes';
 
 export type ShapeToolId = 'frame' | 'rectangle' | 'ellipse' | 'polygon' | 'star';
 export type ToolId =
-  'move' | 'hand' | ShapeToolId | 'line' | 'arrow' | 'pen' | 'pencil' | 'text' | 'sticky';
+  | 'move'
+  | 'hand'
+  | ShapeToolId
+  | 'line'
+  | 'arrow'
+  | 'pen'
+  | 'pencil'
+  | 'text'
+  | 'sticky'
+  | 'boardShape'
+  | 'connector';
 
 export interface ViewOptions {
   readonly showRulers: boolean;

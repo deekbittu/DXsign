@@ -102,3 +102,57 @@ test('double-clicking a note edits its text, and emptying it keeps the note', as
   expect(stickies).toHaveLength(1);
   expect(stickies.map(textOf)).toEqual(['']);
 });
+
+interface SavedNode {
+  readonly id: string;
+  readonly type: string;
+  readonly x: number;
+  readonly y: number;
+  readonly childIds?: string[];
+  readonly boardShape?: { shape: string };
+  readonly connector?: { start: unknown; end: unknown; route: string; label: string };
+}
+
+test('draws shapes with text and connects them; the connector follows a moved shape', async ({
+  page,
+}) => {
+  const { box, center } = await startBoard(page);
+  await page.mouse.click(box.x + 40, box.y + box.height - 40);
+  await page.keyboard.press('r');
+  await drag(page, [center.x - 300, center.y - 60], [center.x - 180, center.y + 60]);
+  await page.keyboard.type('Start');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /Outline/ }).click();
+  await page.getByRole('option', { name: 'Diamond' }).click();
+  // The outline picked last is used for the next shape too.
+  await page.mouse.click(box.x + 40, box.y + box.height - 40);
+  await page.keyboard.press('r');
+  await page.mouse.click(center.x + 200, center.y);
+  await page.keyboard.type('Finish');
+  await page.keyboard.press('Escape');
+
+  await page.mouse.click(box.x + 40, box.y + box.height - 40);
+  await page.keyboard.press('c');
+  await drag(page, [center.x - 240, center.y], [center.x + 200, center.y + 10]);
+  await page.getByRole('textbox', { name: 'Label' }).fill('next');
+  await page.keyboard.press('Enter');
+
+  const saved = await savedDocument(page);
+  const nodes = Object.values(saved.nodes) as unknown as SavedNode[];
+  const shapes = nodes.filter((node) => node.boardShape !== undefined);
+  expect(shapes.map((shape) => shape.boardShape?.shape).sort()).toEqual(['diamond', 'diamond']);
+  const connector = nodes.find((node) => node.connector !== undefined);
+  if (!connector) throw new Error('No connector was saved');
+  expect(connector.connector).toMatchObject({ route: 'elbow', label: 'next' });
+  expect(connector.connector?.start).toHaveProperty('nodeId');
+  expect(connector.connector?.end).toHaveProperty('nodeId');
+  const finish = shapes.find((shape) => shape.x > 0);
+  const before = connector.y;
+
+  await page.mouse.click(box.x + 40, box.y + box.height - 40);
+  await drag(page, [center.x + 200, center.y], [center.x + 200, center.y + 200]);
+  const after = await savedDocument(page);
+  const movedConnector = after.nodes[connector.id] as unknown as SavedNode;
+  expect(finish).toBeDefined();
+  expect(movedConnector.y + (after.nodes[connector.id]?.height ?? 0)).toBeGreaterThan(before + 150);
+});

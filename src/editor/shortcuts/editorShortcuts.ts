@@ -73,6 +73,8 @@ const TOOLS: readonly Shortcut[] = [
   { id: 'pencil', group: 'tools', combos: [key('KeyP', false, true)], run: tool('pencil') },
   { id: 'text', group: 'tools', combos: [key('KeyT')], run: tool('text') },
   { id: 'sticky', group: 'tools', combos: [key('KeyS')], run: tool('sticky') },
+  { id: 'boardShape', group: 'tools', combos: [key('KeyR')], run: tool('boardShape') },
+  { id: 'connector', group: 'tools', combos: [key('KeyC')], run: tool('connector') },
 ];
 
 const EDIT: readonly Shortcut[] = [
@@ -252,8 +254,12 @@ export function matchesCombo(event: KeyboardEvent, combo: KeyCombo): boolean {
   );
 }
 
-export function findShortcut(event: KeyboardEvent): Shortcut | undefined {
-  return EDITOR_SHORTCUTS.find((shortcut) =>
-    shortcut.combos.some((combo) => matchesCombo(event, combo)),
+/** The shortcut for this key press, among those `accepts` allows (all by default). */
+export function findShortcut(
+  event: KeyboardEvent,
+  accepts: (shortcut: Shortcut) => boolean = () => true,
+): Shortcut | undefined {
+  return EDITOR_SHORTCUTS.find(
+    (shortcut) => accepts(shortcut) && shortcut.combos.some((combo) => matchesCombo(event, combo)),
   );
 }

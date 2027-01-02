@@ -6,29 +6,17 @@ import type { Point } from '../../document/geometry/matrix';
 import type { FrameNode } from '../../document/nodes/nodeTypes';
 import { screenToPage, viewportCenter } from '../../editor/camera/camera';
 import { useEditorStore } from '../../editor/editorStore';
-import { startTextEditing } from '../../editor/text/textEditing';
-import { currentDocument, currentPageId, runCommand } from '../../editor/tools/editorContext';
+import { currentPageId, runCommand } from '../../editor/tools/editorContext';
 import { messages } from '../../ui/messages';
 import { useBoardStore } from '../editing/boardStore';
+import { editHolderText } from '../editing/holderEditing';
 import type { StickyColor } from '../model/boardTypes';
 import { createStickyNodes, STICKY_SIZE } from './createSticky';
-import { isSticky, stickyBodyOf } from './stickyFit';
 
 /** Space between a note and the one added next to it. */
 export const NEXT_STICKY_GAP = 24;
 
 export type StickySide = 'left' | 'right' | 'above' | 'below';
-
-/** Selects the note and opens its text for typing. */
-export function editSticky(stickyId: string): void {
-  const document = currentDocument();
-  const sticky = document.nodes[stickyId];
-  if (!isSticky(sticky)) return;
-  const body = stickyBodyOf(document, sticky);
-  if (!body) return;
-  startTextEditing(body, false);
-  useEditorStore.getState().select([sticky.id]);
-}
 
 function addSticky(
   box: { x: number; y: number; width: number; height: number },
@@ -43,7 +31,7 @@ function addSticky(
   if (!frame) return;
   runCommand(insertNodesCommand(messages.commands.addSticky, nodes));
   useEditorStore.getState().setTool('move');
-  editSticky(frame.id);
+  editHolderText(frame.id);
 }
 
 /** Adds a note centered on `center` (page coordinates), in the last color picked. */

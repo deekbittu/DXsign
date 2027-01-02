@@ -5,7 +5,7 @@ import type { ModeId, StyleLinks, VariableBindings } from '../library/libraryTyp
 import type { Constraints, LayoutGrid, LayoutSizing, AutoLayout } from './layoutTypes';
 import type { Effect, Paint, Stroke } from './paintTypes';
 import type { DataBinding } from './dataTypes';
-import type { StickyInfo } from '../../whiteboard/model/boardTypes';
+import type { BoardShapeInfo, ConnectorInfo, StickyInfo } from '../../whiteboard/model/boardTypes';
 import type {
   FrameScrolling,
   OverlaySettings,
@@ -179,6 +179,8 @@ export interface FrameNode extends NodeBase {
   readonly dataBinding?: DataBinding;
   /** On boards: this frame is a sticky note. */
   readonly sticky?: StickyInfo;
+  /** On boards: this frame is a shape with text. */
+  readonly boardShape?: BoardShapeInfo;
 }
 
 /** A point of a vector path. Handles are absolute positions; a missing handle means a sharp corner. */
@@ -244,6 +246,8 @@ export interface GroupNode extends NodeBase {
   readonly childIds: readonly NodeId[];
   /** A list, list item or form for code export. */
   readonly dataBinding?: DataBinding;
+  /** On boards: this group is a connector between two layers or points. */
+  readonly connector?: ConnectorInfo;
 }
 
 export type ShapeNode =

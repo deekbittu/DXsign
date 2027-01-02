@@ -11,6 +11,8 @@ import Artboard from '@spectrum-icons/workflow/Artboard';
 import Ellipse from '@spectrum-icons/workflow/Ellipse';
 import Hand from '@spectrum-icons/workflow/Hand';
 import NoteAdd from '@spectrum-icons/workflow/NoteAdd';
+import Shapes from '@spectrum-icons/workflow/Shapes';
+import GraphPathing from '@spectrum-icons/workflow/GraphPathing';
 import Line from '@spectrum-icons/workflow/Line';
 import Polygon from '@spectrum-icons/workflow/Polygon';
 import Rectangle from '@spectrum-icons/workflow/Rectangle';
@@ -43,14 +45,15 @@ const TOOL_BUTTONS: readonly ToolButton[] = [
   { id: 'hand', label: messages.tools.hand, icon: <Hand /> },
 ];
 
-const STICKY_BUTTON: ToolButton = {
-  id: 'sticky',
-  label: messages.tools.sticky,
-  icon: <NoteAdd />,
-};
+const BOARD_ONLY_BUTTONS: readonly ToolButton[] = [
+  { id: 'sticky', label: messages.tools.sticky, icon: <NoteAdd /> },
+  { id: 'boardShape', label: messages.tools.boardShape, icon: <Shapes /> },
+  { id: 'connector', label: messages.tools.connector, icon: <GraphPathing /> },
+];
+const ALL_BUTTONS = [...TOOL_BUTTONS, ...BOARD_ONLY_BUTTONS];
 
 const BOARD_BUTTONS: readonly ToolButton[] = BOARD_TOOLS.flatMap((id) => {
-  const button = id === 'sticky' ? STICKY_BUTTON : TOOL_BUTTONS.find((each) => each.id === id);
+  const button = ALL_BUTTONS.find((each) => each.id === id);
   return button ? [button] : [];
 });
 
@@ -59,7 +62,7 @@ const DRAWING_TOOLS = TOOL_BUTTONS.map((button) => button.id).filter(
 );
 
 function isToolId(key: Key): key is ToolId {
-  return [...TOOL_BUTTONS, STICKY_BUTTON].some((button) => button.id === key);
+  return ALL_BUTTONS.some((button) => button.id === key);
 }
 
 export function ToolBar() {

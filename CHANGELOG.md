@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Phase 4, milestone 4B: shapes with text and connectors
+
+- Shape tool (R on boards): rectangle, rounded rectangle, ellipse, diamond, triangle and
+  speech bubble, with text that fits inside; Shape section for the outline and fill
+  (`boardShape`, format 12).
+- Connector tool (C on boards): drag between elements; dots show each side. Straight,
+  elbow or curved paths, arrowheads and a label (`connector`, format 12). Connectors follow
+  moved elements; an end whose element is deleted stays in place.
+- Shortcut keys can now mean different tools on boards and designs (R, C).
+
 ### Phase 4, milestone 4A: boards and sticky notes
 
 - Create new board (start screen) and File > New board: whiteboard documents

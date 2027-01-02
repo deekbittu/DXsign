@@ -1,7 +1,7 @@
 // Starts, previews and finishes text editing. While typing, the document shows a preview
 // with the new text (measured, so auto-sized boxes grow); finishing runs one command:
-// adding the layer, changing its text, or deleting it when the text was emptied (a sticky
-// note's text is kept, empty, since the note itself stays).
+// adding the layer, changing its text, or deleting it when the text was emptied (the text
+// of a sticky note or board shape is kept, empty, since the element itself stays).
 import { deleteNodesCommand } from '../../document/commands/deleteNodes';
 import { insertNodesCommand } from '../../document/commands/insertNodes';
 import { previewNodeChanges, updateNodesCommand } from '../../document/commands/updateNodes';
@@ -12,7 +12,7 @@ import { messages } from '../../ui/messages';
 import { useEditorStore } from '../editorStore';
 import { currentDocument, runCommand, showPreview } from '../tools/editorContext';
 import { useTextEditStore, type TextRange } from './textEditState';
-import { stickyOf } from '../../whiteboard/stickies/stickyFit';
+import { textHolderOf } from '../../whiteboard/model/textHolders';
 
 /** Longest layer name taken from a new layer's text. */
 const NAME_LENGTH = 40;
@@ -64,7 +64,7 @@ function commitText(original: TextNode, characters: string, isNew: boolean): voi
     return;
   }
   if (characters === original.characters) return;
-  const isStickyText = stickyOf(currentDocument(), original) !== null;
+  const isStickyText = textHolderOf(currentDocument(), original) !== null;
   if (characters.trim() === '' && !isStickyText) {
     runCommand(deleteNodesCommand([original.id], messages.commands.editText));
     return;
@@ -82,8 +82,8 @@ function commitText(original: TextNode, characters: string, isNew: boolean): voi
  * someone renamed it by hand.
  */
 function stickyRename(original: TextNode, characters: string) {
-  const sticky = stickyOf(currentDocument(), original);
-  if (!sticky) return {};
+  const sticky = textHolderOf(currentDocument(), original);
+  if (!sticky?.sticky) return {};
   const stickyName = messages.whiteboard.stickyName;
   const oldName =
     original.characters.trim() === '' ? stickyName : nameFromText(original.characters);
@@ -92,10 +92,10 @@ function stickyRename(original: TextNode, characters: string) {
   return { [sticky.id]: { name } };
 }
 
-/** What to select after editing `id`: the sticky note it belongs to, or the text itself. */
+/** What to select after editing `id`: the note or shape it belongs to, or the text itself. */
 export function selectionAfterEditing(id: string): string {
   const document = currentDocument();
-  return stickyOf(document, document.nodes[id])?.id ?? id;
+  return textHolderOf(document, document.nodes[id])?.id ?? id;
 }
 
 /** Ends editing and keeps what was typed. Safe to call when nothing is being edited. */

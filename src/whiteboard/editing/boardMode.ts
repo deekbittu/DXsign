@@ -5,7 +5,14 @@ import { selectVisibleDocument, useDocumentStore } from '../../document/document
 import type { ToolId } from '../../editor/editorStore';
 import type { ShortcutId } from '../../editor/shortcuts/shortcutNames';
 
-export const BOARD_TOOLS: readonly ToolId[] = ['move', 'sticky', 'text', 'hand'];
+export const BOARD_TOOLS: readonly ToolId[] = [
+  'move',
+  'sticky',
+  'boardShape',
+  'connector',
+  'text',
+  'hand',
+];
 
 const DESIGN_ONLY_SHORTCUTS: ReadonlySet<ShortcutId> = new Set<ShortcutId>([
   'frame',
@@ -21,7 +28,11 @@ const DESIGN_ONLY_SHORTCUTS: ReadonlySet<ShortcutId> = new Set<ShortcutId>([
   'createComponent',
 ]);
 
-const BOARD_ONLY_SHORTCUTS: ReadonlySet<ShortcutId> = new Set<ShortcutId>(['sticky']);
+const BOARD_ONLY_SHORTCUTS: ReadonlySet<ShortcutId> = new Set<ShortcutId>([
+  'sticky',
+  'boardShape',
+  'connector',
+]);
 
 export function isBoardOpen(): boolean {
   return useDocumentStore.getState().history.document.type === 'board';

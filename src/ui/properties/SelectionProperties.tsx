@@ -2,7 +2,8 @@
 // explains that changes apply to all of them. Groups have no look of their own, so they
 // show only position, size and layer settings. Text layers add the Text section, frames
 // the Auto Layout section; constraints and sizing show where they apply. Sticky notes
-// show their color and author, position and size, and layer settings.
+// show their color and author, board shapes their outline and fill, connectors their
+// path, arrows and label.
 import { selectVisibleDocument, useDocumentStore } from '../../document/documentStore';
 import type { DxhNode } from '../../document/nodes/nodeTypes';
 import { messages } from '../messages';
@@ -20,7 +21,35 @@ import { TextSection } from './TextSection';
 import { TransformSection } from './TransformSection';
 import { VariablesSection } from './VariablesSection';
 import { StickySection } from '../whiteboard/StickySection';
+import { ShapeSection } from '../whiteboard/ShapeSection';
+import { ConnectorSection } from '../whiteboard/ConnectorSection';
 import { isSticky } from '../../whiteboard/stickies/stickyFit';
+import type { FrameNode, GroupNode } from '../../document/nodes/nodeTypes';
+
+const isBoardShape = (node: DxhNode): node is FrameNode =>
+  node.type === 'frame' && node.boardShape !== undefined;
+const isConnector = (node: DxhNode): node is GroupNode =>
+  node.type === 'group' && node.connector !== undefined;
+
+function BoardShapeProperties({ nodes }: { readonly nodes: readonly DxhNode[] }) {
+  return (
+    <>
+      <ShapeSection shapes={nodes.filter(isBoardShape)} />
+      <AlignSection nodes={nodes} />
+      <TransformSection nodes={nodes} />
+      <LayerSection nodes={nodes} />
+    </>
+  );
+}
+
+function ConnectorProperties({ nodes }: { readonly nodes: readonly DxhNode[] }) {
+  return (
+    <>
+      <ConnectorSection connectors={nodes.filter(isConnector)} />
+      <LayerSection nodes={nodes} />
+    </>
+  );
+}
 
 function StickyProperties({ nodes }: { readonly nodes: readonly DxhNode[] }) {
   const stickies = nodes.filter(isSticky);
@@ -37,6 +66,8 @@ function StickyProperties({ nodes }: { readonly nodes: readonly DxhNode[] }) {
 
 export function SelectionProperties({ nodes }: { readonly nodes: readonly DxhNode[] }) {
   if (nodes.length > 0 && nodes.every(isSticky)) return <StickyProperties nodes={nodes} />;
+  if (nodes.length > 0 && nodes.every(isBoardShape)) return <BoardShapeProperties nodes={nodes} />;
+  if (nodes.length > 0 && nodes.every(isConnector)) return <ConnectorProperties nodes={nodes} />;
   return <DesignProperties nodes={nodes} />;
 }
 
