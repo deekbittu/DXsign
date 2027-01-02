@@ -3,7 +3,7 @@
 // show only position, size and layer settings. Text layers add the Text section, frames
 // the Auto Layout section; constraints and sizing show where they apply. Sticky notes
 // show their color and author, board shapes their outline and fill, connectors their
-// path, arrows and label.
+// path, arrows and label, sections their title and color, stamps which stamp they are.
 import { selectVisibleDocument, useDocumentStore } from '../../document/documentStore';
 import type { DxhNode } from '../../document/nodes/nodeTypes';
 import { messages } from '../messages';
@@ -23,11 +23,16 @@ import { VariablesSection } from './VariablesSection';
 import { StickySection } from '../whiteboard/StickySection';
 import { ShapeSection } from '../whiteboard/ShapeSection';
 import { ConnectorSection } from '../whiteboard/ConnectorSection';
+import { SectionPanel } from '../whiteboard/SectionPanel';
+import { StampPanel } from '../whiteboard/StampPanel';
+import { isSection } from '../../whiteboard/sections/sections';
 import { isSticky } from '../../whiteboard/stickies/stickyFit';
 import type { FrameNode, GroupNode } from '../../document/nodes/nodeTypes';
 
 const isBoardShape = (node: DxhNode): node is FrameNode =>
   node.type === 'frame' && node.boardShape !== undefined;
+const isStamp = (node: DxhNode): node is FrameNode =>
+  node.type === 'frame' && node.stamp !== undefined;
 const isConnector = (node: DxhNode): node is GroupNode =>
   node.type === 'group' && node.connector !== undefined;
 
@@ -51,6 +56,29 @@ function ConnectorProperties({ nodes }: { readonly nodes: readonly DxhNode[] }) 
   );
 }
 
+function SectionProperties({ nodes }: { readonly nodes: readonly DxhNode[] }) {
+  return (
+    <>
+      <SectionPanel sections={nodes.filter(isSection)} />
+      <AlignSection nodes={nodes} />
+      <TransformSection nodes={nodes} />
+      <LayerSection nodes={nodes} />
+      <ExportSection nodes={nodes} />
+    </>
+  );
+}
+
+function StampProperties({ nodes }: { readonly nodes: readonly DxhNode[] }) {
+  return (
+    <>
+      <StampPanel stamps={nodes.filter(isStamp)} />
+      <AlignSection nodes={nodes} />
+      <TransformSection nodes={nodes} />
+      <LayerSection nodes={nodes} />
+    </>
+  );
+}
+
 function StickyProperties({ nodes }: { readonly nodes: readonly DxhNode[] }) {
   const stickies = nodes.filter(isSticky);
   return (
@@ -68,6 +96,8 @@ export function SelectionProperties({ nodes }: { readonly nodes: readonly DxhNod
   if (nodes.length > 0 && nodes.every(isSticky)) return <StickyProperties nodes={nodes} />;
   if (nodes.length > 0 && nodes.every(isBoardShape)) return <BoardShapeProperties nodes={nodes} />;
   if (nodes.length > 0 && nodes.every(isConnector)) return <ConnectorProperties nodes={nodes} />;
+  if (nodes.length > 0 && nodes.every(isSection)) return <SectionProperties nodes={nodes} />;
+  if (nodes.length > 0 && nodes.every(isStamp)) return <StampProperties nodes={nodes} />;
   return <DesignProperties nodes={nodes} />;
 }
 

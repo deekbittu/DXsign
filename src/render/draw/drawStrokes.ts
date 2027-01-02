@@ -73,8 +73,10 @@ function drawStroke(context: DrawContext, node: DxhNode, stroke: Stroke, opacity
   const { canvasKit, paint } = context;
   if (!stroke.visible || stroke.weight <= 0) return;
   paint.setStyle(canvasKit.PaintStyle.Stroke);
-  paint.setStrokeJoin(canvasKit.StrokeJoin.Miter);
-  paint.setStrokeCap(canvasKit.StrokeCap.Butt);
+  // Freehand board ink is drawn with round ends and corners, like a real pen.
+  const isInk = node.type === 'vector' && node.ink !== undefined;
+  paint.setStrokeJoin(isInk ? canvasKit.StrokeJoin.Round : canvasKit.StrokeJoin.Miter);
+  paint.setStrokeCap(isInk ? canvasKit.StrokeCap.Round : canvasKit.StrokeCap.Butt);
   paint.setColor(skColor(canvasKit, stroke.color, stroke.opacity * opacity));
   drawAlignedStroke(context, node, stroke);
   if (node.type === 'line') {

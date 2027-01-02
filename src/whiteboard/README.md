@@ -29,7 +29,13 @@ commands, renderer and canvas as designs; this folder adds what only boards need
   arrowheads, label chip) with IDs made from the connector's ID;
   `connectors/connectorSettle.ts` rebuilds connectors whose ends changed, inside
   `settleDocument`. `editing/connectorTool.ts` is the C tool.
+- `sections/sections.ts` makes sections, takes in what lies inside a new one and moves
+  dragged elements into or out of sections (`sections/moveIntoSections.ts`, used by the
+  move tool); `sections/sectionTool.ts` is the Shift+S tool.
+- `stamps/stamps.ts` builds stamps and switches their kind; `stamps/stampTool.ts` is the E
+  tool. `ink/inkTool.ts` is the marker (M) and highlighter (Shift+M).
 - `settleBoard.ts` is the one step `settleDocument` calls for all of this.
 
 The panels for boards are in `src/ui/whiteboard`: the empty board state, the + buttons,
-the connector tool's side dots and the Sticky note, Shape and Connector sections.
+the connector tool's side dots, the Sticky note, Shape, Connector, Section and Stamp
+sections, and the stamp and ink tool panels.

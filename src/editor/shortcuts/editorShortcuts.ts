@@ -75,6 +75,15 @@ const TOOLS: readonly Shortcut[] = [
   { id: 'sticky', group: 'tools', combos: [key('KeyS')], run: tool('sticky') },
   { id: 'boardShape', group: 'tools', combos: [key('KeyR')], run: tool('boardShape') },
   { id: 'connector', group: 'tools', combos: [key('KeyC')], run: tool('connector') },
+  { id: 'section', group: 'tools', combos: [{ code: 'KeyS', shift: true }], run: tool('section') },
+  { id: 'stamp', group: 'tools', combos: [key('KeyE')], run: tool('stamp') },
+  { id: 'marker', group: 'tools', combos: [key('KeyM')], run: tool('marker') },
+  {
+    id: 'highlighter',
+    group: 'tools',
+    combos: [{ code: 'KeyM', shift: true }],
+    run: tool('highlighter'),
+  },
 ];
 
 const EDIT: readonly Shortcut[] = [

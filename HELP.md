@@ -145,6 +145,13 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
   each side: starting or ending on a dot attaches to that side, anywhere else the
   connector uses the side facing the other end. Connectors follow elements as they move.
   The Connector section sets the path (straight, elbow, curved), arrowheads and a label.
+- Section (Shift+S): drag to draw a titled area. Elements already inside it join it, and
+  so does anything you drag into it; drag an element out to take it out. Moving the
+  section moves everything in it. The Section panel sets the title and color.
+- Stamp (E): click to put a stamp (thumbs up, heart, star, check, question, +1) on the
+  board. Pick the stamp in the right panel; each stamp keeps your name from Settings.
+- Marker (M) and highlighter (Shift+M): drag to draw freehand. Highlighter ink is wide,
+  see-through and stays behind notes. Pick the color in the right panel.
 - Settings > Whiteboard > Your name signs new notes with your name (kept on this device
   only). Leave it empty for unsigned notes.
 

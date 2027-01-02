@@ -1,5 +1,6 @@
 // Board elements that hold text: sticky notes and board shapes. Both are frames whose
-// text is edited by double-clicking the element, and both are picked whole by a click.
+// text is edited by double-clicking the element, and both are picked whole by a click,
+// as are stamps.
 import type { DxhDocument } from '../../document/documentModel';
 import type { DxhNode, FrameNode, TextNode } from '../../document/nodes/nodeTypes';
 
@@ -13,6 +14,20 @@ export function textHolderOf(document: DxhDocument, node: DxhNode | undefined): 
   if (isTextHolder(node)) return node;
   const parent = document.nodes[node.parentId];
   return isTextHolder(parent) ? parent : null;
+}
+
+/** Board elements picked whole by a click: text holders and stamps. */
+export function isWholeElement(node: DxhNode | undefined): node is FrameNode {
+  if (node?.type !== 'frame') return false;
+  return node.sticky !== undefined || node.boardShape !== undefined || node.stamp !== undefined;
+}
+
+/** The element picked whole that a layer belongs to: itself, or the one it sits in. */
+export function wholeElementOf(document: DxhDocument, node: DxhNode | undefined): FrameNode | null {
+  if (!node) return null;
+  if (isWholeElement(node)) return node;
+  const parent = document.nodes[node.parentId];
+  return isWholeElement(parent) ? parent : null;
 }
 
 /** The holder's text layer: a sticky note's first child, a board shape's second. */

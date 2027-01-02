@@ -205,6 +205,19 @@ group's children (the line, arrowheads and label) are rebuilt from these setting
 the connector or a layer it attaches to changes, so the connector follows moved layers.
 When an attached layer is deleted, that end becomes a free point where it was.
 
+### Sections, stamps and ink (boards)
+
+A section is a frame with `section: { "color": "#rrggbb" }`. Its name is the title shown
+above it, and the elements inside it are its children, so they move with it. Its fill is
+the same color, see-through.
+
+A stamp is a round frame with `stamp: { "kind": ..., "author": ... }`. `kind` is
+`thumbsUp`, `heart`, `star`, `check`, `question` or `plusOne`; `author` is the name from
+Settings and is left out when none was set. The frame's only child draws the symbol.
+
+Freehand ink is a vector layer with `ink: { "brush": "marker" | "highlighter" }`, drawn
+with round ends. Highlighter ink is see-through and kept at the back of its parent.
+
 ### Group (`"type": "group"`)
 
 | Property   | Type        | Meaning                                  |
@@ -446,21 +459,21 @@ Each asset has either `data` or `path`, never both.
 so DXH Studio always opens files made by older versions and upgrades them when they are saved
 again. A file from a newer DXH Studio is not opened (DXH-FILE-004) so nothing in it is lost.
 
-| Version | Changes                                                                                                                                                                |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1       | First version.                                                                                                                                                         |
-| 2       | Frames and rectangles with position, size, rotation, fills and layout grids.                                                                                           |
-|         | Version 1 layers open as frames (if they were frames) or rectangles at 0, 0.                                                                                           |
-| 3       | Ellipse, polygon, star and line layers; gradient and image fills; strokes;                                                                                             |
-|         | shadows and blurs; blend modes. Version 2 layers get `blendMode: "normal"`                                                                                             |
-|         | and no strokes or effects.                                                                                                                                             |
-| 4       | Group layers. Version 3 files have no groups and open unchanged.                                                                                                       |
-| 5       | Vector layers and masks (`isMask`). Version 4 files open unchanged.                                                                                                    |
-| 6       | Text layers. Version 5 files open unchanged.                                                                                                                           |
-| 7       | Constraints, layout sizing and Auto Layout. Version 6 files open unchanged.                                                                                            |
-| 8       | Styles, variables and components. Version 7 files get empty `styles` and a                                                                                             |
-|         | `variables` set with one Default mode.                                                                                                                                 |
-| 9       | Export settings on layers (`exportSettings`). Version 8 files open unchanged.                                                                                          |
-| 10      | Prototype links, scrolling, overlays, flows and presentation settings. Version 9 files open unchanged.                                                                 |
-| 11      | Handoff: Ready for dev marks (`readyForDev`), saved versions (`versions`), data marks (`dataBinding`) and sample data (`sampleData`). Version 10 files open unchanged. |
-| 12      | Whiteboards: sticky notes (`sticky`), shapes (`boardShape`), connectors (`connector`). Version 11 files open unchanged.                                                |
+| Version | Changes                                                                                                                                                                      |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | First version.                                                                                                                                                               |
+| 2       | Frames and rectangles with position, size, rotation, fills and layout grids.                                                                                                 |
+|         | Version 1 layers open as frames (if they were frames) or rectangles at 0, 0.                                                                                                 |
+| 3       | Ellipse, polygon, star and line layers; gradient and image fills; strokes;                                                                                                   |
+|         | shadows and blurs; blend modes. Version 2 layers get `blendMode: "normal"`                                                                                                   |
+|         | and no strokes or effects.                                                                                                                                                   |
+| 4       | Group layers. Version 3 files have no groups and open unchanged.                                                                                                             |
+| 5       | Vector layers and masks (`isMask`). Version 4 files open unchanged.                                                                                                          |
+| 6       | Text layers. Version 5 files open unchanged.                                                                                                                                 |
+| 7       | Constraints, layout sizing and Auto Layout. Version 6 files open unchanged.                                                                                                  |
+| 8       | Styles, variables and components. Version 7 files get empty `styles` and a                                                                                                   |
+|         | `variables` set with one Default mode.                                                                                                                                       |
+| 9       | Export settings on layers (`exportSettings`). Version 8 files open unchanged.                                                                                                |
+| 10      | Prototype links, scrolling, overlays, flows and presentation settings. Version 9 files open unchanged.                                                                       |
+| 11      | Handoff: Ready for dev marks (`readyForDev`), saved versions (`versions`), data marks (`dataBinding`) and sample data (`sampleData`). Version 10 files open unchanged.       |
+| 12      | Whiteboards: sticky notes (`sticky`), shapes (`boardShape`), connectors (`connector`), sections (`section`), stamps (`stamp`), ink (`ink`). Version 11 files open unchanged. |

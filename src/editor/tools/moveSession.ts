@@ -1,16 +1,13 @@
 // Dragging selected layers. The move is snapped to other layers' edges and centers (smart
 // guides) and to whole pixels, shown live, and saved as one "Move layers" step. Holding
-// Alt when the drag starts moves copies instead (duplicateDrag).
-import {
-  previewNodeChanges,
-  updateNodesCommand,
-  type NodeChanges,
-} from '../../document/commands/updateNodes';
+// Alt when the drag starts moves copies instead (duplicateDrag). On boards, dropping
+// elements inside a section puts them in it.
+import { previewNodeChanges, type NodeChanges } from '../../document/commands/updateNodes';
 import { applyToPoint, invert, type Matrix, type Point } from '../../document/geometry/matrix';
 import { parentPageMatrix } from '../../document/geometry/nodeTransform';
 import { unionRects, type Rect } from '../../document/geometry/rect';
 import type { NodeId } from '../../document/nodes/nodeTypes';
-import { messages } from '../../ui/messages';
+import { moveLayersCommand } from '../../whiteboard/sections/moveIntoSections';
 import { visiblePageRect } from '../camera/camera';
 import { useEditorStore } from '../editorStore';
 import { snapRect } from '../snapping/snapRect';
@@ -85,7 +82,7 @@ export function startMoveSession(ids: readonly NodeId[], start: PointerInfo): To
     end() {
       useEditorStore.getState().setGuides([]);
       if (changes && duplicate) duplicate.finish(lastDelta);
-      else if (changes) runCommand(updateNodesCommand(messages.commands.moveLayers, changes));
+      else if (changes) runCommand(moveLayersCommand(changes));
       else showPreview(null);
     },
     cancel: cancelMove,

@@ -87,3 +87,52 @@ export const BOARD_SHAPE_COLORS: readonly string[] = [
   '#d9d9d9',
   ...STICKY_COLORS.map((color) => STICKY_COLOR_VALUES[color]),
 ];
+
+/**
+ * A section is a frame with `section` set: a titled area (its name is the title) whose
+ * children move with it.
+ */
+export interface SectionInfo {
+  readonly color: string;
+}
+
+export const STAMP_KINDS = ['thumbsUp', 'heart', 'star', 'check', 'question', 'plusOne'] as const;
+export type StampKind = (typeof STAMP_KINDS)[number];
+
+/** A stamp is a small round frame with `stamp` set; its children draw the symbol. */
+export interface StampInfo {
+  readonly kind: StampKind;
+  /** Who stamped, from Settings; missing when no name was set. */
+  readonly author?: string;
+}
+
+export type InkBrush = 'marker' | 'highlighter';
+
+/** Freehand ink is a vector layer with `ink` set. Highlighter ink sits below everything. */
+export interface InkInfo {
+  readonly brush: InkBrush;
+}
+
+/** Colors offered for marker ink, as "#rrggbb". */
+export const INK_COLORS: readonly string[] = [
+  '#8a8a8a',
+  '#e5484d',
+  '#f08c00',
+  '#2f9e44',
+  '#1c7ed6',
+  '#7048e8',
+];
+
+/** Colors offered for highlighter ink, drawn see-through. */
+export const HIGHLIGHT_COLORS: readonly string[] = [
+  '#ffe066',
+  '#ff8fab',
+  '#8ce99a',
+  '#74c0fc',
+  '#d0bfff',
+];
+
+/** Colors offered for sections. */
+export const SOFT_COLORS: readonly string[] = STICKY_COLORS.map(
+  (color) => STICKY_COLOR_VALUES[color],
+);

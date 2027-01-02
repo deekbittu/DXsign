@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Phase 4, milestone 4C: sections, stamps, marker and highlighter
+
+- Section tool (Shift+S on boards): titled, colored areas that take in the elements
+  inside them; dragging elements in or out moves them in or out (`section`, format 12).
+- Stamp tool (E on boards): thumbs up, heart, star, check, question and +1 stamps, signed
+  with the name from Settings (`stamp`, format 12).
+- Marker (M) and highlighter (Shift+M) on boards: freehand ink with round ends; highlighter
+  ink is see-through and goes behind everything (`ink`, format 12).
+
 ### Phase 4, milestone 4B: shapes with text and connectors
 
 - Shape tool (R on boards): rectangle, rounded rectangle, ellipse, diamond, triangle and

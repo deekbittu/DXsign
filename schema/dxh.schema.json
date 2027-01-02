@@ -75,7 +75,9 @@
         "type": "array",
         "items": {
           "type": "object",
-          "additionalProperties": { "type": "string" }
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       }
     },
@@ -824,6 +826,32 @@
           "properties": {
             "shape": {
               "enum": ["rectangle", "rounded", "ellipse", "diamond", "triangle", "bubble"]
+            }
+          }
+        },
+        "section": {
+          "description": "Boards: this frame is a titled section; its name is the title and its children move with it.",
+          "type": "object",
+          "required": ["color"],
+          "additionalProperties": false,
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          }
+        },
+        "stamp": {
+          "description": "Boards: this frame is a stamp. Its only child draws the symbol.",
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": ["thumbsUp", "heart", "star", "check", "question", "plusOne"]
+            },
+            "author": {
+              "type": "string"
             }
           }
         }
@@ -1995,12 +2023,24 @@
           "required": ["start", "end", "route", "startArrow", "endArrow", "label"],
           "additionalProperties": false,
           "properties": {
-            "start": { "$ref": "#/$defs/connectorEnd" },
-            "end": { "$ref": "#/$defs/connectorEnd" },
-            "route": { "enum": ["straight", "elbow", "curved"] },
-            "startArrow": { "type": "boolean" },
-            "endArrow": { "type": "boolean" },
-            "label": { "type": "string" }
+            "start": {
+              "$ref": "#/$defs/connectorEnd"
+            },
+            "end": {
+              "$ref": "#/$defs/connectorEnd"
+            },
+            "route": {
+              "enum": ["straight", "elbow", "curved"]
+            },
+            "startArrow": {
+              "type": "boolean"
+            },
+            "endArrow": {
+              "type": "boolean"
+            },
+            "label": {
+              "type": "string"
+            }
           }
         },
         "reactions": {
@@ -2269,6 +2309,17 @@
         "scrollBehavior": {
           "description": "Inside a scrolling frame: fixed layers stay put (missing: scrolls).",
           "enum": ["scrolls", "fixed"]
+        },
+        "ink": {
+          "description": "Boards: freehand ink. Highlighter ink is kept at the back of its parent.",
+          "type": "object",
+          "required": ["brush"],
+          "additionalProperties": false,
+          "properties": {
+            "brush": {
+              "enum": ["marker", "highlighter"]
+            }
+          }
         }
       }
     },
@@ -2751,8 +2802,12 @@
           "required": ["nodeId", "side"],
           "additionalProperties": false,
           "properties": {
-            "nodeId": { "type": "string" },
-            "side": { "enum": ["top", "right", "bottom", "left", "auto"] }
+            "nodeId": {
+              "type": "string"
+            },
+            "side": {
+              "enum": ["top", "right", "bottom", "left", "auto"]
+            }
           }
         },
         {
@@ -2760,8 +2815,12 @@
           "required": ["x", "y"],
           "additionalProperties": false,
           "properties": {
-            "x": { "type": "number" },
-            "y": { "type": "number" }
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
           }
         }
       ]

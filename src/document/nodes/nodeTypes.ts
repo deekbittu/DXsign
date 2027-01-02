@@ -5,7 +5,14 @@ import type { ModeId, StyleLinks, VariableBindings } from '../library/libraryTyp
 import type { Constraints, LayoutGrid, LayoutSizing, AutoLayout } from './layoutTypes';
 import type { Effect, Paint, Stroke } from './paintTypes';
 import type { DataBinding } from './dataTypes';
-import type { BoardShapeInfo, ConnectorInfo, StickyInfo } from '../../whiteboard/model/boardTypes';
+import type {
+  BoardShapeInfo,
+  ConnectorInfo,
+  InkInfo,
+  SectionInfo,
+  StampInfo,
+  StickyInfo,
+} from '../../whiteboard/model/boardTypes';
 import type {
   FrameScrolling,
   OverlaySettings,
@@ -181,6 +188,10 @@ export interface FrameNode extends NodeBase {
   readonly sticky?: StickyInfo;
   /** On boards: this frame is a shape with text. */
   readonly boardShape?: BoardShapeInfo;
+  /** On boards: this frame is a titled section. */
+  readonly section?: SectionInfo;
+  /** On boards: this frame is a stamp. */
+  readonly stamp?: StampInfo;
 }
 
 /** A point of a vector path. Handles are absolute positions; a missing handle means a sharp corner. */
@@ -206,6 +217,8 @@ export interface VectorNode extends NodeBase {
   readonly type: 'vector';
   readonly paths: readonly VectorPath[];
   readonly fillRule: FillRule;
+  /** On boards: freehand marker or highlighter ink. */
+  readonly ink?: InkInfo;
 }
 
 /** How a text layer's box follows its text. */

@@ -18,7 +18,11 @@ export type ToolId =
   | 'text'
   | 'sticky'
   | 'boardShape'
-  | 'connector';
+  | 'connector'
+  | 'section'
+  | 'stamp'
+  | 'marker'
+  | 'highlighter';
 
 export interface ViewOptions {
   readonly showRulers: boolean;

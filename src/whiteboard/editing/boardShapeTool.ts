@@ -17,7 +17,7 @@ import { BOARD_SHAPE_SIZE, createBoardShapeNodes } from '../shapes/boardShapes';
 import { useBoardStore } from './boardStore';
 import { editHolderText } from './holderEditing';
 
-function boxBetween(origin: Point, info: PointerInfo) {
+export function boxBetween(origin: Point, info: PointerInfo) {
   const end = snapPoint(info.page);
   let width = end.x - origin.x;
   let height = end.y - origin.y;

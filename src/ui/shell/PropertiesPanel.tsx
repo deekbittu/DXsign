@@ -1,5 +1,6 @@
 // Right panel: properties of the selected layers. While the frame tool is active with
-// nothing selected it lists frame sizes; otherwise it shows an empty state. Prototype and
+// nothing selected it lists frame sizes (the stamp, marker and highlighter tools show
+// their own picks); otherwise it shows an empty state. Prototype and
 // Inspect modes show their own panels instead; the mode switch sits on top. Boards have
 // only Design mode, so they show no switch.
 import { View } from '@adobe/react-spectrum';
@@ -15,12 +16,16 @@ import { ModeSwitch } from '../prototype/ModeSwitch';
 import { InspectPanel } from '../inspect/InspectPanel';
 import { usePrototypeModeStore } from '../../prototype/editing/prototypeMode';
 import { useIsBoard } from '../../whiteboard/editing/boardMode';
+import { StampToolPanel } from '../whiteboard/StampPanel';
+import { InkToolPanel } from '../whiteboard/InkToolPanel';
 
 function PanelContent() {
   const nodes = useSelectedNodes();
   const tool = useEditorStore((state) => state.tool);
   if (nodes.length > 0) return <SelectionProperties nodes={nodes} />;
   if (tool === 'frame') return <FramePresetsSection />;
+  if (tool === 'stamp') return <StampToolPanel />;
+  if (tool === 'marker' || tool === 'highlighter') return <InkToolPanel brush={tool} />;
   return (
     <EmptyState
       illustration={<SelectionIllustration />}

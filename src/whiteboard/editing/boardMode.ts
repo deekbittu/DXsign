@@ -10,6 +10,10 @@ export const BOARD_TOOLS: readonly ToolId[] = [
   'sticky',
   'boardShape',
   'connector',
+  'section',
+  'stamp',
+  'marker',
+  'highlighter',
   'text',
   'hand',
 ];
@@ -32,6 +36,10 @@ const BOARD_ONLY_SHORTCUTS: ReadonlySet<ShortcutId> = new Set<ShortcutId>([
   'sticky',
   'boardShape',
   'connector',
+  'section',
+  'stamp',
+  'marker',
+  'highlighter',
 ]);
 
 export function isBoardOpen(): boolean {

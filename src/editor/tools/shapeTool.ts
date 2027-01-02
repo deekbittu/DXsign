@@ -15,6 +15,7 @@ import {
 } from '../../document/nodes/createNode';
 import type { DxhNode } from '../../document/nodes/nodeTypes';
 import { messages } from '../../ui/messages';
+import { isWholeElement } from '../../whiteboard/model/textHolders';
 import { useEditorStore, type ShapeToolId } from '../editorStore';
 import {
   currentDocument,
@@ -41,9 +42,13 @@ export function parentFrameAt(point: Point): DxhNode | null {
   const document = currentDocument();
   const scene = syncedScene();
   const hits = scene.query({ x: point.x, y: point.y, width: 0, height: 0 }).reverse();
+  // Board notes, shapes and stamps are frames too, but nothing is drawn into them.
   const frame = hits.find(
     (item) =>
-      item.node.type === 'frame' && item.node.parentId === currentPageId() && !item.node.locked,
+      item.node.type === 'frame' &&
+      item.node.parentId === currentPageId() &&
+      !item.node.locked &&
+      !isWholeElement(item.node),
   );
   return frame ? (document.nodes[frame.node.id] ?? null) : null;
 }

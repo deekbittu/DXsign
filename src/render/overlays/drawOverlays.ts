@@ -2,6 +2,7 @@
 // names and Ready for dev badges, smart guides, the selection box (or a path's points while they are edited) and
 // the selection rectangle. In Prototype mode the selection has no handles, and links are
 // drawn instead; in Inspect mode, measurements to the hovered layer.
+import { isWholeElement } from '../../whiteboard/model/textHolders';
 import type { DxhDocument } from '../../document/documentModel';
 import { childIdsOf } from '../../document/nodes/nodeTree';
 import { selectionFrame } from '../../editor/selection/selectionFrame';
@@ -70,7 +71,7 @@ export function drawOverlays(
   // Sticky notes and board shapes are frames too, but titles above them would be noise.
   const topLevelFrames = childIdsOf(document, pageId).filter((id) => {
     const node = document.nodes[id];
-    return node?.type === 'frame' && node.sticky === undefined && node.boardShape === undefined;
+    return node?.type === 'frame' && !isWholeElement(node);
   });
   drawFrameLabels(painter, scene, topLevelFrames, selected, colors);
   const readyFrames = topLevelFrames.filter((id) => isReadyForDev(document.nodes[id]));

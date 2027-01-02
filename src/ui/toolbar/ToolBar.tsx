@@ -13,6 +13,9 @@ import Hand from '@spectrum-icons/workflow/Hand';
 import NoteAdd from '@spectrum-icons/workflow/NoteAdd';
 import Shapes from '@spectrum-icons/workflow/Shapes';
 import GraphPathing from '@spectrum-icons/workflow/GraphPathing';
+import Stamp from '@spectrum-icons/workflow/Stamp';
+import AnnotatePen from '@spectrum-icons/workflow/AnnotatePen';
+import Brush from '@spectrum-icons/workflow/Brush';
 import Line from '@spectrum-icons/workflow/Line';
 import Polygon from '@spectrum-icons/workflow/Polygon';
 import Rectangle from '@spectrum-icons/workflow/Rectangle';
@@ -49,6 +52,10 @@ const BOARD_ONLY_BUTTONS: readonly ToolButton[] = [
   { id: 'sticky', label: messages.tools.sticky, icon: <NoteAdd /> },
   { id: 'boardShape', label: messages.tools.boardShape, icon: <Shapes /> },
   { id: 'connector', label: messages.tools.connector, icon: <GraphPathing /> },
+  { id: 'section', label: messages.tools.section, icon: <Artboard /> },
+  { id: 'stamp', label: messages.tools.stamp, icon: <Stamp /> },
+  { id: 'marker', label: messages.tools.marker, icon: <AnnotatePen /> },
+  { id: 'highlighter', label: messages.tools.highlighter, icon: <Brush /> },
 ];
 const ALL_BUTTONS = [...TOOL_BUTTONS, ...BOARD_ONLY_BUTTONS];
 
