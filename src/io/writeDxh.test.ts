@@ -6,7 +6,7 @@ describe('writeDxh', () => {
   it('writes pretty-printed JSON with clear property names and a final newline', () => {
     const text = writeDxh(createDocument('Poster'));
     expect(text.endsWith('}\n')).toBe(true);
-    expect(text).toContain('\n  "formatVersion": 11,\n');
+    expect(text).toContain('\n  "formatVersion": 12,\n');
     expect(text).toContain('"name": "Poster"');
   });
 });

@@ -72,6 +72,7 @@ const TOOLS: readonly Shortcut[] = [
   { id: 'pen', group: 'tools', combos: [key('KeyP')], run: tool('pen') },
   { id: 'pencil', group: 'tools', combos: [key('KeyP', false, true)], run: tool('pencil') },
   { id: 'text', group: 'tools', combos: [key('KeyT')], run: tool('text') },
+  { id: 'sticky', group: 'tools', combos: [key('KeyS')], run: tool('sticky') },
 ];
 
 const EDIT: readonly Shortcut[] = [

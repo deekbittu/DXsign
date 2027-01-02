@@ -7,6 +7,7 @@ import { startOfflineSupport } from './ui/feedback/offlineSupport';
 import { getProblemReporter, showProblemToast } from './ui/feedback/problems';
 import { installTransitionCleanup } from './ui/overlays/transitionCleanup';
 import { syncColorSchemePreference } from './ui/theme/themePreference';
+import { syncAuthorNamePreference } from './whiteboard/editing/authorPreference';
 import './ui/theme/pageReset.css';
 
 const ROOT_ELEMENT_ID = 'root';
@@ -14,6 +15,7 @@ const ROOT_ELEMENT_ID = 'root';
 function mountApp() {
   installGlobalErrorHandlers(window, getProblemReporter(), showProblemToast);
   void syncColorSchemePreference();
+  void syncAuthorNamePreference();
   startOfflineSupport();
   installTransitionCleanup(document);
   const rootElement = document.getElementById(ROOT_ELEMENT_ID);

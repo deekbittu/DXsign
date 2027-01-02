@@ -1,7 +1,8 @@
 // Every properties section for the selected layers. With several layers selected, a note
 // explains that changes apply to all of them. Groups have no look of their own, so they
 // show only position, size and layer settings. Text layers add the Text section, frames
-// the Auto Layout section; constraints and sizing show where they apply.
+// the Auto Layout section; constraints and sizing show where they apply. Sticky notes
+// show their color and author, position and size, and layer settings.
 import { selectVisibleDocument, useDocumentStore } from '../../document/documentStore';
 import type { DxhNode } from '../../document/nodes/nodeTypes';
 import { messages } from '../messages';
@@ -18,8 +19,28 @@ import { StrokesSection } from './StrokesSection';
 import { TextSection } from './TextSection';
 import { TransformSection } from './TransformSection';
 import { VariablesSection } from './VariablesSection';
+import { StickySection } from '../whiteboard/StickySection';
+import { isSticky } from '../../whiteboard/stickies/stickyFit';
+
+function StickyProperties({ nodes }: { readonly nodes: readonly DxhNode[] }) {
+  const stickies = nodes.filter(isSticky);
+  return (
+    <>
+      <StickySection stickies={stickies} />
+      <AlignSection nodes={nodes} />
+      <TransformSection nodes={nodes} />
+      <LayerSection nodes={nodes} />
+      <ExportSection nodes={nodes} />
+    </>
+  );
+}
 
 export function SelectionProperties({ nodes }: { readonly nodes: readonly DxhNode[] }) {
+  if (nodes.length > 0 && nodes.every(isSticky)) return <StickyProperties nodes={nodes} />;
+  return <DesignProperties nodes={nodes} />;
+}
+
+function DesignProperties({ nodes }: { readonly nodes: readonly DxhNode[] }) {
   const hasFills = nodes.some((node) => node.type !== 'line');
   const onlyGroups = nodes.every((node) => node.type === 'group');
   const textNodes = nodes.filter((node) => node.type === 'text');

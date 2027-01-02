@@ -15,7 +15,7 @@ import { pageMatrix } from '../../document/geometry/nodeTransform';
 import { messages } from '../../ui/messages';
 import { pageToScreen } from '../camera/camera';
 import { useEditorStore } from '../editorStore';
-import { finishTextEditing, updateEditedText } from './textEditing';
+import { finishTextEditing, selectionAfterEditing, updateEditedText } from './textEditing';
 import { useTextEditStore } from './textEditState';
 
 /** At least 16 px so phone browsers don't zoom the page when the field gets focus. */
@@ -60,7 +60,7 @@ function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
   const id = useTextEditStore.getState().original?.id;
   finishTextEditing();
   if (id && useDocumentStore.getState().history.document.nodes[id])
-    useEditorStore.getState().select([id]);
+    useEditorStore.getState().select([selectionAfterEditing(id)]);
 }
 
 /**

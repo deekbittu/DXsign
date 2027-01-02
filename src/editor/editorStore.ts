@@ -7,7 +7,8 @@ import { DEFAULT_CAMERA, type Camera, type ViewportSize } from './camera/camera'
 import type { SnapGuide } from './snapping/snapTypes';
 
 export type ShapeToolId = 'frame' | 'rectangle' | 'ellipse' | 'polygon' | 'star';
-export type ToolId = 'move' | 'hand' | ShapeToolId | 'line' | 'arrow' | 'pen' | 'pencil' | 'text';
+export type ToolId =
+  'move' | 'hand' | ShapeToolId | 'line' | 'arrow' | 'pen' | 'pencil' | 'text' | 'sticky';
 
 export interface ViewOptions {
   readonly showRulers: boolean;

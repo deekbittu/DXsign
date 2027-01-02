@@ -1,5 +1,6 @@
 // Dragging selected layers. The move is snapped to other layers' edges and centers (smart
-// guides) and to whole pixels, shown live, and saved as one "Move layers" step.
+// guides) and to whole pixels, shown live, and saved as one "Move layers" step. Holding
+// Alt when the drag starts moves copies instead (duplicateDrag).
 import {
   previewNodeChanges,
   updateNodesCommand,
@@ -16,6 +17,7 @@ import { snapRect } from '../snapping/snapRect';
 import { collectSnapTargets, snapThreshold } from '../snapping/snapTargets';
 import { ALL_EDGES } from '../snapping/snapTypes';
 import { currentDocument, runCommand, showPreview, syncedScene } from './editorContext';
+import { startDuplicateDrag } from './duplicateDrag';
 import { hasDragged, type PointerInfo, type ToolSession } from './toolTypes';
 
 /** Turns a page-space move into the same move in a parent's coordinates. */
@@ -38,13 +40,22 @@ function snappedDelta(start: Rect, raw: Point, targets: ReturnType<typeof collec
   return { delta: { x: deltaX, y: deltaY }, guides: snap.guides };
 }
 
-export function startMoveSession(ids: readonly NodeId[], start: PointerInfo): ToolSession {
-  const document = currentDocument();
+/** Where the dragged layers start, and what they snap to. */
+function dragSetup(ids: readonly NodeId[]) {
   const scene = syncedScene();
   const { camera, viewport } = useEditorStore.getState();
-  const startBounds = unionRects(ids.flatMap((id) => scene.get(id)?.bounds ?? []));
-  const targets = collectSnapTargets(document, scene, ids, visiblePageRect(camera, viewport));
+  return {
+    startBounds: unionRects(ids.flatMap((id) => scene.get(id)?.bounds ?? [])),
+    targets: collectSnapTargets(currentDocument(), scene, ids, visiblePageRect(camera, viewport)),
+  };
+}
+
+export function startMoveSession(ids: readonly NodeId[], start: PointerInfo): ToolSession {
+  const document = currentDocument();
+  const { startBounds, targets } = dragSetup(ids);
   let changes: NodeChanges | null = null;
+  let lastDelta: Point = { x: 0, y: 0 };
+  const duplicate = start.altKey ? startDuplicateDrag(document, ids) : null;
   const layers = ids.flatMap((id) => {
     const node = document.nodes[id];
     return node ? [{ node, pageToParent: invert(parentPageMatrix(document, node)) }] : [];
@@ -65,17 +76,23 @@ export function startMoveSession(ids: readonly NodeId[], start: PointerInfo): To
       const raw = { x: info.page.x - start.page.x, y: info.page.y - start.page.y };
       const { delta, guides } = snappedDelta(startBounds, raw, targets);
       changes = changesFor(delta);
+      lastDelta = delta;
       useEditorStore.getState().setGuides(guides);
-      showPreview(previewNodeChanges(document, changes));
+      showPreview(
+        duplicate ? duplicate.preview(document, delta) : previewNodeChanges(document, changes),
+      );
     },
     end() {
       useEditorStore.getState().setGuides([]);
-      if (changes) runCommand(updateNodesCommand(messages.commands.moveLayers, changes));
+      if (changes && duplicate) duplicate.finish(lastDelta);
+      else if (changes) runCommand(updateNodesCommand(messages.commands.moveLayers, changes));
       else showPreview(null);
     },
-    cancel() {
-      useEditorStore.getState().setGuides([]);
-      showPreview(null);
-    },
+    cancel: cancelMove,
   };
+}
+
+function cancelMove(): void {
+  useEditorStore.getState().setGuides([]);
+  showPreview(null);
 }

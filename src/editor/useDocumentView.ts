@@ -1,13 +1,14 @@
 // Starts each opened or new document with a fresh view: its first page, nothing selected,
 // and every layer in sight (zoom to fit) as soon as the canvas has a size. After any
 // change (undo included), it drops selected layers that no longer exist and leaves a page
-// that was deleted.
+// that was deleted. Boards always open in Design mode, since they have no other mode.
 import { useEffect, useRef } from 'react';
 import type { DxhDocument } from '../document/documentModel';
 import { useDocumentStore } from '../document/documentStore';
 import { pageIdOf } from '../document/geometry/nodeTransform';
 import { zoomToFit } from './actions/viewActions';
 import { useEditorStore } from './editorStore';
+import { setEditorMode } from '../prototype/editing/prototypeMode';
 
 function keepEditorInStep(document: DxhDocument): void {
   const editor = useEditorStore.getState();
@@ -29,8 +30,9 @@ export function useDocumentView(): void {
   const fittedLoad = useRef(-1);
 
   useEffect(() => {
-    const firstPageId = useDocumentStore.getState().history.document.pages[0]?.id ?? '';
-    useEditorStore.getState().reset(firstPageId);
+    const { document } = useDocumentStore.getState().history;
+    useEditorStore.getState().reset(document.pages[0]?.id ?? '');
+    if (document.type === 'board') setEditorMode('design');
   }, [loadCount]);
 
   useEffect(

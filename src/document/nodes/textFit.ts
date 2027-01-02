@@ -18,6 +18,11 @@ export function setTextMeasurer(next: TextMeasurer | null): void {
   measurer = next;
 }
 
+/** Measures text with the registered measurer, or null before fonts are ready. */
+export function measureText(node: TextNode, maxWidth: number | null): TextSize | null {
+  return measurer ? measurer(node, maxWidth) : null;
+}
+
 function sizingAfter(node: TextNode, change: Partial<DxhNode>): TextNode['sizing'] {
   if ('sizing' in change) return node.sizing;
   if ('height' in change && node.sizing !== 'fixed') return 'fixed';

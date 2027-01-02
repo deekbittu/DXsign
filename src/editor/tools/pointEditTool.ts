@@ -15,6 +15,8 @@ import {
   movePoint,
   type PointHit,
 } from '../vector/pointEditing';
+import { isSticky } from '../../whiteboard/stickies/stickyFit';
+import { editSticky } from '../../whiteboard/stickies/stickyActions';
 import { startTextEditing } from '../text/textEditing';
 import { usePointEditStore } from '../vector/pointEditState';
 import { currentDocument, runCommand, showPreview } from './editorContext';
@@ -97,6 +99,10 @@ export function startPointEditing(): boolean {
   if (others.length > 0 || !node || node.locked) return false;
   if (node.type === 'text') {
     startTextEditing(node, false);
+    return true;
+  }
+  if (isSticky(node)) {
+    editSticky(node.id);
     return true;
   }
   if (node.type !== 'vector') return false;

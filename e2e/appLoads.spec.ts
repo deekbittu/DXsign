@@ -71,7 +71,8 @@ test('the canvas is drawn by CanvasKit in the theme color', async ({ page }) => 
 });
 
 function themeRootOf(page: Page): Locator {
-  return page.locator('.dxsign-theme');
+  // A toast or tooltip can open its own themed layer; the app's root comes first.
+  return page.locator('.dxsign-theme').first();
 }
 
 test('renaming the document shows unsaved changes', async ({ page }) => {

@@ -8,7 +8,7 @@ import type { Flow, PresentationSettings } from '../prototype/model/reactionType
 
 export type { DxhNode, NodeId } from './nodes/nodeTypes';
 
-export const CURRENT_FORMAT_VERSION = 11;
+export const CURRENT_FORMAT_VERSION = 12;
 
 export type PageId = string;
 export type AssetId = string;

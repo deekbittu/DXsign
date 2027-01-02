@@ -18,6 +18,13 @@ describe('createDocument', () => {
     expect(document.id).toMatch(/^doc_[A-Za-z0-9_-]{16}$/);
   });
 
+  it('creates a board with one page named Board', () => {
+    const document = createDocument(messages.document.untitledBoardName, 'board');
+    expect(document.type).toBe('board');
+    expect(document.name).toBe(messages.document.untitledBoardName);
+    expect(document.pages[0]?.name).toBe(messages.document.firstBoardPageName);
+  });
+
   it('survives a JSON round trip unchanged', () => {
     const document = createDocument('Poster');
     expect(JSON.parse(JSON.stringify(document))).toEqual(document);

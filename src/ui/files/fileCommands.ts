@@ -81,7 +81,15 @@ async function showOpenedFile(opened: OpenedTextFile): Promise<void> {
 
 export function newDesign(): Promise<void> {
   return afterUnsavedCheck(() => {
-    startNewDocument();
+    startNewDocument('design');
+    useViewStore.getState().showView('editor');
+    return Promise.resolve();
+  });
+}
+
+export function newBoard(): Promise<void> {
+  return afterUnsavedCheck(() => {
+    startNewDocument('board');
     useViewStore.getState().showView('editor');
     return Promise.resolve();
   });

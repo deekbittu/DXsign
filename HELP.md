@@ -124,6 +124,23 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
   project export uses them too, and Use made-up data (or Ctrl+Z) takes them out.
 - Press Shift+I again to go back to Design mode.
 
+### Whiteboards
+
+- Press Create new board on the start screen, or File > New board. A board has its own
+  tools: Move (V), Sticky note (S), Text (T) and Hand (H). It has no Prototype or Inspect
+  mode.
+- An empty board says so; press Add sticky note to add one in the middle of the view. With
+  the Sticky note tool, click where the note should go. Type straight away; Escape
+  finishes. Double-click a note (or press Enter) to change its text. The text gets smaller
+  as you write more, so it always fits.
+- Select one note to see + buttons on its four sides: each adds a note of the same size
+  and color on that side. Hold Alt and drag any layer to drag a copy instead.
+- The Sticky note section in the properties panel changes the paper color of the selected
+  notes; new notes use the last color you picked. Notes are named after their text in the
+  Layers panel.
+- Settings > Whiteboard > Your name signs new notes with your name (kept on this device
+  only). Leave it empty for unsigned notes.
+
 ### Import and export
 
 - File > Import (Ctrl+Shift+K), or drop files on the canvas: PNG, JPG, WebP, SVG and PDF.

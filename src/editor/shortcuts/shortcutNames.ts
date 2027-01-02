@@ -15,6 +15,7 @@ export type ShortcutId =
   | 'pen'
   | 'pencil'
   | 'text'
+  | 'sticky'
   | 'flatten'
   | 'editPoints'
   | 'undo'

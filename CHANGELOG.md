@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Phase 4, milestone 4A: boards and sticky notes
+
+- Create new board (start screen) and File > New board: whiteboard documents
+  (`"type": "board"`) with their own tools (Move, Sticky note S, Text, Hand), no Prototype
+  or Inspect mode, no Present button and no design exports.
+- Empty board state "Your board is empty." with Add sticky note.
+- Sticky notes in eight colors with an author label, text that shrinks to fit, + buttons
+  to add the next note on any side, and a Sticky note section for the color. Notes are
+  named after their text. Format version 12 (`sticky` on frames); version 11 files open
+  unchanged.
+- Alt+drag duplicates layers (boards and designs).
+- Settings > Whiteboard > Your name, kept on this device.
+
 ### Phase 3, milestone 3G: offline HTML prototype with sample data
 
 - File > Export HTML prototype…: one HTML file that works offline in any browser, with

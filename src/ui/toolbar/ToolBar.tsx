@@ -1,6 +1,7 @@
 // The tool buttons in the top bar. The current tool is highlighted; each button's
 // label (shown as a tooltip) includes its keyboard shortcut. In Inspect mode only the
-// move and hand tools can be chosen, since nothing is drawn there.
+// move and hand tools can be chosen, since nothing is drawn there. Boards show their own,
+// shorter set of tools.
 import { ActionGroup, Item, Text } from '@adobe/react-spectrum';
 import Anchor from '@spectrum-icons/workflow/Anchor';
 import ArrowUpRight from '@spectrum-icons/workflow/ArrowUpRight';
@@ -9,6 +10,7 @@ import Draw from '@spectrum-icons/workflow/Draw';
 import Artboard from '@spectrum-icons/workflow/Artboard';
 import Ellipse from '@spectrum-icons/workflow/Ellipse';
 import Hand from '@spectrum-icons/workflow/Hand';
+import NoteAdd from '@spectrum-icons/workflow/NoteAdd';
 import Line from '@spectrum-icons/workflow/Line';
 import Polygon from '@spectrum-icons/workflow/Polygon';
 import Rectangle from '@spectrum-icons/workflow/Rectangle';
@@ -18,6 +20,7 @@ import type { Key, ReactElement } from 'react';
 import { useEditorStore, type ToolId } from '../../editor/editorStore';
 import { messages } from '../messages';
 import { usePrototypeModeStore } from '../../prototype/editing/prototypeMode';
+import { BOARD_TOOLS, useIsBoard } from '../../whiteboard/editing/boardMode';
 
 interface ToolButton {
   readonly id: ToolId;
@@ -40,18 +43,30 @@ const TOOL_BUTTONS: readonly ToolButton[] = [
   { id: 'hand', label: messages.tools.hand, icon: <Hand /> },
 ];
 
+const STICKY_BUTTON: ToolButton = {
+  id: 'sticky',
+  label: messages.tools.sticky,
+  icon: <NoteAdd />,
+};
+
+const BOARD_BUTTONS: readonly ToolButton[] = BOARD_TOOLS.flatMap((id) => {
+  const button = id === 'sticky' ? STICKY_BUTTON : TOOL_BUTTONS.find((each) => each.id === id);
+  return button ? [button] : [];
+});
+
 const DRAWING_TOOLS = TOOL_BUTTONS.map((button) => button.id).filter(
   (id) => id !== 'move' && id !== 'hand',
 );
 
 function isToolId(key: Key): key is ToolId {
-  return TOOL_BUTTONS.some((button) => button.id === key);
+  return [...TOOL_BUTTONS, STICKY_BUTTON].some((button) => button.id === key);
 }
 
 export function ToolBar() {
   const tool = useEditorStore((state) => state.tool);
   const setTool = useEditorStore((state) => state.setTool);
   const isInspect = usePrototypeModeStore((state) => state.mode === 'inspect');
+  const isBoard = useIsBoard();
   return (
     <ActionGroup
       aria-label={messages.tools.groupLabel}
@@ -66,7 +81,7 @@ export function ToolBar() {
         const [key] = [...keys];
         if (key !== undefined && isToolId(key)) setTool(key);
       }}
-      items={TOOL_BUTTONS}
+      items={isBoard ? BOARD_BUTTONS : TOOL_BUTTONS}
     >
       {(button) => (
         <Item key={button.id} textValue={button.label} aria-label={button.label}>

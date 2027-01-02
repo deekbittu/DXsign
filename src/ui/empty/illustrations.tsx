@@ -69,3 +69,14 @@ export function RecentFilesIllustration() {
     </Illustration>
   );
 }
+
+/** Two overlapping notes, the front one with a folded corner: an empty board. */
+export function BoardIllustration() {
+  return (
+    <Illustration>
+      <path d="M22 30h36v36H22z" strokeDasharray="4 5" />
+      <path d="M38 42h36v26l-10 10H38z" />
+      <path d="M64 78V68h10" />
+    </Illustration>
+  );
+}

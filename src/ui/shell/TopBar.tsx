@@ -1,4 +1,5 @@
 // Top bar: logo, File and Edit menus, document name, tools, Present and app-level buttons.
+// Boards have nothing to present, so they show no Present button.
 import { Flex, View } from '@adobe/react-spectrum';
 import { DxsignLogo } from '../brand/DxsignLogo';
 import { EditMenu } from '../files/EditMenu';
@@ -13,10 +14,12 @@ import { SettingsButton } from '../settings/SettingsDialog';
 import { ThemeToggleButton } from '../theme/ThemeToggleButton';
 import { ToolBar } from '../toolbar/ToolBar';
 import { DocumentNameField } from './DocumentNameField';
+import { useIsBoard } from '../../whiteboard/editing/boardMode';
 
 const TOP_BAR_LOGO_SIZE = 24;
 
 export function TopBar() {
+  const isBoard = useIsBoard();
   return (
     <View
       gridArea="top"
@@ -32,7 +35,7 @@ export function TopBar() {
         <DocumentNameField />
         <ToolBar />
         <Flex marginStart="auto" alignItems="center">
-          <PresentButton />
+          {isBoard ? null : <PresentButton />}
           <ThemeToggleButton />
           <SettingsButton />
         </Flex>

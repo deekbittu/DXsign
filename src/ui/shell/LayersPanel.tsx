@@ -14,6 +14,7 @@ import { ReadyFilter, usePageHasReadyFrames } from '../layers/ReadyFilter';
 import { AssetsPanel } from '../library/AssetsPanel';
 import { ChoiceGroup } from '../properties/ChoiceGroup';
 import { messages } from '../messages';
+import { useIsBoard } from '../../whiteboard/editing/boardMode';
 
 const TABS = { layers: messages.library.layersTab, assets: messages.library.assetsTab };
 
@@ -29,6 +30,7 @@ function usePageHasLayers(): boolean {
 export function LayersPanel() {
   const hasLayers = usePageHasLayers();
   const hasReady = usePageHasReadyFrames();
+  const isBoard = useIsBoard();
   const [tab, setTab] = useState<keyof typeof TABS>('layers');
   return (
     <View gridArea="layers" backgroundColor="gray-75" borderEndWidth="thin" borderColor="default">
@@ -51,7 +53,9 @@ export function LayersPanel() {
             <EmptyState
               illustration={<LayersIllustration />}
               title={messages.emptyStates.layers.title}
-              next={messages.emptyStates.layers.hint}
+              next={
+                isBoard ? messages.emptyStates.layers.boardHint : messages.emptyStates.layers.hint
+              }
             />
           )}
         </View>

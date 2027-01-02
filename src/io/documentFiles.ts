@@ -3,6 +3,7 @@
 // their plain-language description so the UI can show where the file is broken.
 import { selectDocument, useDocumentStore } from '../document/documentStore';
 import { createDocument } from '../document/createDocument';
+import type { DocumentType } from '../document/documentModel';
 import { getPlatform } from '../platform/getPlatform';
 import type { FilePickerOptions, FileLocation, OpenedTextFile } from '../platform/platformAdapter';
 import { getProblemReporter } from '../ui/feedback/problems';
@@ -56,8 +57,10 @@ async function keepFileVersions(documentId: string, versions: readonly DxhFileVe
   }
 }
 
-export function startNewDocument(): void {
-  useDocumentStore.getState().loadDocument(createDocument());
+export function startNewDocument(type: DocumentType = 'design'): void {
+  const name =
+    type === 'board' ? messages.document.untitledBoardName : messages.document.untitledName;
+  useDocumentStore.getState().loadDocument(createDocument(name, type));
   useCurrentFileStore.getState().setLocation(null);
 }
 

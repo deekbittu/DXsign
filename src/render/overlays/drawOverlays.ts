@@ -67,9 +67,11 @@ export function drawOverlays(
   if (overlay.hoveredId && !selected.has(overlay.hoveredId) && !measures) {
     drawHover(painter, scene, overlay.hoveredId, colors);
   }
-  const topLevelFrames = childIdsOf(document, pageId).filter(
-    (id) => document.nodes[id]?.type === 'frame',
-  );
+  // Sticky notes are frames too, but a title above every note would only add noise.
+  const topLevelFrames = childIdsOf(document, pageId).filter((id) => {
+    const node = document.nodes[id];
+    return node?.type === 'frame' && node.sticky === undefined;
+  });
   drawFrameLabels(painter, scene, topLevelFrames, selected, colors);
   const readyFrames = topLevelFrames.filter((id) => isReadyForDev(document.nodes[id]));
   drawReadyBadges(painter, scene, readyFrames, colors);

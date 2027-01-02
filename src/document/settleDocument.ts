@@ -1,13 +1,15 @@
 // Everything that follows from an edit, in order: style and variable values are copied
 // into linked layers, instances are rebuilt from their components, constraints and Auto
-// Layout place layers, then prototype links to deleted layers are dropped. Every command (through editCommand) and every live preview
-// runs this, so no command has to think about any of it, and running it twice is harmless.
+// Layout place layers, sticky notes fit their text, then prototype links to deleted
+// layers are dropped. Every command (through editCommand) and every live preview runs
+// this, so no command has to think about any of it, and running it twice is harmless.
 import { syncInstances } from './components/instanceSync';
 import type { DxhDocument } from './documentModel';
 import { settleLayout } from './layout/settleLayout';
 import { syncLibrary } from './library/syncLibrary';
 import type { NodeId } from './nodes/nodeTypes';
 import { dropBrokenLinks } from '../prototype/model/reactionCleanup';
+import { settleStickies } from '../whiteboard/stickies/stickyFit';
 
 /** IDs of layers that differ between two documents (added, changed or removed). */
 export function changedNodeIds(before: DxhDocument, after: DxhDocument): NodeId[] {
@@ -32,5 +34,7 @@ export function settleDocument(
   const linkedIds = grow(ids, after, linked);
   const synced = syncInstances(before, linked, linkedIds);
   const syncedIds = grow(linkedIds, linked, synced);
-  return dropBrokenLinks(settleLayout(before, synced, syncedIds), syncedIds);
+  const laidOut = settleLayout(before, synced, syncedIds);
+  const fitted = settleStickies(laidOut, grow(syncedIds, synced, laidOut));
+  return dropBrokenLinks(fitted, syncedIds);
 }

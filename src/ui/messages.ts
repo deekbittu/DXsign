@@ -398,6 +398,7 @@ export const messages = {
       pen: 'Pen (Enter or Esc finishes the path)',
       pencil: 'Pencil',
       text: 'Text',
+      sticky: 'Sticky note (boards)',
       undo: 'Undo',
       redo: 'Redo',
       copy: 'Copy',
@@ -452,6 +453,7 @@ export const messages = {
     layers: {
       title: 'This page has no layers yet.',
       hint: 'Press F to draw a frame or R for a rectangle.',
+      boardHint: 'Press S to add a sticky note.',
     },
     properties: {
       title: 'Nothing is selected.',
@@ -485,6 +487,7 @@ export const messages = {
   files: {
     menuLabel: 'File',
     newDesign: 'New design',
+    newBoard: 'New board',
     open: 'Open…',
     save: 'Save',
     saveAs: 'Save as…',
@@ -516,7 +519,15 @@ export const messages = {
     open: 'Open settings',
     title: 'Settings',
     close: 'Close settings',
-    tabs: { appearance: 'Appearance', storage: 'Storage', errorLog: 'Error log' },
+    tabs: {
+      appearance: 'Appearance',
+      whiteboard: 'Whiteboard',
+      storage: 'Storage',
+      errorLog: 'Error log',
+    },
+    authorNameLabel: 'Your name',
+    authorNameHelp:
+      'Shown on sticky notes, stamps and votes you add to boards. Kept on this device only. Leave empty for no name.',
     themeLabel: 'Theme',
     themeDark: 'Dark',
     themeLight: 'Light',
@@ -563,6 +574,7 @@ export const messages = {
     title: 'Recent files',
     empty: 'You have no recent files.',
     createNew: 'Create new design',
+    createBoard: 'Create new board',
     openFile: 'Open .dxh file',
     remove: (fileName: string) => `Remove ${fileName} from recent files`,
     openedAt: (when: string) => `Opened ${when}`,
@@ -570,13 +582,18 @@ export const messages = {
   },
   document: {
     untitledName: 'Untitled design',
+    untitledBoardName: 'Untitled board',
     firstPageName: 'Page 1',
+    firstBoardPageName: 'Board',
   },
   text: {
     fieldLabel: 'Text',
   },
   commands: {
     renameDocument: 'Rename document',
+    addSticky: 'Add sticky note',
+    duplicateByDrag: 'Duplicate layers',
+    changeStickyColor: 'Change sticky note color',
     markReady: 'Mark ready for dev',
     setDataBinding: 'Change data mark',
     importSampleData: 'Import sample data',
@@ -995,6 +1012,7 @@ export const messages = {
     pen: 'Pen (P)',
     pencil: 'Pencil (Shift+P)',
     text: 'Text (T)',
+    sticky: 'Sticky note (S)',
   },
   zoom: {
     menuLabel: 'Zoom and view',
@@ -1011,6 +1029,34 @@ export const messages = {
   rulers: {
     horizontal: 'Horizontal ruler',
     vertical: 'Vertical ruler',
+  },
+  whiteboard: {
+    emptyBoard: {
+      title: 'Your board is empty.',
+      addSticky: 'Add sticky note',
+    },
+    stickyName: 'Sticky note',
+    authorLabelName: 'Author',
+    colors: {
+      yellow: 'Yellow',
+      orange: 'Orange',
+      red: 'Red',
+      pink: 'Pink',
+      violet: 'Violet',
+      blue: 'Blue',
+      teal: 'Teal',
+      green: 'Green',
+    },
+    stickySection: 'Sticky note',
+    colorLabel: 'Color',
+    writtenBy: (author: string) => `Written by ${author}`,
+    noAuthor: 'No author name. Set your name in Settings to sign new notes.',
+    addNextSticky: {
+      left: 'Add sticky note to the left',
+      right: 'Add sticky note to the right',
+      above: 'Add sticky note above',
+      below: 'Add sticky note below',
+    },
   },
   problems: {
     showDetails: 'Show details',

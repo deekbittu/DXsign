@@ -120,9 +120,9 @@ describe('readDxh', () => {
   });
 
   it('recognises files from a newer DXH Studio', () => {
-    const text = replaceLine(validText(), '"formatVersion": 11', '"formatVersion": 12');
+    const text = replaceLine(validText(), '"formatVersion": 12', '"formatVersion": 13');
     const problem = problemOf(readDxh(text));
-    expect(problem).toEqual({ key: 'fileNewer', where: 'It uses format version 12.', line: null });
+    expect(problem).toEqual({ key: 'fileNewer', where: 'It uses format version 13.', line: null });
   });
 
   it('recognises files that are not DXH Studio files', () => {

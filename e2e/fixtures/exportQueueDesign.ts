@@ -1,4 +1,4 @@
-// Builds a version 11 .dxh design with 50 frames in a grid, each holding a few colored
+// Builds a version 12 .dxh design with 50 frames in a grid, each holding a few colored
 // rectangles and set to export as PNG at 2x, for the export queue speed test.
 const FRAME_COUNT = 50;
 const COLUMNS = 10;
@@ -67,7 +67,7 @@ export function buildExportQueueDocument(): string {
   const nodes: Record<string, unknown> = {};
   const childIds = Array.from({ length: FRAME_COUNT }, (_, index) => addFrame(index, nodes));
   return JSON.stringify({
-    formatVersion: 11,
+    formatVersion: 12,
     type: 'design',
     id: 'doc_queue',
     name: 'Queue sample',

@@ -1,6 +1,7 @@
 // Right panel: properties of the selected layers. While the frame tool is active with
 // nothing selected it lists frame sizes; otherwise it shows an empty state. Prototype and
-// Inspect modes show their own panels instead; the mode switch sits on top.
+// Inspect modes show their own panels instead; the mode switch sits on top. Boards have
+// only Design mode, so they show no switch.
 import { View } from '@adobe/react-spectrum';
 import { useEditorStore } from '../../editor/editorStore';
 import { EmptyState } from '../empty/EmptyState';
@@ -13,6 +14,7 @@ import { PrototypePanel } from '../prototype/PrototypePanel';
 import { ModeSwitch } from '../prototype/ModeSwitch';
 import { InspectPanel } from '../inspect/InspectPanel';
 import { usePrototypeModeStore } from '../../prototype/editing/prototypeMode';
+import { useIsBoard } from '../../whiteboard/editing/boardMode';
 
 function PanelContent() {
   const nodes = useSelectedNodes();
@@ -30,6 +32,7 @@ function PanelContent() {
 
 export function PropertiesPanel() {
   const mode = usePrototypeModeStore((state) => state.mode);
+  const isBoard = useIsBoard();
   return (
     <View
       gridArea="properties"
@@ -38,9 +41,11 @@ export function PropertiesPanel() {
       borderColor="default"
       overflow="auto"
     >
-      <View paddingX="size-100" paddingY="size-50" borderBottomWidth="thin" borderColor="default">
-        <ModeSwitch />
-      </View>
+      {isBoard ? null : (
+        <View paddingX="size-100" paddingY="size-50" borderBottomWidth="thin" borderColor="default">
+          <ModeSwitch />
+        </View>
+      )}
       {mode === 'prototype' ? <PrototypePanel /> : null}
       {mode === 'inspect' ? <InspectPanel /> : null}
       {mode === 'design' ? <PanelContent /> : null}

@@ -1,16 +1,21 @@
-// Creates a new, empty design document with one page.
+// Creates a new, empty design or board document with one page.
 import { messages } from '../ui/messages';
 import { createId } from './createId';
 import { DEFAULT_MODE_ID, type VariableSet } from './library/libraryTypes';
-import { CURRENT_FORMAT_VERSION, type DxhDocument } from './documentModel';
+import { CURRENT_FORMAT_VERSION, type DocumentType, type DxhDocument } from './documentModel';
 
-export function createDocument(name: string = messages.document.untitledName): DxhDocument {
+export function createDocument(
+  name: string = messages.document.untitledName,
+  type: DocumentType = 'design',
+): DxhDocument {
+  const text = messages.document;
+  const pageName = type === 'board' ? text.firstBoardPageName : text.firstPageName;
   return {
     formatVersion: CURRENT_FORMAT_VERSION,
-    type: 'design',
+    type,
     id: createId('doc'),
     name,
-    pages: [{ id: createId('page'), name: messages.document.firstPageName, childIds: [] }],
+    pages: [{ id: createId('page'), name: pageName, childIds: [] }],
     nodes: {},
     assets: {},
     styles: {},

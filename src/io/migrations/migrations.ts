@@ -11,6 +11,7 @@ import { migrateV7ToV8 } from './migrateV7ToV8';
 import { migrateV8ToV9 } from './migrateV8ToV9';
 import { migrateV9ToV10 } from './migrateV9ToV10';
 import { migrateV10ToV11 } from './migrateV10ToV11';
+import { migrateV11ToV12 } from './migrateV11ToV12';
 
 export type Migration = (document: Record<string, unknown>) => Record<string, unknown>;
 
@@ -26,6 +27,7 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   8: (document) => migrateV8ToV9(document),
   9: (document) => migrateV9ToV10(document),
   10: (document) => migrateV10ToV11(document),
+  11: (document) => migrateV11ToV12(document),
 };
 
 export type MigrationResult =

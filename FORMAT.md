@@ -20,7 +20,7 @@ editor. The exact rules are published as a JSON Schema in
 
 | Property        | Type          | Meaning                                                  |
 | --------------- | ------------- | -------------------------------------------------------- |
-| `formatVersion` | number        | Format version. The current version is `10`.             |
+| `formatVersion` | number        | Format version. The current version is `12`.             |
 | `type`          | text          | `"design"` for design files, `"board"` for whiteboards.  |
 | `id`            | text          | The document's ID, for example `"doc_V1StGXR8Z5jdHi6B"`. |
 | `name`          | text          | The document's name.                                     |
@@ -163,6 +163,21 @@ flexbox: `{ "direction": "horizontal" or "vertical", "gap", "padding": { "top", 
 "counterAlign": start/center/end }`. `wrap` starts new rows when a horizontal layout runs
 out of width. The saved positions and sizes of the children are the laid-out ones, so a
 reader that ignores `autoLayout` still draws the design correctly.
+
+### Sticky notes (boards)
+
+On a board (`"type": "board"`), a sticky note is a frame with a `sticky` property:
+
+| Property        | Type           | Meaning                                                              |
+| --------------- | -------------- | -------------------------------------------------------------------- |
+| `sticky.color`  | text           | `yellow`, `orange`, `red`, `pink`, `violet`, `blue`, `teal`, `green` |
+| `sticky.author` | text, optional | Who wrote the note. Missing when no name was set.                    |
+
+The frame's first child is a text layer with the note's text; when `author` is set, its
+second child is a text layer with the author's name. DXH Studio places both and picks the
+largest text size (32 down to 8) that fits whenever the note or its text changes, so a
+reader that ignores `sticky` still draws the note correctly. The frame's fill is the
+note's paper color.
 
 ### Group (`"type": "group"`)
 
@@ -422,3 +437,4 @@ again. A file from a newer DXH Studio is not opened (DXH-FILE-004) so nothing in
 | 9       | Export settings on layers (`exportSettings`). Version 8 files open unchanged.                                                                                          |
 | 10      | Prototype links, scrolling, overlays, flows and presentation settings. Version 9 files open unchanged.                                                                 |
 | 11      | Handoff: Ready for dev marks (`readyForDev`), saved versions (`versions`), data marks (`dataBinding`) and sample data (`sampleData`). Version 10 files open unchanged. |
+| 12      | Whiteboards: sticky notes (`sticky` on frames). Version 11 files open unchanged.                                                                                       |

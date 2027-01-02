@@ -1,6 +1,7 @@
 // Finds the layer under the pointer. A click picks the top-most layer, then climbs to the
 // level people usually mean: a top-level layer, or a layer directly inside a top-level
 // frame, and the outermost group around it. Holding Ctrl/Cmd picks the deepest layer.
+// A sticky note is always picked whole: its text is edited by double-clicking the note.
 import type { DxhDocument } from '../../document/documentModel';
 import { applyToPoint, invert, type Point } from '../../document/geometry/matrix';
 import type { Rect } from '../../document/geometry/rect';
@@ -8,6 +9,7 @@ import { rectContainsPoint, rectsIntersect } from '../../document/geometry/rect'
 import type { DxhNode, NodeId } from '../../document/nodes/nodeTypes';
 import { shapeContainsPoint } from '../../document/geometry/shapeHitTest';
 import type { SceneIndex, SceneItem } from '../../render/scene/sceneIndex';
+import { stickyOf } from '../../whiteboard/stickies/stickyFit';
 
 function containsPoint(item: SceneItem, point: Point): boolean {
   const local = applyToPoint(invert(item.matrix), point);
@@ -35,7 +37,7 @@ function depthOf(document: DxhDocument, node: DxhNode): number {
 /** Climbs to a top-level layer, or a child of a top-level frame, then out of any groups. */
 export function selectableAncestor(document: DxhDocument, node: DxhNode): DxhNode {
   const DEEPEST_DEFAULT_DEPTH = 1;
-  let current = node;
+  let current = stickyOf(document, node) ?? node;
   while (depthOf(document, current) > DEEPEST_DEFAULT_DEPTH) {
     const parent = document.nodes[current.parentId];
     if (!parent) break;
@@ -69,7 +71,8 @@ export function hitTestPoint(
   for (const item of scene.query(area).reverse()) {
     if (item.node.locked || !shapeHit(item, point, tolerance)) continue;
     if (isClippedAway(scene, item, point)) continue;
-    return pickDeepest ? item.node : selectableAncestor(document, item.node);
+    if (pickDeepest && stickyOf(document, item.node) === null) return item.node;
+    return selectableAncestor(document, item.node);
   }
   return null;
 }

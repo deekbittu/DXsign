@@ -2,7 +2,7 @@
 // menus and dialogs are left alone. Holding the space bar pans like the hand tool. Enter,
 // Escape or another tool finishes a path the pen is drawing; they also end point editing.
 // In Inspect mode only shortcuts that leave the document alone work, and Alt measures to
-// the parent layer.
+// the parent layer. Boards and designs each have a few shortcuts of their own.
 import { usePlayerStore } from '../../prototype/player/playerStore';
 import { useEffect } from 'react';
 import { useEditorStore } from '../editorStore';
@@ -15,6 +15,7 @@ import { findShortcut } from './editorShortcuts';
 import { isInspectMode } from '../../prototype/editing/prototypeMode';
 import { useInspectStore } from '../../inspect/editing/inspectState';
 import { worksInInspect } from '../../inspect/editing/inspectShortcuts';
+import { isBoardOpen, worksInDocument } from '../../whiteboard/editing/boardMode';
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -61,6 +62,7 @@ function onKeyDown(event: KeyboardEvent): void {
   }
   const shortcut = findShortcut(event);
   if (!shortcut || (isInspectMode() && !worksInInspect(shortcut.id))) return;
+  if (!worksInDocument(shortcut.id, isBoardOpen())) return;
   event.preventDefault();
   shortcut.run();
 }

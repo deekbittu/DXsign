@@ -1,11 +1,12 @@
-// The screen DXH Studio opens with: create a design, open a file, or pick a recent file.
+// The screen DXH Studio opens with: create a design or a board, open a file, or pick a
+// recent file.
 import { Button, ButtonGroup, Flex, Heading, View } from '@adobe/react-spectrum';
 import { DxsignLogo } from '../brand/DxsignLogo';
 import { EmptyState } from '../empty/EmptyState';
 import { RecentFilesIllustration } from '../empty/illustrations';
 import { messages } from '../messages';
 import { SettingsButton } from '../settings/SettingsDialog';
-import { newDesign, openDesign } from './fileCommands';
+import { newBoard, newDesign, openDesign } from './fileCommands';
 import { RecentFilesList } from './RecentFilesList';
 import { useRecentFiles } from './useRecentFiles';
 
@@ -17,6 +18,9 @@ function StartActions() {
     <ButtonGroup>
       <Button variant="accent" onPress={() => void newDesign()}>
         {messages.recentFiles.createNew}
+      </Button>
+      <Button variant="secondary" onPress={() => void newBoard()}>
+        {messages.recentFiles.createBoard}
       </Button>
       <Button variant="secondary" onPress={() => void openDesign()}>
         {messages.recentFiles.openFile}
