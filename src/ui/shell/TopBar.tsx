@@ -17,6 +17,7 @@ import { DocumentNameField } from './DocumentNameField';
 import { useIsBoard } from '../../whiteboard/editing/boardMode';
 import { TimerButton } from '../whiteboard/TimerButton';
 import { VotingButton } from '../whiteboard/VotingButton';
+import { TemplatesDialog } from '../whiteboard/TemplatesDialog';
 
 const TOP_BAR_LOGO_SIZE = 24;
 
@@ -47,6 +48,7 @@ export function TopBar() {
         <ImportReportDialog />
         <ExportProjectDialog />
         <PrototypeDialog />
+        <TemplatesDialog />
       </Flex>
     </View>
   );

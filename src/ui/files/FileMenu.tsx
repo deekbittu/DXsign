@@ -1,5 +1,5 @@
 // The File menu in the top bar. Boards leave out the design exports (React project and
-// HTML prototype).
+// HTML prototype) and add Insert template.
 import type { Key } from 'react';
 import { ActionButton, Item, Keyboard, Menu, MenuTrigger, Text } from '@adobe/react-spectrum';
 import { importFromPicker } from '../../editor/actions/importActions';
@@ -9,6 +9,7 @@ import { useExportProjectDialogStore } from './ExportProjectDialog';
 import { closeDesign, newBoard, newDesign, openDesign, saveDesign } from './fileCommands';
 import { useIsBoard } from '../../whiteboard/editing/boardMode';
 import { usePrototypeDialogStore } from './PrototypeDialog';
+import { useTemplatesDialogStore } from '../whiteboard/TemplatesDialog';
 import { FILE_SHORTCUT_LABELS } from './useFileShortcuts';
 
 const FILE_MENU_ACTIONS: Record<string, () => Promise<unknown>> = {
@@ -27,6 +28,10 @@ const FILE_MENU_ACTIONS: Record<string, () => Promise<unknown>> = {
     useExportProjectDialogStore.getState().setOpen(true);
     return Promise.resolve();
   },
+  insertTemplate: () => {
+    useTemplatesDialogStore.getState().setOpen(true);
+    return Promise.resolve();
+  },
   close: closeDesign,
 };
 
@@ -41,6 +46,7 @@ interface FileMenuEntry {
 }
 
 const DESIGN_ONLY_ENTRIES = new Set(['exportHtmlPrototype', 'exportReactProject']);
+const BOARD_ONLY_ENTRIES = new Set(['insertTemplate']);
 
 function fileMenuEntries(isBoard: boolean): FileMenuEntry[] {
   const text = messages.files;
@@ -52,11 +58,13 @@ function fileMenuEntries(isBoard: boolean): FileMenuEntry[] {
     { key: 'saveAs', label: text.saveAs, shortcut: FILE_SHORTCUT_LABELS.saveAs },
     { key: 'saveWithVersions', label: text.saveWithVersions },
     { key: 'importFile', label: text.importFile, shortcut: shortcutLabel('importFile') },
+    { key: 'insertTemplate', label: messages.whiteboard.templates.open },
     { key: 'exportHtmlPrototype', label: text.exportHtmlPrototype },
     { key: 'exportReactProject', label: text.exportReactProject },
     { key: 'close', label: text.closeDesign },
   ];
-  return isBoard ? entries.filter((entry) => !DESIGN_ONLY_ENTRIES.has(entry.key)) : entries;
+  const hidden = isBoard ? DESIGN_ONLY_ENTRIES : BOARD_ONLY_ENTRIES;
+  return entries.filter((entry) => !hidden.has(entry.key));
 }
 
 export function FileMenu() {

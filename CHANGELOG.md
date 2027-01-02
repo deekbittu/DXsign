@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Phase 4, milestone 4E: templates and copying between boards and designs
+
+- Templates dialog with Brainstorm, Retro, Flowchart and User journey, opened from the
+  empty board's "Use a template" button or File > Insert template…; a template is added
+  in one undo step in the middle of the view.
+- Board elements pasted into a design become plain layers; design layers pasted into a
+  board are kept as they are. Copied connectors stay joined to the copied elements.
+- Pasting with a note, shape, stamp or table selected no longer puts the copy inside it.
+
 ### Phase 4, milestone 4D: tables, timer and voting
 
 - Table tool on boards: tables with a header row, typed in by double-clicking a cell;

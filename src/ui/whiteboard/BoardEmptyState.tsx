@@ -1,7 +1,8 @@
 // Shown over the canvas while a board's page has nothing on it: says so, and adds a sticky
-// note in the middle of the view. Pointer input outside the message still reaches the
-// canvas, so the board's tools work as usual.
-import { Button, View } from '@adobe/react-spectrum';
+// note in the middle of the view or opens the templates. Pointer input outside the message
+// still reaches the canvas, so the board's tools work as usual.
+import { Button, ButtonGroup, View } from '@adobe/react-spectrum';
+import { useTemplatesDialogStore } from './TemplatesDialog';
 import { selectVisibleDocument, useDocumentStore } from '../../document/documentStore';
 import { useEditorStore } from '../../editor/editorStore';
 import { useIsBoard } from '../../whiteboard/editing/boardMode';
@@ -35,9 +36,19 @@ export function BoardEmptyState() {
         illustration={<BoardIllustration />}
         title={text.title}
         next={
-          <Button variant="accent" onPress={addStickyInView}>
-            {text.addSticky}
-          </Button>
+          <ButtonGroup>
+            <Button variant="accent" onPress={addStickyInView}>
+              {text.addSticky}
+            </Button>
+            <Button
+              variant="secondary"
+              onPress={() => {
+                useTemplatesDialogStore.getState().setOpen(true);
+              }}
+            >
+              {text.useTemplate}
+            </Button>
+          </ButtonGroup>
         }
       />
     </View>

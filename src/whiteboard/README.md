@@ -39,9 +39,13 @@ commands, renderer and canvas as designs; this folder adds what only boards need
 - `voting/` holds the voting session (`votingStore.ts`), votes on elements (`votes.ts`),
   the vote tool and the vote count badges drawn on the canvas.
 - `timer/` holds the board timer (`timerStore.ts`) and its chime (`chime.ts`, Web Audio).
+- `templates/` builds the four templates from small parts (`templateParts.ts`) and adds
+  one in view (`insertTemplate.ts`).
+- `clipboard/boardClipboard.ts` turns board elements into plain layers for designs and
+  re-joins copied connectors.
 - `settleBoard.ts` is the one step `settleDocument` calls for all of this.
 
 The panels for boards are in `src/ui/whiteboard`: the empty board state, the + buttons,
 the connector tool's side dots, the Sticky note, Shape, Connector, Section and Stamp
-sections, the stamp and ink tool panels, the Table panel and the Voting and Timer
-buttons.
+sections, the stamp and ink tool panels, the Table panel, the Voting and Timer
+buttons and the Templates dialog.

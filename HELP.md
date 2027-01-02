@@ -158,6 +158,12 @@ keyboard shortcut. On a Mac, use Cmd where this guide says Ctrl.
   Start voting. Click notes or shapes to vote; Shift+click takes a vote back. Vote counts
   show on the notes, and the results are listed most votes first. End voting to go back
   to selecting; Clear votes removes them all.
+- Templates: on an empty board, Use a template; any time, File > Insert template…. Pick
+  Brainstorm, Retro, Flowchart or User journey; it is added in the middle of the view.
+- Copying between boards and designs: board elements pasted into a design become plain
+  layers (a note stays a colored frame with text, but no longer acts as a note). Design
+  layers pasted into a board stay as they are. Connectors copied with the elements they
+  join stay joined to the copies.
 - Timer (clock button, top right): set the minutes and start. The time left shows in the
   top bar; when it is up, a chime plays (unless muted) and a message says so.
 - Settings > Whiteboard > Your name signs new notes with your name (kept on this device

@@ -1,6 +1,7 @@
 // What copy puts on the clipboard, and how paste turns it back into layers. The data is
 // plain JSON text, so it also survives a trip through the system clipboard between two
 // DXH Studio windows. Pasted layers get new IDs; images they use come along.
+import { withCopiedEnds } from '../../whiteboard/clipboard/boardClipboard';
 import type { DxhAsset, DxhDocument } from '../../document/documentModel';
 import { invert, multiply, type Matrix } from '../../document/geometry/matrix';
 import { pageMatrix } from '../../document/geometry/nodeTransform';
@@ -85,7 +86,10 @@ export interface PasteTarget {
 
 function cloneLayer(layer: ClipboardLayer, newId: (oldId: NodeId) => NodeId): DxhNode[] {
   return layer.nodes.map((node) => {
-    const clone = { ...node, id: newId(node.id), parentId: newId(node.parentId) };
+    const clone = withCopiedEnds(
+      { ...node, id: newId(node.id), parentId: newId(node.parentId) },
+      newId,
+    );
     return isContainer(node) ? { ...clone, childIds: node.childIds.map(newId) } : clone;
   });
 }

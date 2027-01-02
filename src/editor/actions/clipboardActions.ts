@@ -3,6 +3,8 @@
 // text and are also kept here, so paste still works when the browser won't share the
 // clipboard (it may ask the user first, or refuse). New IDs are made once, before the
 // command runs, so redo recreates the very same layers.
+import { asPlainLayers } from '../../whiteboard/clipboard/boardClipboard';
+import { wholeElementOf } from '../../whiteboard/model/textHolders';
 import { createId } from '../../document/createId';
 import type { DxhDocument } from '../../document/documentModel';
 import { deleteNodesCommand } from '../../document/commands/deleteNodes';
@@ -90,10 +92,13 @@ function pasteParent(document: DxhDocument, data: ClipboardData): string {
   }
   const [only, ...others] = selectedIds();
   const selected = only ? document.nodes[only] : undefined;
-  return selected?.type === 'frame' && others.length === 0 ? selected.id : pageId;
+  // Notes, shapes, stamps and tables are frames too, but nothing is pasted into them.
+  const element = wholeElementOf(document, selected);
+  return selected?.type === 'frame' && !element && others.length === 0 ? selected.id : pageId;
 }
 
-function runPaste(data: ClipboardData, target: PasteTarget, label: string): void {
+function runPaste(copied: ClipboardData, target: PasteTarget, label: string): void {
+  const data = currentDocument().type === 'board' ? copied : asPlainLayers(copied);
   const count = data.layers.reduce((total, layer) => total + layer.nodes.length, 0);
   const newIds = Array.from({ length: count }, () => createId('node'));
   let pasted: string[] = [];
