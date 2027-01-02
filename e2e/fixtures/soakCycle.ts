@@ -1,7 +1,7 @@
 // One round of everyday use for the soak test: draw, type, move, undo, export and delete
 // layers on the canvas, link two frames and play the link in the presentation, inspect,
-// copy code, queue an export and compare versions (soakHandoff.ts), rename, save,
-// autosave, switch theme, open every settings tab, close the design and reopen it from
+// copy code, queue an export and compare versions (soakHandoff.ts), rename, save, use a
+// whiteboard (soakBoard.ts), autosave, switch theme, open every settings tab, close the design and reopen it from
 // recent files.
 //
 // Elements are found by attribute and text, not with getByRole and a name: to work out an
@@ -12,6 +12,7 @@
 // a strict-mode retry makes Playwright build a selector for each match, which reads the
 // same property.
 import { expect, type Page } from '@playwright/test';
+import { runBoardSteps } from './soakBoard';
 import { runHandoffSteps } from './soakHandoff';
 
 const SETTINGS_TABS = ['Appearance', 'Storage', 'Error log'] as const;
@@ -134,6 +135,7 @@ export async function runSoakCycle(page: Page, round: number): Promise<void> {
   await playPrototype(page);
   await runHandoffSteps(page, round);
   await renameAndSave(page, round);
+  await runBoardSteps(page, round);
   await toggleTheme(page);
   await visitSettings(page);
   await closeAndReopen(page);

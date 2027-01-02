@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Phase 4, milestone 4F: speed and soak checks for boards
+
+- Speed tests for boards: 5,000 notes and 1,000 connectors pan and zoom at 60 fps; a 50 MB
+  board opens in about 1 s; a template is added in about 0.4 s.
+- Faster editing on big pages: dragging a shape joined by 50 connectors and typing in a
+  note on a 5,000-note board take about half the time they did; dragging on big designs
+  is faster too.
+- The soak test now uses a board in every round.
+- After Reset, the timer keeps the focus in its popover, so Escape still closes it.
+
 ### Phase 4, milestone 4E: templates and copying between boards and designs
 
 - Templates dialog with Brainstorm, Retro, Flowchart and User journey, opened from the

@@ -15,7 +15,7 @@ import {
   Text,
 } from '@adobe/react-spectrum';
 import Clock from '@spectrum-icons/workflow/Clock';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { playChime } from '../../whiteboard/timer/chime';
 import {
   clockText,
@@ -57,13 +57,19 @@ const MAIN_ACTION = {
   paused: { label: text.resume, run: 'resume' },
 } as const;
 
-/** One main button (Start, Pause or Resume) that keeps the focus as it changes, and Reset. */
+/**
+ * One main button (Start, Pause or Resume) that keeps the focus as it changes, and Reset.
+ * Reset turns itself off, so it hands the focus to the main button: focus stays in the
+ * popover and Escape still closes it.
+ */
 function TimerActions() {
   const timer = useTimerStore();
+  const mainButton = useRef<ComponentRef<typeof Button>>(null);
   const main = MAIN_ACTION[timer.status];
   return (
     <ButtonGroup>
       <Button
+        ref={mainButton}
         variant={timer.status === 'running' ? 'primary' : 'accent'}
         onPress={() => {
           timer[main.run](Date.now());
@@ -71,7 +77,14 @@ function TimerActions() {
       >
         {main.label}
       </Button>
-      <Button variant="secondary" isDisabled={timer.status === 'idle'} onPress={timer.reset}>
+      <Button
+        variant="secondary"
+        isDisabled={timer.status === 'idle'}
+        onPress={() => {
+          timer.reset();
+          mainButton.current?.focus();
+        }}
+      >
         {text.reset}
       </Button>
     </ButtonGroup>

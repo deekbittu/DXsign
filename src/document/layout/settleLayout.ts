@@ -114,7 +114,9 @@ export function settleLayout(
   ids: readonly NodeId[] = changedIds(before, after),
 ): DxhDocument {
   if (ids.length === 0) return after;
-  const nodes: Nodes = { ...after.nodes };
+  // Layers the pass changes are written onto this object; every other layer is read
+  // through to `after.nodes`, so a big document is not copied for a small change.
+  const nodes = Object.create(after.nodes) as Nodes;
   const pass = new LayoutPass(nodes, before.nodes);
   for (const id of ids) pass.touched(id, before.nodes[id]);
   for (const id of ids) {
@@ -127,6 +129,12 @@ export function settleLayout(
     if (id === undefined) break;
     pass.layout(id);
   }
-  const changed = Object.keys(nodes).some((id) => nodes[id] !== after.nodes[id]);
-  return changed ? { ...after, nodes } : after;
+  const written = Object.keys(nodes).filter((id) => nodes[id] !== after.nodes[id]);
+  if (written.length === 0) return after;
+  const merged = { ...after.nodes };
+  for (const id of written) {
+    const node = nodes[id];
+    if (node) merged[id] = node;
+  }
+  return { ...after, nodes: merged };
 }

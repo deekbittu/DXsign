@@ -117,6 +117,8 @@ describe('board session panels', () => {
     expect(useTimerStore.getState().status).toBe('paused');
     fireEvent.click(screen.getByRole('button', { name: text.timer.resume }));
     fireEvent.click(screen.getByRole('button', { name: text.timer.reset }));
+    // Reset turns itself off, so the focus moves to Start and Escape still closes.
+    expect(screen.getByRole('button', { name: text.timer.start })).toHaveFocus();
     expect(useTimerStore.getState().status).toBe('idle');
     fireEvent.click(screen.getByRole('button', { name: text.timer.start }));
     act(() => {

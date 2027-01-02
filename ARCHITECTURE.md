@@ -69,6 +69,8 @@ which the main thread parses faster than the browser can copy a large object tre
   back. Escape cancels the drag.
 - The scene index (`render/scene`) keeps visible layers in an rbush tree. It answers "what
   is under the pointer", "what is in view" and "what changed since the last frame".
+  Each rebuild reuses the items of layers whose node and parent did not change, so moving
+  one layer on a big page skips the matrix and bounds work for everything else.
 - The renderer keeps the design in an offscreen image. Edits redraw only changed areas; a
   pan moves the image and draws only the new edges; a zoom redraws what is in view. Editor
   marks are drawn on top every frame in screen pixels.
@@ -132,16 +134,18 @@ which the main thread parses faster than the browser can copy a large object tre
 
 ## Quality checks
 
-| Check        | Command              | Target                                                          |
-| ------------ | -------------------- | --------------------------------------------------------------- |
-| Unit tests   | `npm test`           | All pass                                                        |
-| Browser      | `npm run test:e2e`   | All pass (includes the performance tests)                       |
-| Performance  | `npm run test:perf`  | Ready in under 2 s; a 50 MB `.dxh` opens in under 3 s           |
-| Canvas speed | `npm run test:speed` | 10,000 layers: pan and zoom at 60 fps on a real GPU             |
-| Input delay  | `npm run test:speed` | 10,000 layers: a drag or key shows within 2 frames (GPU)        |
-| Transitions  | `npm run test:speed` | Smart animate, 500 layers per frame: 60 fps, starts in 2 frames |
-| Soak, CI     | `npm run soak`       | 20 min: no errors, heap growth under 15 MB, DOM size flat       |
-| Soak, local  | `npm run soak:local` | Same checks over 8 hours; report in `soak-results/`             |
+| Check        | Command              | Target                                                           |
+| ------------ | -------------------- | ---------------------------------------------------------------- |
+| Unit tests   | `npm test`           | All pass                                                         |
+| Browser      | `npm run test:e2e`   | All pass (includes the performance tests)                        |
+| Performance  | `npm run test:perf`  | Ready in under 2 s; a 50 MB `.dxh` opens in under 3 s            |
+| Canvas speed | `npm run test:speed` | 10,000 layers: pan and zoom at 60 fps on a real GPU              |
+| Input delay  | `npm run test:speed` | 10,000 layers: a drag or key shows within 2 frames (GPU)         |
+| Transitions  | `npm run test:speed` | Smart animate, 500 layers per frame: 60 fps, starts in 2 frames  |
+| Board speed  | `npm run test:speed` | 5,000 notes + 1,000 connectors: 60 fps; drag/type in 16 ms (GPU) |
+| Board files  | `npm run test:speed` | 50 MB board opens under 3 s; template insert under 500 ms        |
+| Soak, CI     | `npm run soak`       | 20 min: no errors, heap growth under 15 MB, DOM size flat        |
+| Soak, local  | `npm run soak:local` | Same checks over 8 hours; report in `soak-results/`              |
 
 "No held DOM" means the page size stays flat and Chrome DevTools finds no removed elements
 still held by the app (`DOM.getDetachedDomNodes`). Chrome's raw node counter is reported
@@ -169,6 +173,18 @@ taller than the window (so it drew all rows): rows now list only open frames' ch
 and the panel scrolls, which took pan at 10,000 layers from about 40 to 60 fps here. Run `npm run test:speed` with
 `DXSIGN_CHROME_PATH` pointing to an installed Chrome on a computer with a GPU to check the
 60 fps target.
+
+The board speed test (`e2e/boardSpeed.spec.ts`, boards built by `e2e/fixtures/bigBoard.ts`)
+found three slow paths, now fixed: adding many layers copied the node map once per layer
+(`addNodes` now copies it once), settling connectors looked at every layer on each edit
+(connector ids are now cached per document version), and voting dots and Ready badges
+were checked for every layer on each frame (now only for what is in view). Without a GPU
+the drag and typing times include about two frames of headless drawing, so they read
+about 30 to 45 ms here; the 16 ms target is for a computer with a GPU.
+
+Each soak round also opens a board (`e2e/fixtures/soakBoard.ts`): it adds a note, a shape
+and a connector, votes, runs the timer, inserts a template every few rounds, deletes
+everything and saves.
 
 The CI soak runs from the Actions tab or weekly, not on every push, to stay inside the free
 GitHub Actions minutes.

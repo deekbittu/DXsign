@@ -75,9 +75,11 @@ export function drawOverlays(
     return node?.type === 'frame' && !isWholeElement(node);
   });
   drawFrameLabels(painter, scene, topLevelFrames, selected, colors);
-  const readyFrames = topLevelFrames.filter((id) => isReadyForDev(document.nodes[id]));
-  drawReadyBadges(painter, scene, readyFrames, colors);
-  if (document.type === 'board') drawVoteDots(painter, scene, document);
+  if (document.type === 'board') drawVoteDots(painter, scene, visible);
+  else {
+    const readyFrames = topLevelFrames.filter((id) => isReadyForDev(document.nodes[id]));
+    drawReadyBadges(painter, scene, readyFrames, colors);
+  }
   drawGuides(painter, overlay.guides, colors);
   drawModeMarks(painter, scene, document, overlay);
   if (overlay.marquee) drawMarquee(painter, overlay.marquee, colors);

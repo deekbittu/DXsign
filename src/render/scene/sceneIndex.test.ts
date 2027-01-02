@@ -1,5 +1,6 @@
 // Checks the spatial index: queries return layers back to front, and after an edit only
-// the old and new areas of the changed layer are reported for redraw.
+// the old and new areas of the changed layer are reported for redraw; unchanged items are
+// reused between builds.
 import { sampleDesign } from '../../testing/sampleDesign';
 import { buildSceneItems, SceneIndex } from './sceneIndex';
 
@@ -27,6 +28,18 @@ describe('SceneIndex', () => {
       { x: 700, y: 0, width: 80, height: 40 },
     ]);
     expect(scene.query({ x: 610, y: 10, width: 1, height: 1 })).toEqual([]);
+  });
+
+  it('reuses unchanged items and moves the children of a moved frame', () => {
+    const { document, pageId, frame, inner, loose } = sampleDesign();
+    const before = buildSceneItems(document, pageId);
+    const moved = { ...document, nodes: { ...document.nodes, [frame.id]: { ...frame, x: 500 } } };
+    const after = buildSceneItems(moved, pageId, before);
+    expect(after.get(loose.id)).toBe(before.get(loose.id));
+    expect(after.get(inner.id)).not.toBe(before.get(inner.id));
+    expect(after.get(inner.id)?.bounds).toEqual(
+      buildSceneItems(moved, pageId).get(inner.id)?.bounds,
+    );
   });
 
   it('leaves hidden layers out', () => {

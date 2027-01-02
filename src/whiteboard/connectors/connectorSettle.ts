@@ -106,6 +106,26 @@ function rebuilt(
   });
 }
 
+/** Connector IDs in a layers map, remembered per map so repeated edits skip the scan. */
+const connectorIdCache = new WeakMap<DxhDocument['nodes'], readonly NodeId[]>();
+
+function connectorIdsOf(nodes: DxhDocument['nodes']): readonly NodeId[] {
+  const cached = connectorIdCache.get(nodes);
+  if (cached) return cached;
+  const found = Object.values(nodes).flatMap((node) => (isConnector(node) ? [node.id] : []));
+  connectorIdCache.set(nodes, found);
+  return found;
+}
+
+/**
+ * Connectors that may need rebuilding: those of the document before the change (its map
+ * is the same one on every frame of a drag, so the scan is done once) and new ones.
+ */
+function candidates(before: DxhDocument, after: DxhDocument, ids: readonly NodeId[]): Connector[] {
+  const all = new Set([...connectorIdsOf(before.nodes), ...ids]);
+  return [...all].map((id) => after.nodes[id]).filter(isConnector);
+}
+
 /** Rebuilds the connectors that this change affects. */
 export function settleConnectors(
   before: DxhDocument,
@@ -116,14 +136,15 @@ export function settleConnectors(
   const changed = new Set(ids);
   const updates: Record<NodeId, DxhNode> = {};
   const removed = new Set<NodeId>();
-  for (const node of Object.values(after.nodes)) {
-    if (!isConnector(node) || !needsRebuild(after, node, changed)) continue;
+  for (const node of candidates(before, after, ids)) {
+    if (!needsRebuild(after, node, changed)) continue;
     const { group, parts } = rebuilt(before, after, node, changed);
     for (const id of node.childIds) if (!group.childIds.includes(id)) removed.add(id);
     updates[group.id] = group;
     for (const part of parts) updates[part.id] = part;
   }
   if (Object.keys(updates).length === 0) return after;
+  if (removed.size === 0) return { ...after, nodes: { ...after.nodes, ...updates } };
   const kept = Object.entries(after.nodes).filter(([id]) => !removed.has(id));
   return { ...after, nodes: { ...Object.fromEntries(kept), ...updates } };
 }

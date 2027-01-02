@@ -39,41 +39,63 @@ function toEntry(item: SceneItem): IndexEntry {
 interface ParentContext {
   readonly matrix: Matrix;
   readonly clipIds: readonly NodeId[];
+  /** Whether the parent's matrix is the same as in the previous build. */
+  readonly unchanged: boolean;
 }
 
-/** Every visible layer of the page, back to front, with its page matrix. */
-export function buildSceneItems(document: DxhDocument, pageId: string): Map<NodeId, SceneItem> {
+function sameIds(first: readonly NodeId[], second: readonly NodeId[]): boolean {
+  return first.length === second.length && first.every((id, index) => id === second[index]);
+}
+
+function newItem(node: DxhNode, parent: ParentContext, order: number, clipIds: readonly NodeId[]) {
+  const matrix = multiply(parent.matrix, localMatrix(node));
+  const bounds = boundsWithMatrix(matrix, node);
+  const outset = paintOutset(node);
+  const paintBounds = outset > 0 ? expandRect(bounds, outset) : bounds;
+  return { node, matrix, bounds, paintBounds, order, clipIds };
+}
+
+/**
+ * Every visible layer of the page, back to front, with its page matrix. Items of
+ * `previous` whose layer and parent are unchanged are reused, so a small change to a big
+ * page skips the matrix and bounds work for everything else.
+ */
+export function buildSceneItems(
+  document: DxhDocument,
+  pageId: string,
+  previous?: ReadonlyMap<NodeId, SceneItem>,
+): Map<NodeId, SceneItem> {
   const items = new Map<NodeId, SceneItem>();
   const visit = (ids: readonly NodeId[], parent: ParentContext) => {
     let siblingClips = parent.clipIds;
     for (const id of ids) {
       const node = document.nodes[id];
       if (!node?.visible) continue;
-      const matrix = multiply(parent.matrix, localMatrix(node));
-      const bounds = boundsWithMatrix(matrix, node);
-      const outset = paintOutset(node);
-      const paintBounds = outset > 0 ? expandRect(bounds, outset) : bounds;
-      items.set(id, {
-        node,
-        matrix,
-        bounds,
-        paintBounds,
-        order: items.size,
-        clipIds: siblingClips,
-      });
+      const old = parent.unchanged ? previous?.get(id) : undefined;
+      const reusable = old?.node === node && sameIds(old.clipIds, siblingClips);
+      const order = items.size;
+      const item: SceneItem =
+        old && reusable
+          ? old.order === order
+            ? old
+            : { ...old, order }
+          : newItem(node, parent, order, siblingClips);
+      items.set(id, item);
       if (node.isMask === true) siblingClips = [...siblingClips, id];
       if (isContainer(node)) {
-        const ownClips = items.get(id)?.clipIds ?? parent.clipIds;
-        const clipIds = node.type === 'frame' && node.clipContent ? [...ownClips, id] : ownClips;
-        visit(node.childIds, { matrix, clipIds });
+        const clips =
+          node.type === 'frame' && node.clipContent ? [...item.clipIds, id] : item.clipIds;
+        visit(node.childIds, { matrix: item.matrix, clipIds: clips, unchanged: reusable });
       }
     }
   };
-  visit(childIdsOf(document, pageId), { matrix: IDENTITY_MATRIX, clipIds: [] });
+  const root = { matrix: IDENTITY_MATRIX, clipIds: [], unchanged: previous !== undefined };
+  visit(childIdsOf(document, pageId), root);
   return items;
 }
 
 function itemChanged(before: SceneItem, after: SceneItem): boolean {
+  if (before === after) return false;
   return (
     before.node !== after.node ||
     before.order !== after.order ||
@@ -94,7 +116,7 @@ export class SceneIndex {
   sync(document: DxhDocument, pageId: string): void {
     if (document === this.document && pageId === this.pageId) return;
     const isFresh = pageId !== this.pageId || this.document === null;
-    const next = buildSceneItems(document, pageId);
+    const next = buildSceneItems(document, pageId, isFresh ? undefined : this.items);
     if (isFresh) {
       this.rebuild(next);
       this.needsFullRedraw = true;
